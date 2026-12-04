@@ -209,7 +209,7 @@
 @keyframes ckpulse{0%,100%{opacity:.28;transform:scale(.94)}50%{opacity:.5;transform:scale(1.04)}}
 .ck-ov{position:fixed;inset:0;z-index:950;display:none;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));overflow:hidden;background:radial-gradient(ellipse at 50% 30%,rgba(28,36,56,.98),rgba(3,6,12,.99) 70%);color:#eef2f7;font-family:'Barlow',system-ui,sans-serif}
 .ck-ov.on{display:flex}
-.ck-head{display:flex;align-items:center;gap:10px;width:min(860px,100%)}
+.ck-head{display:flex;align-items:center;gap:10px;width:100%;flex:none}
 .ck-head b{font:700 26px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-shadow:0 0 14px var(--c)}
 .ck-head .ck-coin{margin-left:auto;display:flex;align-items:center;gap:6px;font:700 20px 'Barlow Condensed',sans-serif;color:#ffe27a}
 .ck-mid{position:relative;flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
@@ -238,7 +238,7 @@
 .ck-btn.g{background:#1d2738;color:#fff;border:1px solid #2f3a4b}
 .ck-btn:disabled{opacity:.45;cursor:default}
 .ck-skipchk{display:inline-flex;align-items:center;gap:6px;color:#cfd8e3;font:600 15px 'Barlow',sans-serif;cursor:pointer;user-select:none}.ck-skipchk input{width:18px;height:18px;accent-color:#f6c64a}
-.ck-skip{position:fixed;right:18px;top:calc(14px + env(safe-area-inset-top));z-index:960;display:none}
+.ck-skip{position:fixed;right:18px;top:calc(58px + env(safe-area-inset-top));z-index:960;display:none}
 .ck-ov.dealing .ck-skip{display:block}
 .ck-ov.busy .ck-bar{opacity:0;transform:translateY(30px);pointer-events:none}
 .ck-ov.busy .ck-head{opacity:.35;transition:opacity .4s}
