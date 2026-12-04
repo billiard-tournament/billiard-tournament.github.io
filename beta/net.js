@@ -101,7 +101,7 @@
   const fsOK = () => !location.hash.includes('local') && window.FB && FB.fsTransaction && window.BTAcc && BTAcc.fsdb() && BTAcc.uid();
   const HB = 12000, DEAD = 35000; // nhịp "còn ở đây" và hạn coi như rớt mạng
   class FsRelay {
-    constructor(link) { this.L = link; this.code = null; this.unsub = []; this.n = 0; this.peerOn = false; this.closed = false; this.hb = 0; this.chk = 0; this.peerAt = 0; }
+    constructor(link) { this.L = link; this.code = null; this.unsub = []; this.n = 0; this.peerOn = false; this.closed = false; this.hb = 0; this.chk = 0; this.peerAt = 0; this.seq = 0; this.want = 1; this.buf = new Map(); this.gapT = 0; this.pc = null; this.dc = null; }
     get me() { return this.L.role === 'host' ? 'h' : 'g'; }
     roomRef(c) { return FB.doc(BTAcc.fsdb(), 'rooms', c || this.code); }
     async host() {
@@ -142,7 +142,7 @@
       const seen = new Set();
       this.unsub.push(FB.onSnapshot(FB.fsQuery(FB.collection(BTAcc.fsdb(), 'rooms', this.code, 'm'), FB.where('f', '==', other)), (qs) => {
         const add = []; qs.docChanges().forEach((c) => { if (c.type === 'added' && !seen.has(c.doc.id)) { seen.add(c.doc.id); add.push(c.doc.data()); } });
-        add.sort((a, b) => a.n - b.n).forEach((v) => { try { this.L.emit('msg', JSON.parse(v.d)); } catch (e) {} });
+        add.sort((a, b) => a.n - b.n).forEach((v) => { try { this._in(JSON.parse(v.d)); } catch (e) {} });
       }));
       // báo "còn ở đây" + kiểm tra máy bên kia còn không
       const beat = () => { if (!this.closed) FB.updateDoc(room, { [this.me + 'On']: true, [this.me + 'At']: Date.now() }).catch(() => {}); };
@@ -150,10 +150,55 @@
       this.chk = setInterval(() => { if (this.peerOn && Date.now() - this.peerAt > DEAD) this._peer(false); }, 5000);
       this.onVis = () => { if (document.visibilityState === 'visible') beat(); }; document.addEventListener('visibilitychange', this.onVis);
     }
-    _peer(on) { if (on === this.peerOn) return; this.peerOn = on; if (on) { this.L.open = true; this.L.emit('open'); } else if (this.L.open) { this.L.open = false; this.L.emit('close'); } }
-    send(obj) { if (!this.code || this.closed) return; FB.addDoc(FB.collection(BTAcc.fsdb(), 'rooms', this.code, 'm'), { f: this.me, n: ++this.n * 1 + Date.now() * 1000, d: JSON.stringify(obj) }).catch(() => {}); }
+    _peer(on) { if (on === this.peerOn) return; this.peerOn = on; if (on) { this.L.open = true; this.L.emit('open'); this._rtcStart(); } else if (this.L.open) { this.L.open = false; this.L.emit('close'); } }
+    // ---- nhận tin: đánh số thứ tự để 2 đường (nối thẳng / qua máy chủ) không bị lộn thứ tự ----
+    _in(p) {
+      if (!p || typeof p.s !== 'number') return;
+      if (p.s < this.want || this.buf.has(p.s)) return;
+      this.buf.set(p.s, p.o); this._flush();
+    }
+    _flush() {
+      while (this.buf.has(this.want)) { const o = this.buf.get(this.want); this.buf.delete(this.want); this.want++; this._deliver(o); }
+      clearTimeout(this.gapT);
+      if (this.buf.size) this.gapT = setTimeout(() => { this.want = Math.min(...this.buf.keys()); this._flush(); }, 4000); // mất tin: bỏ qua chỗ hổng
+    }
+    _deliver(o) {
+      if (o && o.t === '__rtc') { this._rtcMsg(o); return; }
+      this.L.emit('msg', o);
+    }
+    // ---- nối thẳng 2 máy (WebRTC), máy chủ Firestore chỉ dùng để bắt tay ----
+    _rtcStart() {
+      if (this.L.role !== 'host' || typeof RTCPeerConnection === 'undefined' || this.closed) return;
+      if (this.dc && this.dc.readyState === 'open') return;
+      this._rtcNew(); const dc = this.pc.createDataChannel('bt', { ordered: true }); this._dcWire(dc);
+      this.pc.createOffer().then((o) => this.pc.setLocalDescription(o)).then(() => this.send({ t: '__rtc', k: 'offer', sdp: this.pc.localDescription.toJSON() })).catch(() => {});
+    }
+    _rtcNew() {
+      try { if (this.pc) this.pc.close(); } catch (e) {}
+      const pc = this.pc = new RTCPeerConnection({ iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }] });
+      pc.onicecandidate = (e) => { if (e.candidate && pc === this.pc) this.send({ t: '__rtc', k: 'ice', c: e.candidate.toJSON() }); };
+      pc.ondatachannel = (e) => this._dcWire(e.channel);
+      pc.onconnectionstatechange = () => { if (pc === this.pc && /failed|closed/.test(pc.connectionState)) this.dc = null; };
+    }
+    async _rtcMsg(o) {
+      try {
+        if (o.k === 'offer') { this._rtcNew(); await this.pc.setRemoteDescription(o.sdp); const a = await this.pc.createAnswer(); await this.pc.setLocalDescription(a); this.send({ t: '__rtc', k: 'answer', sdp: this.pc.localDescription.toJSON() }); }
+        else if (o.k === 'answer' && this.pc) await this.pc.setRemoteDescription(o.sdp);
+        else if (o.k === 'ice' && this.pc) await this.pc.addIceCandidate(o.c);
+      } catch (e) {}
+    }
+    _dcWire(dc) {
+      dc.onopen = () => { this.dc = dc; this.L.direct = true; };
+      dc.onclose = () => { if (this.dc === dc) { this.dc = null; this.L.direct = false; if (!this.closed && this.peerOn) setTimeout(() => this._rtcStart(), 3000); } };
+      dc.onmessage = (e) => { try { this._in(JSON.parse(e.data)); } catch (er) {} };
+    }
+    send(obj) {
+      if (!this.code || this.closed) return; const p = { s: ++this.seq, o: obj };
+      if (this.dc && this.dc.readyState === 'open' && obj.t !== '__rtc') { try { this.dc.send(JSON.stringify(p)); return; } catch (e) { this.dc = null; } }
+      FB.addDoc(FB.collection(BTAcc.fsdb(), 'rooms', this.code, 'm'), { f: this.me, n: p.s, d: JSON.stringify(p) }).catch(() => {});
+    }
     close() {
-      this.closed = true; clearInterval(this.hb); clearInterval(this.chk); if (this.onVis) document.removeEventListener('visibilitychange', this.onVis);
+      this.closed = true; clearInterval(this.hb); clearInterval(this.chk); clearTimeout(this.gapT); try { if (this.pc) this.pc.close(); } catch (e) {} this.pc = this.dc = null; if (this.onVis) document.removeEventListener('visibilitychange', this.onVis);
       this.unsub.forEach((u) => { try { u(); } catch (e) {} }); this.unsub = [];
       if (this.code) FB.updateDoc(this.roomRef(), { [this.me + 'On']: false }).catch(() => {});
     }
@@ -164,7 +209,7 @@
     constructor() { this.h = {}; this.conn = null; this.peer = null; this.bc = null; this.role = null; this.code = null; this.open = false; }
     on(ev, fn) { (this.h[ev] = this.h[ev] || []).push(fn); return this; }
     emit(ev, ...a) { (this.h[ev] || []).forEach((f) => { try { f(...a); } catch (e) { console.error(e); } }); }
-    get local() { return location.hash.includes('local') || typeof Peer === 'undefined'; }
+    get local() { return location.hash.includes('local') || (typeof Peer === 'undefined' && !fsOK()); }
 
     host() {
       this.role = 'host';

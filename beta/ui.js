@@ -1029,8 +1029,8 @@
     if (!link) return;
     if (m && m.t === 'aim' && link.relay) {
       aimPend = m; const now = performance.now();
-      if (now - aimLast >= AIMMS) { aimLast = now; link.send(aimPend); aimPend = null; clearTimeout(aimTimer); }
-      else if (!aimTimer) aimTimer = setTimeout(() => { aimTimer = 0; if (aimPend && link) { aimLast = performance.now(); link.send(aimPend); aimPend = null; } }, AIMMS - (now - aimLast));
+      const AW = link.direct ? 33 : AIMMS; if (now - aimLast >= AW) { aimLast = now; link.send(aimPend); aimPend = null; clearTimeout(aimTimer); }
+      else if (!aimTimer) aimTimer = setTimeout(() => { aimTimer = 0; if (aimPend && link) { aimLast = performance.now(); link.send(aimPend); aimPend = null; } }, AW - (now - aimLast));
       return;
     }
     if (m && m.t === 'shot' && aimPend) { clearTimeout(aimTimer); aimTimer = 0; link.send(aimPend); aimPend = null; }
