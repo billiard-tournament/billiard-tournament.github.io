@@ -40,6 +40,7 @@
   function show(id) {
     SCREENS.forEach((s) => { $(s).hidden = s !== id; });
     if (window.BTNet && BTNet.cool) { if (id === 'sLobby') BTNet.cool(); else if (id === 'sFriend' || id === 'sJoin') { BTNet.warmHost(); BTNet.warmGuest(); } }
+    document.body.classList.toggle('ingame', id === 'sGame');
     if (id === 'sGame') requestAnimationFrame(() => G.fit());
     if (id === 'sLobby') refreshLobby();
     if (id !== 'sGame') { G.unlockMouse(); if (typeof accAfterScreen === 'function') accAfterScreen(id); }
