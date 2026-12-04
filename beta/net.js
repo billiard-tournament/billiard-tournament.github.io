@@ -33,7 +33,8 @@
   const relayOK = () => !location.hash.includes('local') && window.FB && FB.getDatabase && window.BTAcc && BTAcc.app() && BTAcc.uid();
   let rdb = null;
   const relayWhy = () => !FB.getDatabase ? 'Game đang chạy bản cũ. Tắt hẳn game rồi mở lại để cập nhật.' : !BTAcc.uid() ? 'Bạn cần đăng nhập để chơi online.' : 'Không khởi động được chế độ online.';
-  const DB = () => rdb || (rdb = FB.getDatabase(BTAcc.app()));
+  let rConn = null, rConnAt = 0;
+  const DB = () => { if (!rdb) { rdb = FB.getDatabase(BTAcc.app()); try { FB.onValue(FB.dbRef(rdb, '.info/connected'), (sn) => { rConn = sn.val() === true; if (rConn) rConnAt = Date.now(); }); } catch (e) {} } return rdb; };
   class Relay {
     constructor(link) { this.L = link; this.room = null; this.unsub = []; this.last = null; this.peerOn = false; this.closed = false; }
     async host() {
@@ -93,7 +94,7 @@
   function pushKeyNow() { let t = Date.now() - 2000, s = ''; for (let i = 0; i < 8; i++) { s = PCH.charAt(t % 64) + s; t = Math.floor(t / 64); } return s; }
   // không chờ mãi khi máy chủ online chưa bật / sai địa chỉ / mạng yếu
   const TO = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
-  function relayErr(e) { if (String(e && e.message) === 'timeout') return 'Không kết nối được máy chủ chơi online. Kiểm tra mạng; nếu vẫn bị, báo Admin bật Realtime Database.';
+  function relayErr(e) { if (String(e && e.message) === 'timeout') return rConn ? 'Máy chủ online không trả lời (đã kết nối nhưng bị từ chối/chậm). Mã lỗi: R1' : 'Không kết nối được máy chủ chơi online (mạng chặn hoặc chưa tới máy chủ). Mã lỗi: R0';
     const m = String((e && (e.code || e.message)) || e); if (/PERMISSION_DENIED|permission/i.test(m)) return 'Máy chủ chưa cho phép chơi online (cần bật Realtime Database).'; if (/network|disconnect|offline/i.test(m)) return 'Mất kết nối mạng. Kiểm tra mạng rồi thử lại.'; return 'Lỗi kết nối: ' + m.slice(0, 120); }
 
   class Link {
