@@ -765,3 +765,8 @@ body.touch #pwHand{width:62%;border-width:3px}
 @keyframes troll{0%{transform:translateX(900px) rotate(0);animation-timing-function:cubic-bezier(.3,0,.6,1)}82%{transform:translateX(0) rotate(-620deg);animation-timing-function:ease-out}91%{transform:translateX(6px) rotate(-640deg);animation-timing-function:ease-in}100%{transform:translateX(0) rotate(-650deg)}}
 #tray.horiz .tball.leave{animation:tleave2 .4s ease both}
 @keyframes tleave2{to{transform:translateY(-30px);opacity:0}}
+
+body.touch #ctlCol .gcap{display:none}
+body.touch #fine{margin-top:calc(8px*var(--u))}
+#tray.horiz .tball{width:26px;height:26px}#tray.horiz .tball i{width:13px;height:13px;font-size:9px;line-height:13px}
+#tray.horiz .tray-balls{top:4px;bottom:4px}
