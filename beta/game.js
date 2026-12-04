@@ -938,6 +938,7 @@ onmessage=(e)=>{const {id,balls,cands,low,noise}=e.data;const sc=cands.map(c=>[s
   let safeProbe = null, lastFit = '';
   function safeArea() {
     if (!safeProbe) { safeProbe = document.createElement('div'); safeProbe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; document.body.appendChild(safeProbe); }
+    if (window.__SA) return window.__SA;
     const c = getComputedStyle(safeProbe); return { t: parseFloat(c.paddingTop) || 0, r: parseFloat(c.paddingRight) || 0, b: parseFloat(c.paddingBottom) || 0, l: parseFloat(c.paddingLeft) || 0 };
   }
   function fit() {
@@ -950,26 +951,37 @@ onmessage=(e)=>{const {id,balls,cands,low,noise}=e.data;const sc=cands.map(c=>[s
     scr.style.setProperty('--u', u.toFixed(4));
     if (top) top.style.top = ((sa.t + 8 * u) / u) + 'px';
     const topH = (top ? top.getBoundingClientRect().height : 48 * u) + sa.t + 8 * u;
-    const pw = (touch ? 84 : 58) * u, cw = (touch ? 56 : 58) * u, gap = 22 * u, bot = sa.b + Math.max(26 * u, 26);
+    const pw = (touch ? 46 : 58) * u, cw = (touch ? 60 : 58) * u, gap = (touch ? 12 : 22) * u, bot = touch ? Math.max(sa.b, 14 * u) + 8 * u : sa.b + Math.max(26 * u, 26);
     const sideL = Math.max(sa.l, 6 * u) + gap * 2 + (S.powSide === 'right' ? cw : pw), sideR = Math.max(sa.r, 6 * u) + gap * 2 + (S.powSide === 'right' ? pw : cw);
     const availW = W - sideL - sideR, availH = H - topH - bot - 8 * u;
-    let w = Math.min(availW, availH * TW / TH), h = w * TH / TW;
-    w = Math.max(w, 200); h = w * TH / TW;
+    // điện thoại: cắt bớt phần khung gỗ ngoài cùng để mặt bàn và bi to hơn (vẫn thấy đủ lỗ)
+    const CROP = touch ? 15 : 0, VW = TW - 2 * CROP, VH = TH - 2 * CROP;
+    let w = Math.min(availW, availH * VW / VH), h = w * VH / VW;
+    w = Math.max(w, 200); h = w * VH / VW;
     const x = Math.max(sideL, Math.min((W - w) / 2, W - sideR - w)), y = topH + 8 * u + Math.max(0, (availH - h) / 2);
-    st.style.left = x + 'px'; st.style.top = y + 'px'; st.style.width = w + 'px'; st.style.height = h + 'px';
+    { const k = w / VW, cp = CROP * k; // phần tử bàn vẽ đủ cả khung, rồi che phần bị cắt
+      st.style.left = (x - cp) + 'px'; st.style.top = (y - cp) + 'px'; st.style.width = (w + 2 * cp) + 'px'; st.style.height = (h + 2 * cp) + 'px';
+      st.style.clipPath = CROP ? 'inset(' + cp.toFixed(1) + 'px round ' + (10 * u).toFixed(1) + 'px)' : ''; }
     // thanh lực và cột điều khiển bám sát hai bên bàn
     const pc = document.getElementById('powCol'), cc = document.getElementById('ctlCol');
     const L = (el, left, tp, wd, ht) => { if (!el) return; el.style.left = left + 'px'; el.style.top = tp + 'px'; el.style.width = wd + 'px'; el.style.height = ht + 'px'; };
     const pLeft = S.powSide === 'right' ? x + w + gap : x - gap - pw, cLeft = S.powSide === 'right' ? x - gap - cw : x + w + gap;
-    if (touch) { const t0 = Math.max(topH, y - 10 * u), b0 = Math.min(H - sa.b - 4 * u, y + h + 10 * u); L(pc, pLeft, t0, pw, b0 - t0); } // điện thoại: thanh lực dài hết chiều cao bàn
+    // điện thoại: đặt thanh lực và cột điều khiển ở giữa khoảng trống hai bên bàn
+    let pL = pLeft, cL = cLeft;
+    if (touch) {
+      const lo = Math.max(sa.l, 6 * u), hi = W - Math.max(sa.r, 6 * u), mid = (a0, a1, ww) => Math.max(a0, Math.min(a1 - ww, (a0 + a1 - ww) / 2));
+      if (S.powSide === 'right') { pL = mid(x + w + 8 * u, hi, pw); cL = mid(lo, x - 8 * u, cw); } else { pL = mid(lo, x - 8 * u, pw); cL = mid(x + w + 8 * u, hi, cw); }
+    }
+    if (touch) { const ph = h * 0.66; L(pc, pL, y + (h - ph) / 2, pw, ph); } // điện thoại: thanh lực gọn, giữa chiều cao bàn (kiểu 8 Ball Pool)
     else L(pc, pLeft, y + h * 0.02, pw, h * 0.96);
-    L(cc, cLeft, y + 2 * u, cw, h - 2 * u);
+    L(cc, touch ? cL : cLeft, y + 2 * u, cw, h - 2 * u);
     const sp = document.getElementById('spin'); if (sp) { sp.style.width = sp.style.height = cw + 'px'; }
     // ống bi: chỉ hiện khi còn đủ chỗ bên cạnh
     const tr = document.getElementById('tray');
     if (tr) { const room = (S.powSide === 'right' ? x - gap - cw : W - (x + w + gap + cw)) - Math.max(sa.r, 6 * u); const show = room > 54 * u; tr.style.display = show ? '' : 'none';
       if (show) { const tl = S.powSide === 'right' ? x - gap - cw - 12 * u - 46 * u : x + w + gap + cw + 12 * u; tr.style.left = tl / u + 'px'; tr.style.top = y / u + 'px'; tr.style.height = h / u + 'px'; } }
     const sv = document.getElementById('ovSpin'); if (sv) { sv.style.left = (x + w / 2) + 'px'; sv.style.top = (y + h / 2) + 'px'; sv.style.transform = 'translate(-50%,-50%)'; }
+    const fw = w * TW / VW, fh = h * TH / VH; w = fw; h = fh;
     const key = Math.round(w) + 'x' + Math.round(h) + ':' + S.gfx + ':' + (devicePixelRatio || 1); if (key === lastFit) return; lastFit = key;
     const maxDpr = S.gfx === 'low' ? 1 : S.gfx === 'mid' ? 1.5 : touch ? 2 : 2.5;
     dpr = Math.min(maxDpr, devicePixelRatio || 1); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); scale = cv.width / TW; ballCache.clear(); if (S.balls.length) setTimeout(warmLights, 0);
