@@ -65,7 +65,27 @@
     { k: 'cauvong', name: 'Cầu Vồng', price: 50000, tier: 'Huyền thoại', anim: true },
     { k: 'dien', name: 'Lôi Điện', price: 65000, tier: 'Huyền thoại', anim: true },
     { k: 'thienha', name: 'Thiên Hà', price: 90000, tier: 'Huyền thoại', anim: true },
+    // 2.1: khung Siêu VIP chỉ ra từ hòm cùng chủ đề
+    { k: 'vf-fire', name: 'Vòng Lửa Địa Ngục', price: 0, tier: 'Siêu VIP', anim: true, vip: 'fire', chest: 'fire' },
+    { k: 'vf-ice', name: 'Vương Miện Băng', price: 0, tier: 'Siêu VIP', anim: true, vip: 'ice', chest: 'ice' },
+    { k: 'vf-bolt', name: 'Lò Phản Ứng Sấm', price: 0, tier: 'Siêu VIP', anim: true, vip: 'bolt', chest: 'bolt' },
+    { k: 'vf-star', name: 'Cổng Vũ Trụ', price: 0, tier: 'Siêu VIP', anim: true, vip: 'star', chest: 'star' },
+    { k: 'vf-gold', name: 'Huy Hiệu Hoàng Gia', price: 0, tier: 'Siêu VIP', anim: true, vip: 'gold', chest: 'gold' },
   ];
+  // 5 hòm vật phẩm (2.1)
+  const CHESTS = [
+    { id: 'fire', name: 'HỎA NGỤC', price: 5000, c: '#ff6a1a' },
+    { id: 'ice', name: 'BĂNG GIÁ', price: 5000, c: '#57d4ff' },
+    { id: 'bolt', name: 'SẤM SÉT', price: 8000, c: '#b07cff' },
+    { id: 'star', name: 'THIÊN HÀ', price: 12000, c: '#6f8cff' },
+    { id: 'gold', name: 'HOÀNG KIM', price: 20000, c: '#ffcc3a', vip: true },
+  ];
+  const RATE = [72, 20, 7, 1], PITY = 60, FRAME_RATE = 0.5, FRAME_PITY = 100;
+  const SELLB = [300, 800, 3000, 10000], FRAME_DUP = 10000;
+  // 2.1: thưởng xu khi vô địch theo số thứ tự giải (1..100)
+  function tourCoins(n) { const seg = [[1, 20, 5000, 8000], [21, 50, 8000, 20000], [51, 80, 20000, 50000], [81, 100, 50000, 100000]].find((g) => n >= g[0] && n <= g[1]);
+    return Math.round((seg[2] + (seg[3] - seg[2]) * (n - seg[0]) / Math.max(1, seg[1] - seg[0])) / 500) * 500; }
+  const MILESTONE = { 25: 'fire', 50: 'bolt', 75: 'star', 100: 'gold' };
   // 100 giải đấu loại trực tiếp, trải từ hạng K− đến A+ (không chia đều: hạng càng cao càng nhiều giải)
   // thưởng vô địch: cúp riêng + xu + khung động riêng (+ ảnh địa danh động với 25 giải gốc). Khung/ảnh giải không bán bằng xu.
   const RN5 = ['VÒNG 1/16', 'VÒNG 1/8', 'TỨ KẾT', 'BÁN KẾT', 'CHUNG KẾT'];
@@ -192,7 +212,7 @@
     const base = 0.76 + i * 0.0018;
     return { id: d[0], idx: i, name: d[1], group: g, minTier, intl: d[9] === '1',
       fee: Math.round(300 * Math.pow(1.045, i) / 100) * 100, race: 3 + Math.floor(i / 20), table: i % 3,
-      skill: RN5.map((_, r) => Math.min(0.97, base + r * 0.012)), coins: Math.round(2000 * Math.pow(1.045, i) / 500) * 500, rounds: RN5,
+      skill: RN5.map((_, r) => Math.min(0.97, base + r * 0.012)), coins: tourCoins(i + 1), chest: MILESTONE[i + 1] || null, rounds: RN5,
       reward: { frame: 't-' + d[0], av: d[10] ? 'g-' + d[10] : null },
       cup: { f: d[3], m: d[4], a: d[5], e: d[6], b: +d[7] || 9, plate: d[2] }, title: d[8] };
   });
@@ -207,7 +227,7 @@
   const CARD_PRICE = 5555;
   const today = () => new Date().toISOString().slice(0, 10);
 
-  const DEF = () => ({ name: '', av: 'blue', frame: '', drills: {}, cue: 0, cueLv: {}, cards: 0, st: {}, streak: 0, best: 0, cups: {}, run: null, titleSel: '', titlesX: [], own: { cues: [0], avs: BASIC.slice(), frames: [] }, coins: 500, tier: 6, pts: 0, wins: 0, games: 0, mis: null });
+  const DEF = () => ({ name: '', av: 'blue', frame: '', drills: {}, cue: 0, cueLv: {}, cards: 0, st: {}, streak: 0, best: 0, cups: {}, run: null, titleSel: '', titlesX: [], own: { cues: [0], avs: BASIC.slice(), frames: [] }, chests: {}, pity: {}, fpity: {}, copies: {}, mailDone: [], coins: 500, tier: 6, pts: 0, wins: 0, games: 0, mis: null });
   function freshMis() { return { date: today(), win: 0, nine: 0, played: 0, claimed: [false, false, false] }; }
 
   let P = DEF();
@@ -222,6 +242,8 @@
     P.own.frames = P.own.frames.filter((k) => FRAMES.some((x) => x.k === k)); P.own.avs = P.own.avs.filter((k) => ALL_AVS.some((a) => a.k === k));
     if (P.frame && !P.own.frames.includes(P.frame)) P.frame = '';
     if (!P.st) P.st = {}; if (!P.cups) P.cups = {}; if (!P.titlesX) P.titlesX = [];
+    ['chests', 'pity', 'fpity', 'copies'].forEach((k) => { if (!P[k] || typeof P[k] !== 'object') P[k] = {}; }); if (!Array.isArray(P.mailDone)) P.mailDone = [];
+    const NC = window.BTGame ? window.BTGame.CUES.length : 999; P.own.cues = P.own.cues.filter((i) => i >= 0 && i < NC);
     if (!P.own.cues.includes(P.cue)) P.cue = 0;
     if (!P.own.avs.includes(P.av)) P.av = 'blue';
     save();
@@ -321,11 +343,79 @@
     if (r.round < t.skill.length) { out.next = true; out.nextName = t.rounds[r.round]; save(); return out; }
     // vô địch
     P.run = null; P.cups[t.id] = (P.cups[t.id] || 0) + 1; out.champion = true; out.first = P.cups[t.id] === 1;
-    P.coins += t.coins; out.coins = t.coins;
+    out.coins = out.first ? t.coins : Math.round(t.coins / 2 / 100) * 100; out.half = !out.first; P.coins += out.coins;
+    if (t.chest && out.first) { addChest(t.chest, 1); out.chest = t.chest; }
     if (t.reward.frame) { if (!P.own.frames.includes(t.reward.frame)) { P.own.frames.push(t.reward.frame); out.frame = t.reward.frame; } else { P.coins += 5000; out.dupCoins = 5000; } }
     if (t.reward.av) { if (!P.own.avs.includes(t.reward.av)) { P.own.avs.push(t.reward.av); out.av = t.reward.av; } }
     if (t.reward.cue != null) { if (!P.own.cues.includes(t.reward.cue)) { P.own.cues.push(t.reward.cue); out.cue = t.reward.cue; } else { out.dupCoins = 8000; P.coins += 8000; } }
     save(); return out;
+  }
+  // ---------- hòm vật phẩm ----------
+  const GC = () => window.BTGame.CUES, SN = () => window.BTGame.SHOP_N;
+  const chestCue = (theme, k) => SN() + window.BTCues.CUES.findIndex((x) => x.id === theme + k);
+  function addChest(id, n) { if (!CHESTS.some((c) => c.id === id)) return; P.chests[id] = Math.max(0, (P.chests[id] || 0) + (n | 0)); }
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const TIER_K = [[0, 1, 2], [3, 4], [5, 6], [7, 8, 9, 10, 11]];
+  function rollOne(id) {
+    P.pity[id] = (P.pity[id] || 0) + 1; P.fpity[id] = (P.fpity[id] || 0) + 1;
+    const fk = 'vf-' + id;
+    if (!P.own.frames.includes(fk) && (Math.random() * 100 < FRAME_RATE || P.fpity[id] >= FRAME_PITY)) { P.fpity[id] = 0; P.own.frames.push(fk); return { frame: fk, tier: 3 }; }
+    if (P.own.frames.includes(fk) && Math.random() * 100 < FRAME_RATE) { P.coins += FRAME_DUP; return { frame: fk, tier: 3, dup: true, coins: FRAME_DUP }; }
+    let tier; const r = Math.random() * 100;
+    if (P.pity[id] >= PITY) tier = 3; else tier = r < RATE[3] ? 3 : r < RATE[3] + RATE[2] ? 2 : r < RATE[3] + RATE[2] + RATE[1] ? 1 : 0;
+    if (tier === 3) P.pity[id] = 0;
+    const k = pick(TIER_K[tier]), ci = chestCue(id, k), out = { cue: ci, k, tier };
+    if (!P.own.cues.includes(ci)) { P.own.cues.push(ci); out.isNew = true; }
+    else if ((P.cueLv[ci] || 0) >= CUE_MAX) { const c = SELLB[tier]; P.coins += c; out.coins = c; out.dup = true; }
+    else { P.copies[ci] = (P.copies[ci] || 0) + 1; out.dup = true; }
+    return out;
+  }
+  // mở n hòm (1 hoặc 10): dùng hòm có sẵn nếu đủ, nếu không trả xu (mở 10 = giá 9 hòm)
+  function openChest(id, n) {
+    const ch = CHESTS.find((c) => c.id === id); if (!ch) return { ok: false, error: 'Không có hòm này.' };
+    n = n === 10 ? 10 : 1; if (!P.cueLv) P.cueLv = {};
+    const have = P.chests[id] || 0, cost = have >= n ? 0 : ch.price * (n === 10 ? 9 : 1);
+    if (cost && P.coins < cost) return { ok: false, error: 'Không đủ xu. Cần ' + cost.toLocaleString('vi-VN') + ' xu.' };
+    if (cost) P.coins -= cost; else P.chests[id] = have - n;
+    const res = []; for (let i = 0; i < n; i++) res.push(rollOne(id));
+    save(); return { ok: true, res, cost, used: cost ? 0 : n };
+  }
+  // nâng cấp: cơ hòm dùng bản trùng (cần lv+1 bản), cơ cửa hàng dùng xu; tối đa cấp 8 (lv 7)
+  const CUE_MAX = 7;
+  const isChestCue = (i) => i >= SN();
+  function needCopies(i) { const lv = (P.cueLv && P.cueLv[i]) || 0; return lv >= CUE_MAX ? 0 : lv + 1; }
+  function sellPrice(i) {
+    const c = GC()[i]; if (!c || !i) return 0; const lv = (P.cueLv && P.cueLv[i]) || 0;
+    if (c.chest) return SELLB[c.chest.tier] * (lv + 1) + SELLB[c.chest.tier] * (P.copies[i] || 0);
+    let spent = 0; for (let k = 0; k < lv; k++) spent += upCost(k, c.price);
+    return Math.round((c.price + spent) * 0.5 / 100) * 100;
+  }
+  function sellCue(i) {
+    if (!P.own.cues.includes(i)) return { ok: false, error: 'Bạn chưa có cơ này.' };
+    if (!i) return { ok: false, error: 'Không bán được cơ mặc định.' };
+    if (P.cue === i) return { ok: false, error: 'Không bán được cơ đang dùng.' };
+    const v = sellPrice(i); P.own.cues = P.own.cues.filter((x) => x !== i); delete P.copies[i]; if (P.cueLv) delete P.cueLv[i]; P.coins += v; save(); return { ok: true, coins: v };
+  }
+  const upCost = (lv, price) => { const base = Math.max(3000, price || 0); return Math.round(base * (0.8 + 0.6 * lv) / 100) * 100; };
+  // ---------- hòm thư (quà admin gửi) ----------
+  const MAIL_KINDS = ['coins', 'chest', 'cue', 'shopcue', 'frame', 'card'];
+  function claimMail(id, m) {
+    if (!m || P.mailDone.includes(id)) return { ok: false, error: 'Thư đã nhận.' };
+    const got = []; if (!P.cueLv) P.cueLv = {};
+    (Array.isArray(m.items) ? m.items : []).forEach((it) => {
+      if (!it || !MAIL_KINDS.includes(it.k)) return; const n = Math.max(1, Math.min(1000000000, it.n | 0 || 1));
+      if (it.k === 'coins') { P.coins = Math.max(0, P.coins + (it.n | 0)); got.push(it); }
+      else if (it.k === 'chest') { addChest(it.id, Math.min(100, n)); got.push(it); }
+      else if (it.k === 'card') { P.cards = (P.cards || 0) + Math.min(100, n); got.push(it); }
+      else if (it.k === 'frame') { const fk = 'vf-' + it.id; if (FRAMES.some((f) => f.k === fk)) { if (!P.own.frames.includes(fk)) P.own.frames.push(fk); else P.coins += FRAME_DUP; got.push(it); } }
+      else if (it.k === 'cue' || it.k === 'shopcue') {
+        const ci = it.k === 'cue' ? SN() + window.BTCues.CUES.findIndex((x) => x.id === it.id) : it.i | 0;
+        if (ci < 0 || ci >= GC().length || (it.k === 'cue' && ci < SN())) return;
+        if (!P.own.cues.includes(ci)) P.own.cues.push(ci); else if (isChestCue(ci)) P.copies[ci] = (P.copies[ci] || 0) + 1;
+        got.push(it);
+      }
+    });
+    P.mailDone.push(id); if (P.mailDone.length > 500) P.mailDone = P.mailDone.slice(-500); save(); return { ok: true, got };
   }
   function tourAbandon() { if (P.run) { P.run = null; save(); } }
   // ---------- thành tựu & danh hiệu ----------
@@ -394,16 +484,24 @@
       else if (kind === 'frame') P.own.frames.push(id);
       save(); return { ok: true };
     },
-    // nâng cấp cơ: tối đa 4 cấp, mỗi cấp +1 Lực/Ngắm/Xoáy; giá tăng theo giá cơ
-    CUE_MAX_LV: 4,
+    // nâng cấp cơ: 8 cấp (lv 0..7). Cơ hòm: dùng bản trùng (lv+1 bản). Cơ cửa hàng: dùng xu.
+    CUE_MAX_LV: 7,
     cueLv: (i) => (P.cueLv && P.cueLv[i]) || 0,
-    upgradeCost(i, price) { const lv = (P.cueLv && P.cueLv[i]) || 0; if (lv >= 4) return 0; const base = Math.max(3000, price || 0); return Math.round(base * (0.8 + 0.6 * lv) / 100) * 100; },
+    copies: (i) => P.copies[i] || 0,
+    needCopies, isChestCue, sellPrice, sellCue,
+    upgradeCost(i, price) { const lv = (P.cueLv && P.cueLv[i]) || 0; if (lv >= CUE_MAX || isChestCue(i)) return 0; return upCost(lv, price); },
     upgradeCue(i, price) {
       if (!P.own.cues.includes(i)) return { ok: false, error: 'Bạn chưa có cơ này.' };
-      if (!P.cueLv) P.cueLv = {}; const lv = P.cueLv[i] || 0; if (lv >= 4) return { ok: false, error: 'Cơ đã đạt cấp tối đa.' };
-      const cost = this.upgradeCost(i, price); if (P.coins < cost) return { ok: false, error: 'Không đủ xu. Cần ' + cost.toLocaleString('vi-VN') + ' xu.' };
+      if (!P.cueLv) P.cueLv = {}; const lv = P.cueLv[i] || 0; if (lv >= CUE_MAX) return { ok: false, error: 'Cơ đã đạt cấp tối đa.' };
+      if (isChestCue(i)) { const need = lv + 1; if ((P.copies[i] || 0) < need) return { ok: false, error: 'Cần ' + need + ' bản trùng để lên cấp ' + (lv + 2) + '.' }; P.copies[i] -= need; P.cueLv[i] = lv + 1; save(); return { ok: true, lv: lv + 1, cost: 0 }; }
+      const cost = upCost(lv, price); if (P.coins < cost) return { ok: false, error: 'Không đủ xu. Cần ' + cost.toLocaleString('vi-VN') + ' xu.' };
       P.coins -= cost; P.cueLv[i] = lv + 1; save(); return { ok: true, lv: lv + 1, cost };
     },
+    CHESTS, RATE, PITY, FRAME_RATE, FRAME_PITY, SELLB,
+    chests: (id) => P.chests[id] || 0,
+    pity: (id) => P.pity[id] || 0,
+    openChest, addChest: (id, n) => { addChest(id, n); save(); },
+    claimMail, mailDone: (id) => P.mailDone.includes(id),
     // tiền cược chơi với bạn: giữ cược lúc vào trận, trả 2 lần cược cho người thắng
     stake(n) { n = Math.max(0, Math.floor(n || 0)); if (!n) return { ok: true }; if (P.coins < n) return { ok: false, error: 'Không đủ xu để cược.' }; P.coins -= n; P.betHeld = n; save(); return { ok: true }; },
     settleBet(won) { const n = P.betHeld || 0; P.betHeld = 0; if (won && n) P.coins += n * 2; if (n) { P.betNet = (P.betNet || 0) + (won ? n : -n); } save(); return won ? n : -n; },

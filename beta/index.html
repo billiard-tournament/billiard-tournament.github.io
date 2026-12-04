@@ -108,6 +108,7 @@
     </button>
     <button class="chip coin" id="chCoin" aria-label="Xu – mở cửa hàng"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f6c64a"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#b98a12" stroke-width="2"/></svg><b id="coinTxt">0</b></button>
     <button class="chip tour" id="chTour" aria-label="Giải đấu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v3M8 21h8M9 17h6v4H9z"/></svg><b>GIẢI ĐẤU</b></button>
+    <button class="chip mail" id="chMail" aria-label="Hòm thư"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg><b>THƯ</b><i class="mbadge" id="mailBadge" hidden>0</i></button>
     <button class="chip bag" id="chBag" aria-label="Balo đồ đã mua"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6V5a3 3 0 0 1 6 0v1"/><rect x="4.5" y="6" width="15" height="15" rx="4"/><path d="M8 13h8v4H8z"/><path d="M4.5 12h3M16.5 12h3"/></svg><b>BALO</b></button>
     <button class="chip shop" id="chShop"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16l-1.5 11h-13z"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/></svg><b>CỬA HÀNG</b></button>
     <button class="prof" id="chProfile" aria-label="Trang cá nhân">
@@ -233,7 +234,7 @@
   <header class="top"><button class="back" data-go="sLobby">‹ Quay lại</button><span class="h1">CỬA HÀNG</span><span class="flex"></span>
     <div class="chip coin big"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f6c64a"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#b98a12" stroke-width="2"/></svg><b id="shopCoin">0</b></div></header>
   <div class="stabs" id="sTabs" role="tablist">
-    <button class="stab on" data-t="cue">CƠ</button><button class="stab" data-t="av">ẢNH ĐẠI DIỆN</button><button class="stab" data-t="frame">KHUNG</button><button class="stab" data-t="item">VẬT PHẨM</button><button class="stab" data-t="topup">NẠP XU</button>
+    <button class="stab" data-t="chest">HÒM</button><button class="stab on" data-t="cue">CƠ</button><button class="stab" data-t="av">ẢNH ĐẠI DIỆN</button><button class="stab" data-t="frame">KHUNG</button><button class="stab" data-t="item">VẬT PHẨM</button><button class="stab" data-t="topup">NẠP XU</button>
   </div>
   <div class="sgrid" id="sGrid"></div>
   <div class="topup" id="sTopup" hidden>
@@ -531,6 +532,12 @@
   </div>
 </div>
 <!-- PHỦ: ĐỔI TÊN -->
+<div class="ov" id="ovMail" hidden>
+  <div class="dlg" style="width:min(640px,100%)">
+    <div class="row2" style="align-items:center"><div class="h2" style="margin:0">HÒM THƯ</div><span class="flex"></span><button class="btn sm gold" id="bMailAll" hidden>NHẬN TẤT CẢ</button><button class="btn sm" id="bMailClose">ĐÓNG</button></div>
+    <div class="mlist" id="mailList"></div>
+  </div>
+</div>
 <div class="ov" id="ovRename" hidden>
   <div class="dlg center" style="width:min(520px,100%)">
     <img src="assets/card-rename.webp" alt="Thẻ đổi tên" style="width:300px;border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.5)">
@@ -568,10 +575,13 @@
 <div id="rotHint" aria-live="polite"><div class="rh-in"><svg class="rh-ph" viewBox="0 0 64 100" width="64" height="100"><rect x="3" y="3" width="58" height="94" rx="10" fill="none" stroke="#f6c64a" stroke-width="5"/><rect x="24" y="10" width="16" height="4" rx="2" fill="#f6c64a"/></svg><b>XOAY NGANG ĐIỆN THOẠI</b><span>Billiard Tournament chơi ở màn hình ngang</span><p class="slg"><span>Break the rack.</span> <b>Rule the table.</b></p></div><div class="rh-copy">© NGUYEN KHANG MEDIA</div></div>
 <script src="peerjs.min.js"></script>
 <script src="net.js"></script>
+<script src="cues-art.js"></script>
 <script src="game.js"></script>
 <script src="profile.js"></script>
 <script src="drills.js"></script>
 <script src="trophy.js"></script>
+<script src="frames-vip.js"></script>
+<script src="chest.js"></script>
 <script src="vendor-firebase.js"></script>
 <script src="firebase-config.js"></script>
 <script src="account.js"></script>

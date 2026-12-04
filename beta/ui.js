@@ -1,6 +1,6 @@
 // Giao diện: sảnh, tìm trận, phòng bạn bè, luyện tập, kết quả, hạng. © Nguyen Khang MEDIA
 (function () {
-  const VER = '2.0.0';
+  const VER = '2.1.0';
   const $ = (id) => document.getElementById(id);
   const G = window.BTGame;
   G.S.touch = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && !matchMedia('(pointer: fine)').matches);
@@ -168,6 +168,7 @@
   }
   function accRoute(update) {
     const st = AC.state; if (!st.data) return;
+    paintMail();
     if (st.data.grants) { const fresh = Object.keys(st.data.grants).some((k) => !(PF.get().grantsDone || []).includes(k)); if (fresh) { const n = PF.applyGrants(st.data.grants); if (n) { toastMini((n > 0 ? 'Admin đã cộng ' : 'Admin đã trừ ') + vn(Math.abs(n)) + ' xu'); refreshLobby(); if (!$('sShop').hidden) renderShop(); } } }
     // khoá
     const L = AC.lockInfo();
@@ -306,6 +307,39 @@
     else if (st.s === 'ready') { el.innerHTML = '<b>Bản mới ' + (st.v || '') + ' đã sẵn sàng</b><button class="btn sm gold" id="bUpd">KHỞI ĐỘNG LẠI ĐỂ CẬP NHẬT</button>'; el.hidden = false; $('bUpd').onclick = () => BT.installUpdate(); }
   });
 
+  // ---------- HÒM THƯ (quà admin gửi) ----------
+  const mails = () => { const m = (AC && AC.state.data && AC.state.data.mail) || {}; return Object.entries(m).filter(([id, v]) => v && typeof v === 'object').map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.at || 0) - (a.at || 0)); };
+  const unread = () => mails().filter((m) => !PF.mailDone(m.id)).length;
+  function paintMail() { const n = unread(), b = $('mailBadge'); if (b) { b.textContent = n > 9 ? '9+' : n; b.hidden = !n; } if (!$('ovMail').hidden) renderMail(); }
+  const itemTxt = (it) => {
+    if (it.k === 'coins') return coinSvg + ' ' + (it.n < 0 ? '' : '+') + vn(it.n) + ' xu';
+    if (it.k === 'chest') { const c = PF.CHESTS.find((x) => x.id === it.id); return '<span class="mchest">' + window.BTChest.svg(it.id, 'ck-mini') + '</span>Hòm ' + (c ? c.name : '') + ' ×' + (it.n || 1); }
+    if (it.k === 'card') return 'Thẻ đổi tên ×' + (it.n || 1);
+    if (it.k === 'frame') { const f = frameInfo('vf-' + it.id); return 'Khung ' + (f ? f.name : ''); }
+    if (it.k === 'cue') { const i = G.SHOP_N + window.BTCues.CUES.findIndex((x) => x.id === it.id), c = G.CUES[i]; return c ? 'Cơ ' + c.name + ' <i style="color:' + window.BTCues.TIER_COL[c.chest.tier] + '">' + window.BTCues.TIERS[c.chest.tier] + '</i>' : 'Cơ'; }
+    if (it.k === 'shopcue') { const c = G.CUES[it.i | 0]; return c ? 'Cơ ' + c.name : 'Cơ'; }
+    return '';
+  };
+  const esc2 = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function renderMail() {
+    const L = mails(); $('mailList').innerHTML = L.length ? L.map((m) => { const done = PF.mailDone(m.id); return '<div class="mitem' + (done ? ' done' : '') + '" data-id="' + esc2(m.id) + '"><div class="mhead"><b>' + esc2(m.title || 'Quà từ Admin') + '</b><small>' + new Date(m.at || 0).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + '</small></div>' + (m.msg ? '<div class="mmsg">' + esc2(m.msg) + '</div>' : '') + '<div class="mits">' + (m.items || []).map((it) => '<span class="mit">' + itemTxt(it) + '</span>').join('') + '</div>' + (done ? '<span class="sbadge on">ĐÃ NHẬN</span>' : '<button class="btn sm gold" data-act="claim">NHẬN</button>') + '</div>'; }).join('') : '<div class="bagempty">Chưa có thư nào. Quà Admin gửi sẽ nằm ở đây.</div>';
+    $('bMailAll').hidden = !unread();
+  }
+  function claim(id) { const m = mails().find((x) => x.id === id); if (!m) return 0; const r = PF.claimMail(id, m); return r.ok ? 1 : 0; }
+  $('chMail').onclick = () => { renderMail(); $('ovMail').hidden = false; };
+  $('bMailClose').onclick = () => { $('ovMail').hidden = true; };
+  $('bMailAll').onclick = () => { let n = 0; mails().forEach((m) => { if (!PF.mailDone(m.id)) n += claim(m.id); }); if (n) toastMini('Đã nhận quà từ ' + n + ' thư'); refreshLobby(); paintMail(); renderMail(); };
+  $('mailList').onclick = (e) => { const b = e.target.closest('[data-act="claim"]'); if (!b) return; const id = b.closest('.mitem').dataset.id; if (claim(id)) { toastMini('Đã nhận quà. Xem trong Balo / Cửa hàng › Hòm'); refreshLobby(); paintMail(); renderMail(); } };
+
+  // hiệu ứng cơ Sử thi / Siêu VIP trong Balo
+  let bagRaf = 0;
+  function startBagFx() { if (bagRaf) return; const DPR = Math.min(1.5, devicePixelRatio || 1);
+    const tick = (t) => { const cv = document.querySelector('#sBag:not([hidden]) .bagcv'); if (!cv) { bagRaf = 0; return; }
+      const w = cv.clientWidth, h = cv.clientHeight; if (w) { if (cv.width !== Math.round(w * DPR)) { cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR); }
+        const g = cv.getContext('2d'), sp = G.CUES[+cv.dataset.ci].chest, sc = cv.width * .8 / 1920; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); window.BTCues.draw(g, sp, t, cv.width * .1, cv.height / 2 - 32 * sc, sc); }
+      bagRaf = requestAnimationFrame(tick); };
+    bagRaf = requestAnimationFrame(tick); }
+
   // ---------- SẢNH ----------
   function refreshLobby() {
     const L = AC && AC.state.data ? AC.license() : { perm: false, active: false, days: 0 }, d = L.days;
@@ -393,7 +427,11 @@
   function shopToast(t) { const el = $('menuMsg'); toastMini(t); }
   function toastMini(t) { let el = document.getElementById('miniToast'); if (!el) { el = document.createElement('div'); el.id = 'miniToast'; el.className = 'minitoast'; document.body.appendChild(el); } el.textContent = t; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2200); }
   function openShop(tab) { shopTab = tab || shopTab; renderShop(); show('sShop'); }
-  $('chShop').onclick = () => { if (!needLic()) openShop('cue'); };
+  $('chShop').onclick = () => { if (!needLic()) openShop('chest'); };
+  // 2.1: cửa hàng chỉ bán 15 cơ; cơ đẹp có hiệu ứng nằm trong hòm
+  const SHOP_CUES = [0, 1, 3, 5, 7, 9, 11, 13, 15, 18, 20, 21, 25, 29, 33, 40];
+  const chestHooks = () => ({ frameHtml: (k) => frPrev(k, null, true), onChange: () => { refreshLobby(); if (!$('sShop').hidden) renderShop(); if (!$('sBag').hidden) renderBag(); } });
+  function openChestUI(id) { if (window.BTChest) window.BTChest.show(id, chestHooks()); }
   $('chCoin').onclick = () => openShop('cue');
   $('sTabs').onclick = (e) => { const b = e.target.closest('.stab'); if (!b) return; shopTab = b.dataset.t; renderShop(); };
   const coinSvg = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f6c64a"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#b98a12" stroke-width="2"/></svg>';
@@ -411,14 +449,17 @@
     [...$('sTabs').children].forEach((b) => b.classList.toggle('on', b.dataset.t === shopTab));
     $('sGrid').hidden = shopTab === 'topup'; $('sTopup').hidden = shopTab !== 'topup';
     $('sGrid').className = 'sgrid ' + shopTab;
-    if (shopTab === 'cue') {
-      const order = G.CUES.map((c, i) => i).sort((a, b) => G.CUES[a].price - G.CUES[b].price);
-      $('sGrid').innerHTML = order.map((i) => { const c = G.CUES[i], lv = PF.cueLv(i); return '<div class="sitem cueitem' + (PF.ownsCue(i) ? ' own' : '') + '" data-i="' + i + '"><div class="simg cue"><img src="' + c.src + '" alt=""></div><div class="cuerow"><div class="sinfo"><b>' + c.name + '</b><span>' + (c.carbon ? 'Dòng carbon' : c.price ? 'Dòng gỗ' : 'Cơ mặc định') + (lv ? ' · Cấp ' + lv : '') + '</span></div>' + statBars(i, lv) + '<div class="cueact">' + priceBtn(PF.ownsCue(i), PF.cue() === i, c.price, 'cue') + (PF.ownsCue(i) ? (lv < PF.CUE_MAX_LV ? '<button class="btn sm up" data-act="bag-cue">NÂNG CẤP TRONG BALO</button>' : '<span class="sbadge max">CẤP TỐI ĐA</span>') : '') + '</div></div></div>'; }).join('');
+    if (shopTab === 'chest') {
+      $('sGrid').innerHTML = '<div class="sghead">HÒM VẬT PHẨM · mỗi hòm 12 cơ theo chủ đề (5 cơ Siêu VIP có hiệu ứng động) và 1 khung Siêu VIP. Mở 10 chỉ trả giá 9 hòm.</div>' + PF.CHESTS.map((c) => window.BTChest.card(c.id)).join('');
+    } else if (shopTab === 'cue') {
+      const order = SHOP_CUES.slice().sort((a, b) => G.CUES[a].price - G.CUES[b].price);
+      $('sGrid').innerHTML = order.map((i) => { const c = G.CUES[i], lv = PF.cueLv(i); return '<div class="sitem cueitem' + (PF.ownsCue(i) ? ' own' : '') + '" data-i="' + i + '"><div class="simg cue"><img src="' + c.src + '" alt=""></div><div class="cuerow"><div class="sinfo"><b>' + c.name + '</b><span>' + (c.carbon ? 'Dòng carbon' : c.price ? 'Dòng gỗ' : 'Cơ mặc định') + (lv ? ' · Cấp ' + (lv + 1) : '') + '</span></div>' + statBars(i, lv) + '<div class="cueact">' + priceBtn(PF.ownsCue(i), PF.cue() === i, c.price, 'cue') + (PF.ownsCue(i) ? (lv < PF.CUE_MAX_LV ? '<button class="btn sm up" data-act="bag-cue">NÂNG CẤP TRONG BALO</button>' : '<span class="sbadge max">CẤP TỐI ĐA</span>') : '') + '</div></div></div>'; }).join('');
     } else if (shopTab === 'av') {
       $('sGrid').innerHTML = PF.ALL_AVS.filter((a) => a.price && !a.tour).map((a) => '<div class="sitem' + (PF.ownsAv(a.k) ? ' own' : '') + '" data-k="' + a.k + '"><div class="simg av"><img src="assets/av-' + a.k + '.webp" alt=""></div><div class="sinfo"><b>' + a.name.toUpperCase() + (a.anim ? ' <i class="animtag">VIP</i>' : '') + '</b><span class="tier t-' + a.tier.replace(/\s/g, '') + '">' + a.tier + (a.theme ? ' · ' + a.theme : '') + '</span></div>' + priceBtn(PF.ownsAv(a.k), PF.avKey() === a.k, a.price, 'av') + '</div>').join('') +
         '<div class="sghead">ẢNH GIẢI ĐẤU · ảnh động địa danh, chỉ nhận khi vô địch</div>' + tourItems(PF.ALL_AVS.filter((a) => a.tour), (a) => '<div class="simg av"><img src="assets/av-' + a.k + '.webp" alt=""></div>', 'av');
     } else if (shopTab === 'frame') {
       $('sGrid').innerHTML = PF.FRAMES.filter((x) => x.price).map((x) => '<div class="sitem fritem' + (PF.ownsFrame(x.k) ? ' own' : '') + '" data-k="' + x.k + '">' + frPrev(x.k) + '<div class="sinfo"><b>' + x.name.toUpperCase() + '</b><span class="' + tierCls(x.tier) + '">' + x.tier + (x.anim ? ' · Hiệu ứng động' : '') + '</span></div>' + priceBtn(PF.ownsFrame(x.k), PF.frame() === x.k, x.price, 'frame') + '</div>').join('') +
+        '<div class="sghead">KHUNG SIÊU VIP · chỉ ra khi mở hòm cùng chủ đề</div>' + PF.FRAMES.filter((x) => x.vip).map((x) => { const own = PF.ownsFrame(x.k); return '<div class="sitem fritem' + (own ? ' own' : '') + '" data-k="' + x.k + '">' + frPrev(x.k) + '<div class="sinfo"><b>' + x.name.toUpperCase() + '</b><span class="tier t-SiêuVIP">Siêu VIP · Hòm ' + PF.CHESTS.find((c) => c.id === x.chest).name + '</span></div>' + (own ? priceBtn(true, PF.frame() === x.k, 0, 'frame') : '<button class="btn sm tourbtn" data-act="go-chest">MỞ HÒM ĐỂ NHẬN</button>') + '</div>'; }).join('') +
         '<div class="sghead">KHUNG GIẢI ĐẤU · chỉ nhận khi vô địch, không mua bằng xu</div>' + tourItems(PF.FRAMES.filter((x) => x.tour), (x) => frPrev(x.k), 'frame');
     } else if (shopTab === 'item') {
       $('sGrid').innerHTML = '<div class="sitem wide"><div class="simg card"><img src="assets/card-rename.webp" alt="Thẻ đổi tên"></div><div class="sinfo"><b>THẺ ĐỔI TÊN</b><span>Dùng 1 lần để đổi tên hiển thị. Đang có: <b>' + PF.cards() + '</b> thẻ.</span>' +
@@ -428,34 +469,36 @@
     }
   }
   $('sGrid').onclick = (e) => {
+    const ck = e.target.closest('[data-chest]'); if (ck) { openChestUI(ck.dataset.chest); return; }
     const b = e.target.closest('[data-act]'); if (!b) return;
     const it = b.closest('.sitem'), act = b.dataset.act;
     if (act === 'use-cue') { PF.setCue(+it.dataset.i); renderShop(); toastMini('Đã chọn cơ ' + G.CUES[+it.dataset.i].name); return; }
     if (act === 'use-av') { PF.setAv(it.dataset.k); paintAv(); renderShop(); toastMini('Đã đổi ảnh đại diện'); return; }
     if (act === 'use-card') { openRename(); return; }
+    if (act === 'go-chest') { shopTab = 'chest'; renderShop(); return; }
     if (act === 'go-tour') { if (b.dataset.t) tourSel = b.dataset.t; openTour(); return; }
     if (act === 'use-frame') { PF.setFrame(it.dataset.k); paintAv(); renderShop(); toastMini('Đã đổi khung'); return; }
     if (act === 'buy-frame') { const x = frameInfo(it.dataset.k); askBuy({ kind: 'frame', id: x.k, price: x.price, name: 'KHUNG ' + x.name.toUpperCase(), prev: frPrev(x.k, null, true), note: x.anim ? 'Khung có hiệu ứng động.' : 'Khung tĩnh.' }); return; }
     if (act === 'bag-cue') { openBag('cue', +it.dataset.i); return; }
-    if (act === 'up-cue') { const i = +it.dataset.i, c = G.CUES[i], lv = PF.cueLv(i); askBuy({ kind: 'up', id: i, price: PF.upgradeCost(i, c.price), name: c.name + ' → CẤP ' + (lv + 1), prev: '<div class="uppv"><div class="simg cue big"><img src="' + c.src + '" alt=""></div><div class="upcmp"><div><small>HIỆN TẠI · CẤP ' + lv + '</small>' + statBars(i, lv, true) + '</div><div><small>SAU NÂNG CẤP · CẤP ' + (lv + 1) + '</small>' + statBars(i, lv + 1, true) + '</div></div></div>', note: 'Mỗi cấp +1 Lực, Ngắm, Xoáy (tối đa ' + PF.CUE_MAX_LV + ' cấp).' }); return; }
+    if (act === 'up-cue') { const i = +it.dataset.i, c = G.CUES[i], lv = PF.cueLv(i); askBuy({ kind: 'up', id: i, price: PF.upgradeCost(i, c.price), name: c.name + ' → CẤP ' + (lv + 2), prev: '<div class="uppv"><div class="simg cue big"><img src="' + c.src + '" alt=""></div><div class="upcmp"><div><small>HIỆN TẠI · CẤP ' + lv + '</small>' + statBars(i, lv, true) + '</div><div><small>SAU NÂNG CẤP · CẤP ' + (lv + 1) + '</small>' + statBars(i, lv + 1, true) + '</div></div></div>', note: 'Mỗi cấp +1 Lực, Ngắm, Xoáy (tối đa cấp ' + (PF.CUE_MAX_LV + 1) + ').' }); return; }
     if (act === 'buy-cue') { const i = +it.dataset.i, c = G.CUES[i]; askBuy({ kind: 'cue', id: i, price: c.price, name: c.name, prev: '<div class="simg cue big"><img src="' + c.src + '" alt=""></div>', note: 'Mua xong có thể chọn cơ này ở phòng đấu và luyện tập.' }); }
     if (act === 'buy-av') { const a = PF.ALL_AVS.find((x) => x.k === it.dataset.k); askBuy({ kind: 'av', id: a.k, price: a.price, name: a.name.toUpperCase(), prev: '<div class="pa big"><img src="assets/av-' + a.k + '.webp" alt=""></div>', note: 'Hạng ảnh: ' + a.tier }); }
     if (act === 'buy-card') askBuy({ kind: 'card', id: 'card', price: PF.CARD_PRICE, name: 'THẺ ĐỔI TÊN', prev: '<img src="assets/card-rename.webp" alt="" style="width:260px;border-radius:12px">', note: 'Mỗi thẻ dùng được 1 lần.' });
   };
   function askBuy(o) {
-    buying = o; const up = o.kind === 'up'; $('byTitle').textContent = up ? 'NÂNG CẤP CƠ' : 'XÁC NHẬN MUA'; $('bByYes').textContent = up ? 'NÂNG CẤP' : 'MUA'; $('ovBuy').querySelector('.dlg').style.width = up ? 'min(680px,100%)' : 'min(520px,100%)'; $('byPrev').innerHTML = o.prev; $('byName').textContent = o.name;
+    buying = o; const up = o.kind === 'up', sell = o.kind === 'sell'; $('byTitle').textContent = sell ? 'BÁN CƠ' : up ? 'NÂNG CẤP CƠ' : 'XÁC NHẬN MUA'; $('bByYes').textContent = sell ? 'BÁN' : up ? 'NÂNG CẤP' : 'MUA'; $('ovBuy').querySelector('.dlg').style.width = up ? 'min(680px,100%)' : 'min(520px,100%)'; $('byPrev').innerHTML = o.prev; $('byName').textContent = o.name;
     $('byPrice').innerHTML = coinSvg.replace(/16/g, '22') + ' <b>' + vn(o.price) + '</b>'; $('byNote').textContent = o.note || '';
-    const short = PF.get().coins < o.price; $('byErr').textContent = short ? 'Không đủ xu. Bạn đang có ' + vn(PF.get().coins) + ' xu.' : '';
+    const short = !sell && PF.get().coins < o.price; $('byErr').textContent = short ? 'Không đủ xu. Bạn đang có ' + vn(PF.get().coins) + ' xu.' : '';
     $('bByYes').disabled = short; $('ovBuy').hidden = false;
   }
   $('bByNo').onclick = () => { $('ovBuy').hidden = true; buying = null; };
   $('bByYes').onclick = () => {
-    if (!buying) return; const r = buying.kind === 'up' ? PF.upgradeCue(buying.id, G.CUES[buying.id].price) : PF.buy(buying.kind, buying.id, buying.price);
+    if (!buying) return; const r = buying.kind === 'sell' ? PF.sellCue(buying.id) : buying.kind === 'up' ? PF.upgradeCue(buying.id, G.CUES[buying.id].price) : PF.buy(buying.kind, buying.id, buying.price);
     if (!r.ok) { $('byErr').textContent = r.error; return; }
     if (buying.kind === 'cue') PF.setCue(buying.id);
     if (buying.kind === 'av') { PF.setAv(buying.id); paintAv(); }
     if (buying.kind === 'frame') { PF.setFrame(buying.id); paintAv(); }
-    $('ovBuy').hidden = true; toastMini(buying.kind === 'up' ? 'Đã nâng cấp ' + buying.name : 'Đã mua ' + buying.name); buying = null; if (!$('sBag').hidden) renderBag(); else renderShop();
+    $('ovBuy').hidden = true; toastMini(buying.kind === 'sell' ? 'Đã bán, nhận ' + vn(r.coins) + ' xu' : buying.kind === 'up' ? 'Đã nâng cấp ' + buying.name : 'Đã mua ' + buying.name); if (buying.kind === 'sell') { bagSel = null; refreshLobby(); } buying = null; if (!$('sBag').hidden) renderBag(); else renderShop();
   };
   $('bTuCopy').onclick = async () => { await BT.copy((AC.state.data || {}).username || ''); $('bTuCopy').textContent = 'ĐÃ CHÉP'; setTimeout(() => ($('bTuCopy').textContent = 'SAO CHÉP'), 1500); };
   $('bTuGo').onclick = () => useCode('tuIn', 'tuErr', $('bTuGo'));
@@ -470,22 +513,28 @@
   $('bTabs').onclick = (e) => { const b = e.target.closest('.stab'); if (!b) return; bagTab = b.dataset.t; bagSel = null; renderBag(); };
   function upDialog(i) {
     const c = G.CUES[i], lv = PF.cueLv(i);
-    askBuy({ kind: 'up', id: i, price: PF.upgradeCost(i, c.price), name: c.name + ' → CẤP ' + (lv + 1), prev: '<div class="uppv"><div class="simg cue big"><img src="' + c.src + '" alt=""></div><div class="upcmp"><div><small>HIỆN TẠI · CẤP ' + lv + '</small>' + statBars(i, lv, true) + '</div><div><small>SAU NÂNG CẤP · CẤP ' + (lv + 1) + '</small>' + statBars(i, lv + 1, true) + '</div></div></div>', note: 'Mỗi cấp +1 Lực, Ngắm, Xoáy (tối đa ' + PF.CUE_MAX_LV + ' cấp).' });
+    askBuy({ kind: 'up', id: i, price: PF.upgradeCost(i, c.price), name: c.name + ' → CẤP ' + (lv + 2), prev: '<div class="uppv"><div class="simg cue big"><img src="' + c.src + '" alt=""></div><div class="upcmp"><div><small>HIỆN TẠI · CẤP ' + lv + '</small>' + statBars(i, lv, true) + '</div><div><small>SAU NÂNG CẤP · CẤP ' + (lv + 1) + '</small>' + statBars(i, lv + 1, true) + '</div></div></div>', note: 'Mỗi cấp +1 Lực, Ngắm, Xoáy (tối đa cấp ' + (PF.CUE_MAX_LV + 1) + ').' });
   }
   function renderBag() {
     $('bagCoin').textContent = vn(PF.get().coins);
     [...$('bTabs').children].forEach((b) => b.classList.toggle('on', b.dataset.t === bagTab));
     const grid = $('bagGrid'), det = $('bagDet');
     if (bagTab === 'cue') {
-      const own = PF.ownedCues().sort((a, b) => G.CUES[b].price - G.CUES[a].price);
+      const rankOf = (i) => { const c = G.CUES[i]; return c.chest ? 1e6 * (c.chest.tier + 1) + i : c.price; };
+      const own = PF.ownedCues().sort((a, b) => rankOf(b) - rankOf(a));
       if (bagSel == null || !own.includes(bagSel)) bagSel = PF.cue();
-      grid.innerHTML = own.map((i) => { const c = G.CUES[i], lv = PF.cueLv(i); return '<button class="bcell' + (i === bagSel ? ' sel' : '') + '" data-i="' + i + '">' + (lv ? '<span class="lvb">CẤP ' + lv + '</span>' : '') + (PF.cue() === i ? '<span class="eq">ĐANG DÙNG</span>' : '') + '<div class="ci"><img src="' + c.src + '" alt=""></div><b>' + c.name + '</b><small>' + (c.carbon ? 'Carbon' : c.price ? 'Gỗ' : 'Mặc định') + '</small></button>'; }).join('');
-      const i = bagSel, c = G.CUES[i], lv = PF.cueLv(i), max = lv >= PF.CUE_MAX_LV;
-      det.innerHTML = '<div class="bimg"><img src="' + c.src + '" alt=""></div><h3>' + c.name + '</h3><div class="sub">' + (c.carbon ? 'Dòng carbon' : c.price ? 'Dòng gỗ' : 'Cơ mặc định') + ' · Cấp ' + lv + '/' + PF.CUE_MAX_LV + '</div>' +
-        '<div class="lvdots">' + Array.from({ length: PF.CUE_MAX_LV }, (_, k) => '<i class="' + (k < lv ? 'on' : '') + '"></i>').join('') + '</div>' + statBars(i, lv, true) +
-        '<div class="note">Lực: đánh mạnh hơn · Ngắm: vạch hướng dài hơn · Xoáy: xoáy, effe ăn hơn</div>' +
+      const TCOL = window.BTCues.TIER_COL, TN = window.BTCues.TIERS;
+      const kindOf = (c) => c.chest ? '<span style="color:' + TCOL[c.chest.tier] + '">' + TN[c.chest.tier] + '</span> · Hòm ' + PF.CHESTS.find((h) => h.id === c.chest.theme).name : c.carbon ? 'Carbon' : c.price ? 'Gỗ' : 'Mặc định';
+      grid.innerHTML = own.map((i) => { const c = G.CUES[i], lv = PF.cueLv(i), cp = PF.copies(i); return '<button class="bcell' + (c.chest ? ' ckc t' + c.chest.tier : '') + (i === bagSel ? ' sel' : '') + '" data-i="' + i + '"' + (c.chest ? ' style="--rc:' + TCOL[c.chest.tier] + '"' : '') + '><span class="lvb">CẤP ' + (lv + 1) + (cp ? ' · +' + cp : '') + '</span>' + (PF.cue() === i ? '<span class="eq">ĐANG DÙNG</span>' : '') + '<div class="ci"><img src="' + c.src + '" alt=""></div><b>' + c.name + '</b><small>' + kindOf(c) + '</small></button>'; }).join('');
+      const i = bagSel, c = G.CUES[i], lv = PF.cueLv(i), max = lv >= PF.CUE_MAX_LV, ckc = PF.isChestCue(i), cp = PF.copies(i), need = PF.needCopies(i), sp = PF.sellPrice(i);
+      det.innerHTML = '<div class="bimg' + (c.chest && c.chest.tier >= 2 ? ' fxcue' : '') + '">' + (c.chest && c.chest.tier >= 2 ? '<canvas class="bagcv" data-ci="' + i + '"></canvas>' : '<img src="' + c.src + '" alt="">') + '</div><h3>' + c.name + '</h3><div class="sub">' + kindOf(c) + ' · Cấp ' + (lv + 1) + '/' + (PF.CUE_MAX_LV + 1) + '</div>' +
+        '<div class="lvdots">' + Array.from({ length: PF.CUE_MAX_LV + 1 }, (_, k) => '<i class="' + (k <= lv ? 'on' : '') + '"></i>').join('') + '</div>' + statBars(i, lv, true) +
+        (ckc && !max ? '<div class="cpbar"><div><b style="width:' + Math.min(100, cp / need * 100) + '%"></b></div><span>Bản trùng ' + cp + '/' + need + ' để lên cấp ' + (lv + 2) + '</span></div>' : '') +
+        '<div class="note">Lực: đánh mạnh hơn · Ngắm: vạch hướng dài hơn · Xoáy: xoáy, effe ăn hơn' + (ckc ? '. Cơ hòm lên cấp bằng bản trùng khi mở hòm ra lại cây này.' : '') + '</div>' +
         (PF.cue() === i ? '<span class="sbadge on">ĐANG DÙNG</span>' : '<button class="btn blue" data-act="use">DÙNG CƠ NÀY</button>') +
-        (max ? '<span class="sbadge max">ĐÃ ĐẠT CẤP TỐI ĐA</span>' : '<button class="btn up" data-act="up">NÂNG LÊN CẤP ' + (lv + 1) + ' · ' + coinSvg + ' ' + vn(PF.upgradeCost(i, c.price)) + '</button>');
+        (max ? '<span class="sbadge max">ĐÃ ĐẠT CẤP TỐI ĐA</span>' : ckc ? '<button class="btn up" data-act="up"' + (cp < need ? ' disabled' : '') + '>NÂNG LÊN CẤP ' + (lv + 2) + ' · DÙNG ' + need + ' BẢN</button>' : '<button class="btn up" data-act="up">NÂNG LÊN CẤP ' + (lv + 2) + ' · ' + coinSvg + ' ' + vn(PF.upgradeCost(i, c.price)) + '</button>') +
+        (i && PF.cue() !== i ? '<button class="btn ghost sell" data-act="sell">BÁN · ' + coinSvg + ' ' + vn(sp) + '</button>' : '');
+      startBagFx();
     } else if (bagTab === 'av') {
       const own = PF.ALL_AVS.filter((a) => PF.ownsAv(a.k));
       if (bagSel == null || !own.some((a) => a.k === bagSel)) bagSel = PF.avKey();
@@ -517,7 +566,8 @@
   $('bagDet').onclick = (e) => {
     const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
     if (a === 'use') { PF.setCue(bagSel); toastMini('Đã chọn cơ ' + G.CUES[bagSel].name); renderBag(); }
-    else if (a === 'up') upDialog(bagSel);
+    else if (a === 'up') { if (PF.isChestCue(bagSel)) { const r = PF.upgradeCue(bagSel, 0); toastMini(r.ok ? 'Đã nâng ' + G.CUES[bagSel].name + ' lên cấp ' + (r.lv + 1) : r.error); renderBag(); } else upDialog(bagSel); }
+    else if (a === 'sell') { const i = bagSel, c = G.CUES[i]; askBuy({ kind: 'sell', id: i, price: PF.sellPrice(i), name: 'BÁN CƠ ' + c.name, prev: '<div class="simg cue big"><img src="' + c.src + '" alt=""></div>', note: 'Cơ sẽ bị xoá khỏi Balo, kèm cấp và bản trùng đang có. Bạn nhận lại số xu trên.' }); }
     else if (a === 'useav') { PF.setAv(bagSel); paintAv(); toastMini('Đã đổi ảnh đại diện'); renderBag(); }
     else if (a === 'shopav') openShop('av');
     else if (a === 'usefr') { PF.setFrame(bagSel || ''); paintAv(); toastMini(bagSel ? 'Đã đổi khung' : 'Đã bỏ khung'); renderBag(); }
@@ -618,6 +668,7 @@
     };
     return (k, anim) => {
       const f = PF.FRAMES.find((x) => x.k === k); let inner = '';
+      if (f && f.vip && window.BTVipFrames) return window.BTVipFrames.layers(f.vip).join('');
       if (f && f.svg) return window.BTTrophy.frame(f.svg, anim);
       const mk = (list) => list.map(([n, ...a]) => FN[n] ? FN[n](...a) : '').join('');
       let back = '';
@@ -631,13 +682,13 @@
   const CROWN_OLD = '<svg class="crownf" viewBox="0 0 40 24" aria-hidden="true"><path d="M3 21l3-15 8 8 6-11 6 11 8-8 3 15z" fill="#ffd34a" stroke="#8a5a00" stroke-width="1.5" stroke-linejoin="round"/><circle cx="20" cy="4" r="2.4" fill="#ff3d6a"/></svg>';
   function applyFrame(el, k) {
     if (!el) return;
-    [...el.classList].forEach((c) => { if (c === 'fr' || c === 'dyn' || c === 'svf' || c.startsWith('f-')) el.classList.remove(c); });
+    [...el.classList].forEach((c) => { if (c === 'fr' || c === 'dyn' || c === 'svf' || c === 'vipf' || c.startsWith('f-')) el.classList.remove(c); });
     el.querySelectorAll(':scope > .frdeco').forEach((x) => x.remove()); el.removeAttribute('style');
-    if (k) { const fi = frameInfo(k); el.classList.add('fr', 'f-' + k); if (fi && fi.svg) el.classList.add('svf'); else if (fi && fi.ring) { el.classList.add('dyn'); el.setAttribute('style', frStyle(fi)); } el.insertAdjacentHTML('beforeend', DECO(k, true)); }
+    if (k) { const fi = frameInfo(k); el.classList.add('fr', 'f-' + k); if (fi && fi.vip) el.classList.add('vipf'); else if (fi && fi.svg) el.classList.add('svf'); else if (fi && fi.ring) { el.classList.add('dyn'); el.setAttribute('style', frStyle(fi)); } el.insertAdjacentHTML('beforeend', DECO(k, true)); }
   }
   const frameInfo = (k) => PF.FRAMES.find((f) => f.k === k);
   const frStyle = (fi) => '--c1:' + fi.ring[0] + ';--c2:' + fi.ring[1] + ';--c3:' + fi.ring[2] + ';--c4:' + fi.ring[3] + ';--gl:' + fi.glow;
-  const frPrev = (k, av, anim) => { const fi = frameInfo(k); return '<div class="frprev"><span class="frw fr f-' + k + (fi && fi.svg ? ' svf' : fi && fi.ring ? ' dyn" style="' + frStyle(fi) : '') + '"><img src="assets/av-' + (av || PF.avKey()) + '.webp" alt="">' + DECO(k, anim) + '</span></div>'; };
+  const frPrev = (k, av, anim) => { const fi = frameInfo(k); return '<div class="frprev"><span class="frw fr f-' + k + (fi && fi.vip ? ' vipf' : fi && fi.svg ? ' svf' : fi && fi.ring ? ' dyn" style="' + frStyle(fi) : '') + '"><img src="assets/av-' + (av || PF.avKey()) + '.webp" alt="">' + DECO(k, anim) + '</span></div>'; };
   function paintFrames() {
     applyFrame($('avMe').parentNode, PF.frame());
     applyFrame($('mAvMe').parentNode, PF.frame());
@@ -680,7 +731,7 @@
     $('tDet').innerHTML = '<div class="thead">' + cupSvg(t.cup, 110, !cups[t.id], t.idx, true) + '<div><div class="tname">' + t.name.toUpperCase() + '</div><div class="tsub">Yêu cầu hạng ' + PF.LADDER[t.minTier] + ' · Lệ phí ' + vn(t.fee) + ' xu · Đã vô địch ' + (cups[t.id] || 0) + ' lần</div><div class="ttitle">Danh hiệu: <b>' + t.title + '</b></div></div></div>' +
       '<div class="tpath">' + path + '</div>' +
       '<div class="tpz"><div class="tpzh">PHẦN THƯỞNG VÔ ĐỊCH</div><div class="tpzrow"><div class="trew"><div class="trimg">' + cupSvg(t.cup, 54, false, t.idx) + '</div><div><b>CÚP ' + t.name.toUpperCase() + '</b><span>Lưu trong tủ cúp</span></div></div>' +
-      '<div class="trew"><div class="trimg coin">' + coinSvg.replace(/16/g, '40') + '</div><div><b>' + vn(t.coins) + ' XU</b><span>Tiền thưởng</span></div></div>' + rewardHtml(t) + '</div><div class="note">Khung và ảnh giải đấu không bán bằng xu, chỉ nhận được khi vô địch.</div></div>' +
+      '<div class="trew"><div class="trimg coin">' + coinSvg.replace(/16/g, '40') + '</div><div><b>' + vn(cups[t.id] ? Math.round(t.coins / 200) * 100 : t.coins) + ' XU</b><span>' + (cups[t.id] ? 'Vô địch lại: 50% tiền thưởng' : 'Tiền thưởng lần đầu vô địch') + '</span></div></div>' + (t.chest && !cups[t.id] ? '<div class="trew"><div class="trimg">' + window.BTChest.svg(t.chest, 'ck-mini') + '</div><div><b>HÒM ' + PF.CHESTS.find((c) => c.id === t.chest).name + '</b><span>Quà giải mốc</span></div></div>' : '') + rewardHtml(t) + '</div><div class="note">Khung và ảnh giải đấu không bán bằng xu, chỉ nhận được khi vô địch.</div></div>' +
       '<div class="tact">' + (lock ? '<div class="err">Cần đạt hạng ' + PF.LADDER[t.minTier] + ' để tham gia giải này.</div>'
         : other ? '<div class="note">Bạn đang thi đấu ' + PF.TOURS.find((x) => x.id === run.id).name + '. Hãy hoàn thành hoặc bỏ giải đó trước.</div>'
         : cur ? '<button class="btn gold big" data-act="play">THI ĐẤU ' + t.rounds[run.round] + '</button><button class="btn ghost" data-act="quit">BỎ GIẢI</button>'
@@ -703,7 +754,7 @@
     $('mAvFoe').src = 'assets/av-' + fo.av + '.webp'; applyFrame($('mAvFoe').parentNode, fo.frame);
     $('mVs').classList.remove('searching'); $('matchNote').textContent = last ? 'Trận chung kết! Thắng để nâng cúp.' : 'Thắng để vào ' + t.rounds[i + 1];
     show('sMatch');
-    const foeCue = Math.min(G.CUES.length - 1, 14 + i * 6 + Math.floor(Math.random() * 6));
+    const foeCue = Math.min(G.SHOP_N - 1, 14 + i * 6 + Math.floor(Math.random() * 6));
     matchCfg = { kind: 'tour', mode: 'ai', me: 0, names: [PF.name(), fo.name], cues: [PF.cue(), foeCue], cueLv: [PF.cueLv(PF.cue()), Math.min(4, 1 + i)],
       race: last ? t.race + 1 : t.race, table: pickTable(), seed: (Math.random() * 1e9) | 0, firstBreaker: Math.random() < 0.5 ? 0 : 1, aiSkill: t.skill[i], aimAid: SET.aim, pathAid: SET.path, tour: { id: t.id, round: i } };
     matchT2 = setTimeout(() => { if (matchCfg) startGame(matchCfg); }, 2200);
@@ -713,7 +764,8 @@
     $('chBg').style.backgroundImage = 'url(' + G.TABLES[t.table].src + ')';
     $('chName').textContent = t.name.toUpperCase();
     $('chCup').innerHTML = cupSvg(t.cup, 220, false, t.idx, true);
-    let tiles = '<div class="rtile row"><div class="trimg coin">' + coinSvg.replace(/16/g, '34') + '</div><div><b class="gold">+' + vn(tr.coins + (tr.dupCoins || 0)) + ' xu</b><span>Tiền thưởng</span></div></div>';
+    let tiles = '<div class="rtile row"><div class="trimg coin">' + coinSvg.replace(/16/g, '34') + '</div><div><b class="gold">+' + vn(tr.coins + (tr.dupCoins || 0)) + ' xu</b><span>' + (tr.half ? 'Vô địch lại: 50% tiền thưởng' : 'Tiền thưởng') + '</span></div></div>';
+    if (tr.chest) tiles += '<div class="rtile row"><div class="trimg" style="width:80px;height:80px">' + window.BTChest.svg(tr.chest, 'ck-mini') + '</div><div><b>Hòm ' + PF.CHESTS.find((c) => c.id === tr.chest).name + '</b><span>Đã thêm vào Cửa hàng › Hòm</span></div></div>';
     if (tr.frame) tiles += '<div class="rtile row">' + frPrev(tr.frame, null, true).replace('frprev', 'frprev sm') + '<div><b>Khung ' + frameInfo(tr.frame).name + '</b><span>Đã thêm vào Balo</span></div></div>';
     if (tr.av) tiles += '<div class="rtile row"><img src="assets/av-' + tr.av + '.webp" alt="" style="width:72px;height:72px;border-radius:12px"><div><b>Ảnh ' + PF.ALL_AVS.find((a) => a.k === tr.av).name + '</b><span>Đã thêm vào Balo</span></div></div>';
     if (tr.cue != null) tiles += '<div class="rtile row"><img src="' + G.CUES[tr.cue].src + '" alt="" style="width:170px"><div><b>Cơ ' + G.CUES[tr.cue].name + '</b><span>Đã thêm vào Balo</span></div></div>';
@@ -788,7 +840,7 @@
     show('sMatch');
     const foe = FOE_NAMES[Math.floor(Math.random() * FOE_NAMES.length)];
     const foeTier = ranked ? PF.get().tier : Math.max(0, Math.min(PF.TOP, PF.get().tier + (Math.floor(Math.random() * 3) - 1)));
-    const foeCue = ranked ? Math.min(G.CUES.length - 1, Math.floor(foeTier / PF.TOP * G.CUES.length * 0.9 + Math.random() * 6)) : Math.floor(Math.random() * 22);
+    const foeCue = ranked ? Math.min(G.SHOP_N - 1, Math.floor(foeTier / PF.TOP * G.SHOP_N * 0.9 + Math.random() * 6)) : Math.floor(Math.random() * 22);
     const skill = ranked ? Math.min(0.93, 0.55 + foeTier / PF.TOP * 0.35 + Math.random() * 0.05) : 0.5 + Math.random() * 0.15;
     matchCfg = {
       kind, mode: 'ai', me: 0, names: [PF.name(), foe], cues: [PF.cue(), foeCue], cueLv: [PF.cueLv(PF.cue()), Math.min(4, Math.floor(foeTier / 6))],
@@ -962,7 +1014,7 @@
           if (role === 'host') { $('roomStatus').textContent = 'Có tài khoản chưa kích hoạt vừa vào phòng và đã bị từ chối.'; }
           return;
         }
-        peerOk = true; R.peerCue = m.cue; R.peerAv = PF.isAv(m.av) ? m.av : 'red'; R.peerFr = PF.FRAMES.some((x) => x.k === m.fr) ? m.fr : ''; R.peerCue = (m.cue >= 0 && m.cue < G.CUES.length) ? m.cue : 0; R.peerLv = Math.max(0, Math.min(4, m.lv | 0)); R.peerCoins = Math.max(0, +m.coins || 0);
+        peerOk = true; R.peerCue = m.cue; R.peerAv = PF.isAv(m.av) ? m.av : 'red'; R.peerFr = PF.FRAMES.some((x) => x.k === m.fr) ? m.fr : ''; R.peerCue = (m.cue >= 0 && m.cue < G.CUES.length) ? m.cue : 0; R.peerLv = Math.max(0, Math.min(7, m.lv | 0)); R.peerCoins = Math.max(0, +m.coins || 0);
         if (role === 'host') {
           R.peerName = m.name; pushLobby();
           $('roomStatus').textContent = 'Bạn của bạn đã vào. Bấm Bắt đầu khi sẵn sàng.';
@@ -983,7 +1035,7 @@
       case 'funds': R.peerCoins = Math.max(0, +m.coins || 0); roomUI(); break;
       case 'ping': link && link.send({ t: 'pong', ts: m.ts }); break;
       case 'pong': pingMs = Math.round(performance.now() - m.ts); break;
-      case 'cue': R.peerCue = (m.cue >= 0 && m.cue < G.CUES.length) ? m.cue : 0; R.peerLv = Math.max(0, Math.min(4, m.lv | 0)); break;
+      case 'cue': R.peerCue = (m.cue >= 0 && m.cue < G.CUES.length) ? m.cue : 0; R.peerLv = Math.max(0, Math.min(7, m.lv | 0)); break;
       case 'start': if (m.cfg.bet && PF.get().coins < m.cfg.bet) { link.send({ t: 'nofunds' }); show('sRoom'); roomUI(); $('roomStatus').textContent = 'Bạn không đủ xu để vào trận cược ' + vn(m.cfg.bet) + '.'; break; } startGame({ ...m.cfg, kind: 'friend', me: role === 'host' ? 0 : 1 }); break;
       case 'nofunds': G.stop(); inGame = false; $('ovWin').hidden = true; if (PF.betHeld()) { PF.get().coins += PF.betHeld(); PF.get().betHeld = 0; PF.save(); } R.peerCoins = 0; roomUI(); show('sRoom'); $('roomStatus').textContent = 'Bạn của bạn không đủ xu cho mức cược này. Đã hoàn lại tiền cược.'; break;
       case 'resume': inGame = true; lastCfg = m.cfg; G.resume({ ...m.cfg, me: 1 }, m.snap); setupGameUI(); show('sGame'); $('ovNet').hidden = true; break;

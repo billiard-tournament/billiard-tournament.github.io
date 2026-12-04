@@ -60,6 +60,16 @@
     c.st = c.carbon ? { f: cl(base + 0.9 + j), a: cl(base - 0.6), s: cl(base + 0.6 - j) } : { f: cl(base - 0.3 + j), a: cl(base + 0.6), s: cl(base - j) };
     if (!c.price) c.st = { f: 4, a: 4, s: 4 };
   });
+  // 2.1: 60 cơ trong 5 hòm (vẽ bằng BTCues), nối sau 41 cơ cửa hàng
+  const SHOP_N = CUES.length;
+  const SPR = new Map();
+  function chestSprite(sp) { let c = SPR.get(sp.id); if (!c) { c = window.BTCues.sprite(sp); c.complete = true; c.naturalWidth = c.width; c.src = 'chest:' + sp.id; SPR.set(sp.id, c); } return c; }
+  if (window.BTCues) window.BTCues.CUES.forEach((sp, j) => {
+    const TB = [[5, 5, 5], [6, 6, 6], [7, 7, 7], [8, 8, 8]][sp.tier], d = (j * 37) % 3 - 1;
+    const c = { name: sp.name.toUpperCase(), price: 0, chest: sp, theme: sp.theme, tier: sp.tier, st: { f: TB[0] + (d > 0 ? 1 : 0), a: TB[1] + (d < 0 ? 1 : 0), s: TB[2] + (d === 0 ? 1 : 0) } };
+    let url = null; Object.defineProperty(c, 'src', { get() { if (!url) { const k = chestSprite(sp), t = document.createElement('canvas'); t.width = 960; t.height = 32; t.getContext('2d').drawImage(k, 0, 0, 960, 32); url = t.toDataURL('image/png'); } return url; } });
+    CUES.push(c);
+  });
   const COL = { 0: '#f2eee3', 1: '#f0b400', 2: '#1d3f9e', 3: '#c4141b', 4: '#3f2a7a', 5: '#e3590c', 6: '#0f6b3a', 7: '#6a1018', 8: '#0c0c0c', 9: '#f0b400' };
   // [x, y, bán kính rơi]: tâm bi phải vào sâu trong lòng lỗ mới rơi (không hút); chạm má lỗ thì nảy/lắc lỗ
   const POCKETS = [[54, 54, 21], [946, 54, 21], [54, 486, 21], [946, 486, 21], [500, 44, 19], [500, 496, 19]];
@@ -637,7 +647,7 @@
     if (S.ballInHand && idle && !S.pending) { ctx.strokeStyle = 'rgba(95,224,143,.9)'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(cb.x, cb.y, R + 6, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
     // cơ
     if ((idle || S.pending) && !cb.in && !S.paused) {
-      const C = img(CUES[S.cues[S.turn]].src);
+      const CQ = CUES[S.cues[S.turn]] || CUES[0], C = CQ.chest ? chestSprite(CQ.chest) : img(CQ.src);
       let pull = S.power * 90;
       if (S.cueAnim > 0) {
         S.cueAnim -= dt * 9; pull = Math.max(0, S.cueAnim) * S.power * 90 - 4;
@@ -646,7 +656,7 @@
       const ang = S.aim + Math.PI, tipD = R + 5 + pull, tx = cb.x - Math.cos(S.aim) * tipD, ty = cb.y - Math.sin(S.aim) * tipD;
       if (C.complete && C.naturalWidth) {
         const CS = S.shadows && cueShadow(C); if (CS) { ctx.save(); ctx.translate(tx + 6, ty + 9); ctx.rotate(ang); ctx.globalAlpha = 0.35; ctx.drawImage(CS, -5 - 12, -8 - 12, 480 + 24, 16 + 24); ctx.restore(); }
-        ctx.save(); ctx.translate(tx, ty); ctx.rotate(ang); ctx.drawImage(C, -5, -8, 480, 16); ctx.restore();
+        ctx.save(); ctx.translate(tx, ty); ctx.rotate(ang); ctx.drawImage(C, -5, -8, 480, 16); if (CQ.chest && CQ.chest.tier >= 2) window.BTCues.effects(ctx, CQ.chest, performance.now(), -5, -8, 0.25); ctx.restore();
       }
     }
     // con trỏ riêng vẽ sau cùng (nằm trên cơ và bi)
@@ -1005,11 +1015,11 @@ onmessage=(e)=>{const {id,balls,cands,low,noise}=e.data;const sc=cands.map(c=>[s
 
   // ===================== API =====================
   window.BTGame = {
-    TABLES, CUES, COL, S, hooks,
+    TABLES, CUES, SHOP_N, COL, S, hooks,
     statsOf(ci, lv) { const c = CUES[ci] || CUES[0]; lv = lv || 0; return { f: Math.min(10, c.st.f + lv), a: Math.min(10, c.st.a + lv), s: Math.min(10, c.st.s + lv) }; },
     init(canvas) {
       cv = canvas; ctx = cv.getContext('2d'); makeGlyphs();
-      TABLES.forEach((t) => img(t.src)); CUES.forEach((c) => img(c.src));
+      TABLES.forEach((t) => img(t.src)); CUES.forEach((c) => { if (!c.chest) img(c.src); });
       bindInput(); addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 120)); if (window.visualViewport) visualViewport.addEventListener('resize', fit);
       if (!running) { running = true; requestAnimationFrame(frame); }
     },
