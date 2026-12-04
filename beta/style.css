@@ -772,5 +772,5 @@ body.touch #fine{margin-top:calc(8px*var(--u))}
 #tray.horiz .tray-balls{top:4px;bottom:4px}
 
 .copy{bottom:calc(3px + env(safe-area-inset-bottom))}
-body.touch.ingame .gcopy{left:auto;right:var(--gcR);bottom:auto;top:var(--gcY);transform:translateY(-50%);text-align:right;letter-spacing:.18em}
+body.touch.ingame .gcopy{left:0;right:0;bottom:auto;top:var(--gcY);text-align:center;line-height:1.2}
 body.touch #powCol #pwv{margin-top:auto;height:calc(30px*var(--u));display:flex;align-items:center}
