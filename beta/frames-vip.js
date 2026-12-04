@@ -93,7 +93,8 @@ gold: (id) => `<defs><linearGradient id="rg${id}" x1="0" y1="0" x2="1" y2="1"><s
 
   let N = 0;
   // trả về [lớp sau, lớp trước] dạng SVG; ảnh đại diện (tròn) đặt giữa, chiếm vòng tròn bán kính 84 quanh tâm (150,150)
-  function layers(theme) { const id = 'vf' + (++N), s = F[theme] ? F[theme](id) : ''; const i = s.indexOf('\u0001');
+  const LITE = (() => { try { return matchMedia('(pointer:coarse)').matches; } catch (e) { return false; } })(); // điện thoại: bỏ lớp làm nhoè (nặng) cho mượt
+  function layers(theme) { const id = 'vf' + (++N); let s = F[theme] ? F[theme](id) : ''; if (LITE) s = s.replace(/ filter="url\(#[^)]*\)"/g, ''); const i = s.indexOf('\u0001');
     const wrap = (x, cls) => '<svg class="frdeco vf' + cls + '" viewBox="0 0 300 300" aria-hidden="true">' + x + '</svg>';
     return [wrap(s.slice(0, i), ' back'), wrap(s.slice(i + 1), '')]; }
   window.BTVipFrames = { layers, THEMES: Object.keys(F) };

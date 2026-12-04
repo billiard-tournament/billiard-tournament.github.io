@@ -1,7 +1,7 @@
 // Cơ trong hòm: vẽ cơ theo khuôn cây cơ trong game (1920x64, đầu cơ bên trái) + hiệu ứng động. © Nguyen Khang MEDIA
 // + hiệu ứng chuyển động cho cơ Sử thi / Siêu VIP. © Nguyen Khang MEDIA
 (function () {
-  const W = 1920, H = 64, CY = 32;
+  const W = 1920, H = 64, CY = 32, TAILX = 1450; // kiểu 2: đuôi cơ tan dần từ TAILX
   // độ dày thân cơ theo vị trí (vuốt nhỏ dần về đầu cơ)
   const half = (x) => x < 920 ? 7.5 + (x / 920) * 6 : x < 1400 ? 13.5 + ((x - 920) / 480) * 3 : 16.5 + ((x - 1400) / 520) * 3.5;
   function silhouette(g) { g.beginPath(); g.moveTo(4, CY - half(4)); for (let x = 4; x <= W - 2; x += 16) g.lineTo(x, CY - half(x)); g.lineTo(W - 2, CY - half(W - 2)); g.quadraticCurveTo(W + 2, CY, W - 2, CY + half(W - 2)); for (let x = W - 2; x >= 4; x -= 16) g.lineTo(x, CY + half(x)); g.lineTo(4, CY + half(4)); g.quadraticCurveTo(0, CY, 4, CY - half(4)); g.closePath(); }
@@ -70,6 +70,9 @@
     const sh = g.createLinearGradient(0, CY - 20, 0, CY + 20); sh.addColorStop(0, 'rgba(255,255,255,.0)'); sh.addColorStop(.28, 'rgba(255,255,255,.42)'); sh.addColorStop(.42, 'rgba(255,255,255,.05)'); sh.addColorStop(.75, 'rgba(0,0,0,.25)'); sh.addColorStop(1, 'rgba(0,0,0,.6)');
     g.fillStyle = sh; g.fillRect(0, 0, W, H);
     g.restore();
+    if (s.vip === 1) { // Siêu VIP kiểu 2: bỏ đuôi cơ, thay bằng dải sao chổi (tan dần, không cắt phẳng)
+      g.save(); g.globalCompositeOperation = 'destination-out'; const fo = g.createLinearGradient(TAILX - 160, 0, TAILX + 40, 0); fo.addColorStop(0, 'rgba(0,0,0,0)'); fo.addColorStop(1, 'rgba(0,0,0,1)');
+      g.fillStyle = fo; g.fillRect(TAILX - 160, 0, 200, H); g.fillStyle = '#000'; g.fillRect(TAILX + 40, 0, W, H); g.restore(); }
     CACHE.set(key, c); return c;
   }
 
@@ -84,7 +87,7 @@
     const gr = g.createLinearGradient(x0 + p - 80, 0, x0 + p + 80, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, s.glow + 'cc'); gr.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = gr; g.fillRect(x0 + p - 80, y0 + (CY - 16) * sc, 160, 32 * sc); g.restore();
     if (s.tier === 2) { // Sử thi (hơi xịn): viền sáng phập phồng + vài đốm sáng
-      const m = M(x0, y0, sc); glowLine(g, [m(950, -15), m(1900, -19)], s.glow + '88', 2 * Math.max(sc * 4, .8), 8 + Math.sin(t / 260) * 5); glowLine(g, [m(950, 15), m(1900, 19)], s.glow + '88', 2 * Math.max(sc * 4, .8), 8 + Math.sin(t / 260) * 5);
+      const m = M(x0, y0, sc); const eg = (() => { const [ax] = m(950, 0), [bx2] = m(1900, 0); const gr = g.createLinearGradient(ax, 0, bx2, 0); gr.addColorStop(0, s.glow + '00'); gr.addColorStop(.2, s.glow + '88'); gr.addColorStop(.8, s.glow + '88'); gr.addColorStop(1, s.glow + '00'); return gr; })(); glowLine(g, [m(950, -15), m(1900, -19)], eg, 2 * Math.max(sc * 4, .8), 8 + Math.sin(t / 260) * 5); glowLine(g, [m(950, 15), m(1900, 19)], eg, 2 * Math.max(sc * 4, .8), 8 + Math.sin(t / 260) * 5);
       const P = emit(s.id + 'p' + x0 + y0, 14, () => { const [px, py] = m(960 + Math.random() * 940, (Math.random() - .5) * 30); return { x: px, y: py, vx: 0, vy: -.25, r: 1.2 + Math.random(), life: 1, dl: .015 }; }); stepParts(g, P, s.glow, s.a2, PSHAPE[s.theme]); return; }
     if (s.tier < 3) return;
     vipFx(g, s, t, x0, y0, sc);
@@ -153,7 +156,11 @@
   // toạ độ theo cây cơ: trục y = 0, x từ 0 (đầu) đến 1920 (đuôi)
   const ST = new Map(), R2 = Math.random;
   const st = (k, f) => { let v = ST.get(k); if (!v) { v = f(); ST.set(k, v); } return v; };
-  function GL() {} // không dùng shadowBlur (rất nặng); phát sáng bằng nét đôi bên dưới
+  function GL() {}
+  // nét vẽ tan dần ở 2 đầu (thay vì cắt phẳng): gradient theo trục x của cây cơ
+  function fadeX(g, col, xa, xb, fa, fb) { const gr = g.createLinearGradient(xa, 0, xb, 0); const c0 = col.length === 7 ? col + '00' : 'rgba(0,0,0,0)';
+    gr.addColorStop(0, c0); gr.addColorStop(Math.min(.45, fa == null ? .12 : fa), col); gr.addColorStop(Math.max(.55, 1 - (fb == null ? .18 : fb)), col); gr.addColorStop(1, c0); return gr; }
+  const taper = (x, a, b, k) => Math.max(0, Math.min(1, (x - a) / k, (b - x) / k)); // không dùng shadowBlur (rất nặng); phát sáng bằng nét đôi bên dưới
   function GLOW(g) { const lw = g.lineWidth, a = g.globalAlpha; g.lineWidth = lw * 3.2; g.globalAlpha = a * .18; g.stroke(); g.lineWidth = lw * 1.8; g.globalAlpha = a * .35; g.stroke(); g.lineWidth = lw; g.globalAlpha = a; g.stroke(); }
   function poly(g, pts) { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); }
   function star4(g, x, y, k) { g.beginPath(); g.moveTo(x, y - k); g.lineTo(x + k * .25, y - k * .25); g.lineTo(x + k, y); g.lineTo(x + k * .25, y + k * .25); g.lineTo(x, y + k); g.lineTo(x - k * .25, y + k * .25); g.lineTo(x - k, y); g.lineTo(x - k * .25, y - k * .25); g.closePath(); g.fill(); }
@@ -174,33 +181,37 @@
   // ---- kiểu 1: dải xoắn quanh thân cơ ----
   function ribbon(o) { return (g, s, t, sc, K) => {
     for (let k = 0; k < o.n; k++) { const pts = []; for (let x = 120; x <= 1900; x += 14) { const ph = x / o.f - t / o.sp + k * (6.283 / o.n); let y = Math.sin(ph) * (o.amp + x / 50); if (o.zig) y += (R2() - .5) * 9; pts.push([x, y]); }
-      GL(g, s.glow, 14, sc); g.strokeStyle = k % 2 ? s.a2 : s.glow; g.lineWidth = o.w; g.lineCap = 'round';
-      if (o.dots) { g.fillStyle = g.strokeStyle; pts.forEach(([x, y], i) => { if (i % 3 === 0) { if (o.dots === 'star') star4(g, x, y, 7); else { g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); } } }); }
-      else { poly(g, pts); GLOW(g); if (o.core) { g.strokeStyle = '#ffffff'; g.lineWidth = o.w * .35; g.stroke(); } } }
+      GL(g, s.glow, 14, sc); g.strokeStyle = fadeX(g, k % 2 ? s.a2 : s.glow, 120, 1900, .1, .14); g.lineWidth = o.w; g.lineCap = 'round';
+      if (o.dots) { g.fillStyle = k % 2 ? s.a2 : s.glow; pts.forEach(([x, y], i) => { if (i % 3 === 0) { g.globalAlpha = taper(x, 120, 1900, 220); if (o.dots === 'star') star4(g, x, y, 7); else { g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); } } }); g.globalAlpha = 1; }
+      else { poly(g, pts); GLOW(g); if (o.core) { g.strokeStyle = fadeX(g, '#ffffff', 120, 1900, .1, .14); g.lineWidth = o.w * .35; g.stroke(); } } }
     const S = st(K, () => []); add(S, 50, () => { const x = 200 + R2() * 1700; return { x, y: Math.sin(x / o.f - t / o.sp) * (o.amp + x / 50), vx: 0, vy: -.6 - R2() * .9, r: 3 + R2() * 3, l: 1, dl: .02 }; });
     particles(g, S, sc, s, o.p); }; }
   // ---- kiểu 2: đuôi sao chổi bùng ra sau đuôi cơ ----
   function tail(o) { return (g, s, t, sc, K) => {
-    for (let k = 0; k < o.n; k++) { const pts = []; for (let x = 1300; x <= 1300 + o.len; x += 22) { const f = (x - 1300) / o.len; let y = Math.sin(x / o.f - t / 170 + k * 1.3) * f * o.spread + (k - (o.n - 1) / 2) * f * 30; if (o.zig) y += (R2() - .5) * 26 * f; pts.push([x, y]); }
-      GL(g, s.glow, 18, sc); g.strokeStyle = k % 2 ? s.a2 : s.glow; g.lineWidth = Math.max(3, o.w - k * 2.2); g.lineCap = 'round'; poly(g, pts); GLOW(g); }
-    const S = st(K, () => []); for (let i = 0; i < 2; i++) add(S, 80, () => ({ x: 1750 + R2() * 200, y: (R2() - .5) * 30, vx: 3 + R2() * 7, vy: (R2() - .5) * 3, r: 3 + R2() * 4, l: 1, dl: .02 }));
+    const X0 = TAILX - 200;
+    for (let k = 0; k < o.n; k++) { const pts = []; for (let x = X0; x <= X0 + o.len; x += 22) { const f = (x - X0) / o.len; let y = Math.sin(x / o.f - t / 170 + k * 1.3) * f * o.spread + (k - (o.n - 1) / 2) * f * 30; if (o.zig) y += (R2() - .5) * 26 * f; pts.push([x, y]); }
+      GL(g, s.glow, 18, sc); g.strokeStyle = fadeX(g, k % 2 ? s.a2 : s.glow, X0, X0 + o.len, .2, .45); g.lineWidth = Math.max(3, o.w - k * 2.2); g.lineCap = 'round'; poly(g, pts); GLOW(g); }
+    const S = st(K, () => []); for (let i = 0; i < 2; i++) add(S, 80, () => ({ x: TAILX - 120 + R2() * 200, y: (R2() - .5) * 30, vx: 3 + R2() * 7, vy: (R2() - .5) * 3, r: 3 + R2() * 4, l: 1, dl: .02 }));
     particles(g, S, sc, s, o.p); }; }
   // ---- kiểu 3: hào quang bốc lên dọc cây cơ ----
   function aura(o) { return (g, s, t, sc, K) => {
-    for (let x = 160; x <= 1900; x += o.step) { const h = (60 + (Math.sin(x * .7 + t / 140) * .5 + .5) * (70 + x / 25)) * o.h, sw = Math.sin(t / 200 + x) * 24;
+    for (let x = 160; x <= 1900; x += o.step) { const tp = taper(x, 120, 1940, 300); if (tp <= 0) continue; const h = (60 + (Math.sin(x * .7 + t / 140) * .5 + .5) * (70 + x / 25)) * o.h * (.25 + .75 * tp), sw = Math.sin(t / 200 + x) * 24; g.globalAlpha = .35 + .65 * tp;
       const gr = g.createLinearGradient(x, -10, x + sw, -10 - h); gr.addColorStop(0, s.glow + 'ee'); gr.addColorStop(.6, s.a2 + '77'); gr.addColorStop(1, s.a2 + '00'); g.fillStyle = gr; GL(g, s.glow, 8, sc);
       if (o.shape === 'shard') { g.beginPath(); g.moveTo(x - 18, -10); g.lineTo(x + sw * .3, -10 - h); g.lineTo(x + 18, -10); g.fill(); }
       else if (o.shape === 'ray') { g.beginPath(); g.moveTo(x - 6, -10); g.lineTo(x - 26 + sw, -10 - h * 1.2); g.lineTo(x + 26 + sw, -10 - h * 1.2); g.lineTo(x + 6, -10); g.fill(); }
       else if (o.shape === 'spark') { if (R2() < .5) { g.strokeStyle = gr; g.lineWidth = 4; g.beginPath(); let y = -10; g.moveTo(x, y); for (let j = 0; j < 5; j++) { y -= h / 5; g.lineTo(x + (R2() - .5) * 30, y); } g.stroke(); } }
       else if (o.shape === 'cloud') { const r = h * .45; const cg = g.createRadialGradient(x + sw, -10 - r, 0, x + sw, -10 - r, r); cg.addColorStop(0, s.a2 + '88'); cg.addColorStop(1, s.glow + '00'); g.fillStyle = cg; g.beginPath(); g.arc(x + sw, -10 - r, r, 0, 7); g.fill(); }
       else { g.beginPath(); g.moveTo(x - 22, -10); g.quadraticCurveTo(x - 10, -10 - h / 2, x + sw, -10 - h); g.quadraticCurveTo(x + 10, -10 - h / 2, x + 22, -10); g.fill(); } }
+    g.globalAlpha = 1;
     const S = st(K, () => []); add(S, 60, () => ({ x: 200 + R2() * 1700, y: -20, vx: (R2() - .5) * .6, vy: -1.6 - R2() * 2.2, r: 3 + R2() * 3, l: 1, dl: .018 }));
     particles(g, S, sc, s, o.p); }; }
   // ---- kiểu 4: cầu năng lượng bay vòng quanh cơ, để lại vệt ----
   function orbs(o) { return (g, s, t, sc, K) => {
     const heads = [];
     for (let k = 0; k < o.n; k++) { const pts = []; for (let j = 0; j < 24; j++) { const tt = t / o.sp - j * .035 + k * (6.283 / o.n), x = 1100 + Math.sin(tt * .7 + k) * 720, y = Math.sin(tt * 3) * o.r; pts.push([x, y]); if (!j) heads.push([x, y, Math.cos(tt * 3), k]); }
-      GL(g, s.glow, 16, sc); g.strokeStyle = k % 2 ? s.a2 : s.glow; g.lineWidth = 12; g.lineCap = 'round'; poly(g, pts); GLOW(g); }
+      GL(g, s.glow, 16, sc); g.strokeStyle = k % 2 ? s.a2 : s.glow; g.lineCap = 'round';
+      for (let j = 1; j < pts.length; j++) { const f = 1 - j / pts.length; g.globalAlpha = Math.min(1, f * 1.4); g.lineWidth = 5 + 11 * f; g.beginPath(); g.moveTo(pts[j - 1][0], pts[j - 1][1]); g.lineTo(pts[j][0], pts[j][1]); g.stroke(); }
+      g.globalAlpha = 1; }
     if (o.link && heads.length > 1) { g.strokeStyle = '#ffffff'; g.lineWidth = 3; for (let i = 0; i < heads.length - 1; i++) { const [a, b] = [heads[i], heads[i + 1]]; g.beginPath(); g.moveTo(a[0], a[1]); for (let j = 1; j < 8; j++) g.lineTo(a[0] + (b[0] - a[0]) * j / 8 + (R2() - .5) * 20, a[1] + (b[1] - a[1]) * j / 8 + (R2() - .5) * 20); g.lineTo(b[0], b[1]); g.stroke(); } }
     heads.forEach(([x, y, z, k]) => { const r = 26 + z * 9;
       if (o.head === 'flake') { g.save(); g.translate(x, y); g.rotate(t / 500 + k); g.strokeStyle = '#fff'; flake(g, r, 6); g.restore(); }
@@ -212,7 +223,7 @@
   function spirit(o) { return (g, s, t, sc, K) => {
     const bx = 470 + Math.sin(t / 900) * 120, by = -150 + Math.sin(t / 420) * 22, fl = Math.sin(t / 110);
     for (let k = 0; k < 3; k++) { const pts = []; for (let i = 0; i <= 60; i++) { const f = i / 60; let y = by + f * 150 + Math.sin(f * 9 - t / 160 + k) * (24 + f * 90) + (k - 1) * f * 40; if (o.zig) y += (R2() - .5) * 26 * f; pts.push([bx + f * 1450, y]); }
-      GL(g, s.glow, 20, sc); g.strokeStyle = k === 1 ? s.a2 : s.glow; g.lineWidth = 14 - k * 3; g.lineCap = 'round'; if (o.dots) { g.fillStyle = g.strokeStyle; pts.forEach(([x, y], i) => { if (i % 2 === 0) star4(g, x, y, 8 - k * 2); }); } else { poly(g, pts); GLOW(g); } }
+      GL(g, s.glow, 20, sc); const col = k === 1 ? s.a2 : s.glow; g.strokeStyle = fadeX(g, col, bx, bx + 1450, .02, .4); g.lineWidth = 14 - k * 3; g.lineCap = 'round'; if (o.dots) { g.fillStyle = col; pts.forEach(([x, y], i) => { if (i % 2 === 0) { g.globalAlpha = Math.min(1, (1 - i / 60) * 1.6); star4(g, x, y, 8 - k * 2); } }); g.globalAlpha = 1; } else { poly(g, pts); GLOW(g); } }
     const u = 2.6 * o.size; GL(g, s.glow, 20, sc);
     for (const sd of [-1, 1]) {
       if (o.wing === 'angular' || o.wing === 'jag') { g.fillStyle = s.glow + 'cc'; g.beginPath(); g.moveTo(bx, by); const n = 5; for (let i = 0; i <= n; i++) { const f = i / n; g.lineTo(bx + (14 + f * 60) * u, by + sd * ((10 + f * 28 + fl * (20 + f * 30)) + (o.wing === 'jag' && i % 2 ? 12 : 0)) * u); } g.lineTo(bx + 20 * u, by + sd * 4 * u); g.closePath(); g.fill(); g.strokeStyle = s.a2; g.lineWidth = 4; g.stroke(); }

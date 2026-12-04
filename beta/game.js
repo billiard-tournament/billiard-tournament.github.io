@@ -96,7 +96,7 @@
     shot: null, over: false, paused: false, acc: 0, potLog: [],
   };
   const hooks = { send: null, toast: null, hud: null, rackWon: null, matchOver: null };
-  let cv, ctx, scale = 1, dpr = 1;
+  let cv, ctx, scale = 1, dpr = 1, ocv = null, octx = null; const OV = { x: 0, y: 0, k: 1, d: 1, dirty: false };
   const imgs = {};
   const img = (src) => { if (!imgs[src]) { const i = new Image(); i.src = src; imgs[src] = i; } return imgs[src]; };
 
@@ -592,7 +592,10 @@
   }
 
   // ===================== vẽ khung hình =====================
+  let cueDrawn = false;
+  function ovClear() { if (octx && OV.dirty) { octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, ocv.width, ocv.height); OV.dirty = false; } }
   function draw(dt) {
+    cueDrawn = false;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     const cb = cueBall(); if (!cb) return;
@@ -656,9 +659,12 @@
       const ang = S.aim + Math.PI, tipD = R + 5 + pull, tx = cb.x - Math.cos(S.aim) * tipD, ty = cb.y - Math.sin(S.aim) * tipD;
       if (C.complete && C.naturalWidth) {
         const CS = S.shadows && cueShadow(C); if (CS) { ctx.save(); ctx.translate(tx + 6, ty + 9); ctx.rotate(ang); ctx.globalAlpha = 0.35; ctx.drawImage(CS, -5 - 12, -8 - 12, 480 + 24, 16 + 24); ctx.restore(); }
-        ctx.save(); ctx.translate(tx, ty); ctx.rotate(ang); ctx.drawImage(C, -5, -8, 480, 16); if (CQ.chest && CQ.chest.tier >= 2) window.BTCues.effects(ctx, CQ.chest, performance.now(), -5, -8, 0.25); ctx.restore();
+        const g = octx || ctx; if (octx) { ovClear(); g.setTransform(OV.d * OV.k, 0, 0, OV.d * OV.k, OV.d * OV.x, OV.d * OV.y); OV.dirty = true; }
+        g.save(); g.translate(tx, ty); g.rotate(ang); g.drawImage(C, -5, -8, 480, 16); if (CQ.chest && CQ.chest.tier >= 2) window.BTCues.effects(g, CQ.chest, performance.now(), -5, -8, 0.25); g.restore();
+        cueDrawn = true;
       }
     }
+    if (!cueDrawn) ovClear();
     // con trỏ riêng vẽ sau cùng (nằm trên cơ và bi)
     if (ownCursor && S.vp) {
         const k = 1 / (scale / dpr), x = S.vp[0], y = S.vp[1]; // 1 điểm ảnh màn hình theo đơn vị bàn
@@ -929,8 +935,9 @@ onmessage=(e)=>{const {id,balls,cands,low,noise}=e.data;const sc=cands.map(c=>[s
     if (slow && S.gfx !== 'low') { S.gfx = S.gfx === 'high' ? 'mid' : 'low'; S.gfxAuto = S.gfx; try { localStorage.setItem('bt-gfxauto', S.gfx); } catch (e) {} lastFit = ''; fit(); }
   }
   function frame(now) {
-    if (S.fpsCap > 0 && now - lastDraw < 1000 / S.fpsCap - 1.5) { requestAnimationFrame(frame); return; }
-    lastDraw = now;
+    // giới hạn FPS theo nhịp đều (không bị tụt còn một nửa khi thời điểm khung hình bị lệch nhẹ)
+    if (S.fpsCap > 0) { const iv = 1000 / S.fpsCap; if (now - lastDraw < iv - 3) { requestAnimationFrame(frame); return; } lastDraw = now - lastDraw > iv * 2 ? now : lastDraw + iv; }
+    else lastDraw = now;
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     clockTick(dt);
     aimFollow(dt);
@@ -972,7 +979,8 @@ onmessage=(e)=>{const {id,balls,cands,low,noise}=e.data;const sc=cands.map(c=>[s
     if (top) top.style.top = ((sa.t + 8 * u) / u) + 'px';
     const topH = (top ? top.getBoundingClientRect().height : 48 * u) + sa.t + 8 * u;
     const pw = (touch ? 54 : 58) * u, cw = (touch ? 64 : 58) * u, gap = (touch ? 12 : 22) * u, bot = touch ? Math.max(sa.b, 14 * u) + 8 * u : sa.b + Math.max(26 * u, 26);
-    const sideL = Math.max(sa.l, 6 * u) + gap * 2 + (S.powSide === 'right' ? cw : pw), sideR = Math.max(sa.r, 6 * u) + gap * 2 + (S.powSide === 'right' ? pw : cw);
+    const TW_ = 46 * u; // PC: ống bi dọc thay chỗ thanh lực
+    const sideL = touch ? Math.max(sa.l, 6 * u) + gap * 2 + (S.powSide === 'right' ? cw : pw) : Math.max(sa.l, 6 * u) + gap * 2 + TW_, sideR = touch ? Math.max(sa.r, 6 * u) + gap * 2 + (S.powSide === 'right' ? pw : cw) : Math.max(sa.r, 6 * u) + gap * 2 + cw;
     const trayH = touch ? 34 * u : 0, trayGap = touch ? 6 * u : 0; // điện thoại: ống bi nằm ngang dưới bàn
     const availW = W - sideL - sideR, availH = H - topH - bot - 8 * u - trayH - trayGap;
     // điện thoại: cắt bớt phần khung gỗ ngoài cùng để mặt bàn và bi to hơn (vẫn thấy đủ lỗ)
@@ -993,20 +1001,23 @@ onmessage=(e)=>{const {id,balls,cands,low,noise}=e.data;const sc=cands.map(c=>[s
       const lo = Math.max(sa.l, 6 * u), hi = W - Math.max(sa.r, 6 * u), mid = (a0, a1, ww) => Math.max(a0, Math.min(a1 - ww, (a0 + a1 - ww) / 2));
       if (S.powSide === 'right') { pL = mid(x + w + 8 * u, hi, pw); cL = mid(lo, x - 8 * u, cw); } else { pL = mid(lo, x - 8 * u, pw); cL = mid(x + w + 8 * u, hi, cw); }
     }
+    if (pc) pc.style.display = touch ? '' : 'none';
+    { ['fine', 'fineCap'].forEach((k) => { const fe = document.getElementById(k); if (fe) fe.style.display = touch ? '' : 'none'; }); }
     if (touch) { const ph = h * 0.66; L(pc, pL, y + (h - ph) / 2, pw, ph); }
-    else L(pc, pLeft, y + h * 0.02, pw, h * 0.96);
+    else cL = x + w + gap;
     if (touch) { const ct = sa.t + 6 * u, cb = y + h + trayGap + trayH; L(cc, cL, ct, cw, cb - ct); } // điện thoại: cột phải cao từ thanh trên tới đáy, con lăn dài gần hết chiều cao
-    else L(cc, cLeft, y + 2 * u, cw, h - 2 * u);
+    else L(cc, cL, y + 2 * u, cw, h - 2 * u);
     const sp = document.getElementById('spin'); if (sp) { sp.style.width = sp.style.height = cw + 'px'; }
     // điện thoại: thanh lực dài đúng bằng con lăn chỉnh nhỏ
     if (touch) { const fe = document.getElementById('fine'), lab = document.getElementById('pwv'); if (fe && fe.offsetHeight) { const fr = fe.getBoundingClientRect(), lh = lab ? lab.offsetHeight * (parseFloat(getComputedStyle(pc).zoom) || 1) + 6 * u : 0; L(pc, pL, fr.top, pw, fr.height + lh); } }
     // ống bi: chỉ hiện khi còn đủ chỗ bên cạnh
     const tr = document.getElementById('tray');
     if (tr && touch) { const tl = Math.min(h, w * 0.6); tr.classList.add('horiz'); tr.style.display = ''; tr.style.left = (x + (w - tl) / 2) / u + 'px'; tr.style.top = (y + h + trayGap) / u + 'px'; tr.style.width = tl / u + 'px'; tr.style.height = trayH / u + 'px'; } // dài bằng ống dọc cũ (= chiều cao bàn), nằm giữa
-    else if (tr) { tr.classList.remove('horiz'); tr.style.width = ''; const room = (S.powSide === 'right' ? x - gap - cw : W - (x + w + gap + cw)) - Math.max(sa.r, 6 * u); const show = room > 54 * u; tr.style.display = show ? '' : 'none';
-      if (show) { const tl = S.powSide === 'right' ? x - gap - cw - 12 * u - 46 * u : x + w + gap + cw + 12 * u; tr.style.left = tl / u + 'px'; tr.style.top = y / u + 'px'; tr.style.height = h / u + 'px'; } }
+    else if (tr) { tr.classList.remove('horiz'); tr.style.width = ''; tr.style.display = ''; tr.style.left = (x - gap - TW_) / u + 'px'; tr.style.top = y / u + 'px'; tr.style.height = h / u + 'px'; }
     const sv = document.getElementById('ovSpin'); if (sv) { sv.style.left = (x + w / 2) + 'px'; sv.style.top = (y + h / 2) + 'px'; sv.style.transform = 'translate(-50%,-50%)'; }
-    const fw = w * TW / VW, fh = h * TH / VH; w = fw; h = fh;
+    const fw = w * TW / VW, fh = h * TH / VH;
+    if (ocv) { const od = Math.min(touch ? 1.5 : 2, devicePixelRatio || 1); OV.x = x - (fw - w) / 2; OV.y = y - (fh - h) / 2; OV.k = fw / TW; OV.d = od; const ow = Math.round(W * od), oh = Math.round(H * od); if (ocv.width !== ow || ocv.height !== oh) { ocv.width = ow; ocv.height = oh; OV.dirty = false; } }
+    w = fw; h = fh;
     const key = Math.round(w) + 'x' + Math.round(h) + ':' + S.gfx + ':' + (devicePixelRatio || 1); if (key === lastFit) return; lastFit = key;
     const maxDpr = S.gfx === 'low' ? 1 : S.gfx === 'mid' ? 1.5 : touch ? 2 : 2.5;
     dpr = Math.min(maxDpr, devicePixelRatio || 1); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); scale = cv.width / TW; ballCache.clear(); if (S.balls.length) setTimeout(warmLights, 0);
@@ -1019,6 +1030,7 @@ onmessage=(e)=>{const {id,balls,cands,low,noise}=e.data;const sc=cands.map(c=>[s
     statsOf(ci, lv) { const c = CUES[ci] || CUES[0]; lv = lv || 0; return { f: Math.min(10, c.st.f + lv), a: Math.min(10, c.st.a + lv), s: Math.min(10, c.st.s + lv) }; },
     init(canvas) {
       cv = canvas; ctx = cv.getContext('2d'); makeGlyphs();
+      if (!ocv && cv.parentElement && cv.parentElement.parentElement) { ocv = document.createElement('canvas'); ocv.id = 'cueLayer'; ocv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2'; cv.parentElement.parentElement.appendChild(ocv); octx = ocv.getContext('2d'); }
       TABLES.forEach((t) => img(t.src)); CUES.forEach((c) => { if (!c.chest) img(c.src); });
       bindInput(); addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 120)); if (window.visualViewport) visualViewport.addEventListener('resize', fit);
       if (!running) { running = true; requestAnimationFrame(frame); }

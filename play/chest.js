@@ -207,20 +207,26 @@
 .ck-price i{width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#f6c64a 50%,#b07a10)}
 @keyframes ckfloat{0%,100%{transform:translate(-50%,-48%)}50%{transform:translate(-50%,-54%)}}
 @keyframes ckpulse{0%,100%{opacity:.28;transform:scale(.94)}50%{opacity:.5;transform:scale(1.04)}}
-.ck-ov{position:fixed;inset:0;z-index:950;display:none;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 14px 20px;overflow:auto;background:radial-gradient(ellipse at 50% 30%,rgba(28,36,56,.98),rgba(3,6,12,.99) 70%);color:#eef2f7;font-family:'Barlow',system-ui,sans-serif}
+.ck-ov{position:fixed;inset:0;z-index:950;display:none;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));overflow:hidden;background:radial-gradient(ellipse at 50% 30%,rgba(28,36,56,.98),rgba(3,6,12,.99) 70%);color:#eef2f7;font-family:'Barlow',system-ui,sans-serif}
 .ck-ov.on{display:flex}
 .ck-head{display:flex;align-items:center;gap:10px;width:min(860px,100%)}
 .ck-head b{font:700 26px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-shadow:0 0 14px var(--c)}
 .ck-head .ck-coin{margin-left:auto;display:flex;align-items:center;gap:6px;font:700 20px 'Barlow Condensed',sans-serif;color:#ffe27a}
-.ck-big{position:relative;width:170px;height:150px;flex:none}
+.ck-mid{position:relative;flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.ck-big{position:absolute;left:50%;top:50%;width:min(300px,50vh,42vw);aspect-ratio:1.13;transform:translate(-50%,-50%) translateY(var(--my,0px)) scale(var(--ms,1));transition:transform 1.2s cubic-bezier(.45,0,.2,1),filter 1.2s ease,opacity .3s;will-change:transform,filter;z-index:2}
 .ck-big svg{width:100%;height:100%;overflow:visible}
+.ck-ov.idle .ck-big{animation:ckidle 3.2s ease-in-out infinite}
+@keyframes ckidle{0%,100%{translate:0 0}50%{translate:0 -8px}}
+.ck-ov.moving .ck-big{--ms:1.12}
+.ck-ov.charging .ck-big{--ms:1.85;transition:transform 2.4s cubic-bezier(.55,0,.8,.4),filter 2.4s cubic-bezier(.55,0,.8,.4);filter:brightness(1.7) saturate(1.3) drop-shadow(0 0 34px var(--c))}
+.ck-ov.charging .ck-big::after{content:'';position:absolute;inset:-30%;border-radius:50%;background:radial-gradient(circle,var(--c),transparent 62%);opacity:0;animation:ckglow 2.4s ease-in forwards;z-index:-1}
+@keyframes ckglow{to{opacity:.85}}
+.ck-ov.boom .ck-big{animation:ckpop .4s ease-out forwards}
+@keyframes ckpop{0%{transform:translate(-50%,-50%) translateY(var(--my,0px)) scale(1.85);opacity:1;filter:brightness(2.4)}100%{transform:translate(-50%,-50%) translateY(var(--my,0px)) scale(2.8);opacity:0;filter:brightness(3) blur(4px)}}
+.ck-ov.gone .ck-big{opacity:0;visibility:hidden;transition:none}
+.ck-ov.reset .ck-big{transition:none}
 .ck-ov .lid{transform-box:view-box;transform-origin:30px 100px;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
-.ck-ov.charging .ck-big{animation:ckcharge .9s cubic-bezier(.5,0,.9,.4) forwards}
-@keyframes ckcharge{0%{transform:scale(1);filter:brightness(1)}100%{transform:scale(1.18);filter:brightness(1.9) drop-shadow(0 0 28px var(--c))}}
-.ck-ov.boom .ck-big{animation:ckpop .35s ease-out forwards}
-@keyframes ckpop{0%{transform:scale(1.18);opacity:1;filter:brightness(2.4)}100%{transform:scale(1.9);opacity:0;filter:brightness(3) blur(4px)}}
-.ck-ov.gone .ck-big{opacity:0;height:20px;transition:height .3s}
-.ck-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+.ck-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;flex:none;transition:opacity .4s,transform .4s}
 .ck-btn{appearance:none;border:0;border-radius:10px;padding:10px 22px;font:700 19px 'Barlow Condensed',sans-serif;letter-spacing:.08em;cursor:pointer;background:linear-gradient(#ffe07a,#e6a21f);color:#2a1700;line-height:1.1}
 .ck-btn small{display:block;font:600 13px 'Barlow',sans-serif;letter-spacing:0;opacity:.85}
 .ck-btn.x10{background:linear-gradient(#ffd0f0,#c044ff);color:#2a0040}
@@ -229,12 +235,13 @@
 .ck-skipchk{display:inline-flex;align-items:center;gap:6px;color:#cfd8e3;font:600 15px 'Barlow',sans-serif;cursor:pointer;user-select:none}.ck-skipchk input{width:18px;height:18px;accent-color:#f6c64a}
 .ck-skip{position:fixed;right:18px;top:calc(14px + env(safe-area-inset-top));z-index:960;display:none}
 .ck-ov.dealing .ck-skip{display:block}
-.ck-ov.dealing .ck-bar,.ck-ov.charging .ck-bar,.ck-ov.boom .ck-bar{visibility:hidden}
-.ck-err{color:#ff9a8a;min-height:18px;font-size:14px}
-.ck-rates{display:none;width:min(560px,100%);background:#0e1420;border:1px solid #243043;border-radius:12px;padding:10px 14px;font-size:14px;color:#cfd8e3}
+.ck-ov.busy .ck-bar{opacity:0;transform:translateY(30px);pointer-events:none}
+.ck-ov.busy .ck-head{opacity:.35;transition:opacity .4s}
+.ck-err{color:#ff9a8a;font-size:14px;flex:none}.ck-err:empty{display:none}
+.ck-rates{display:none;position:absolute;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.6);width:min(560px,94vw);background:#0e1420;border:1px solid #243043;border-radius:12px;padding:10px 14px;font-size:14px;color:#cfd8e3}
 .ck-rates.on{display:block}
 .ck-rates table{width:100%;border-collapse:collapse}.ck-rates td{padding:3px 6px}.ck-rates td:last-child{text-align:right;font-weight:700}
-.ck-board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;width:min(820px,96vw,calc((100vh - 120px) / 2.9 * 5 + 48px));perspective:1100px;flex:none}
+.ck-board{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;width:min(820px,96vw,calc((100vh - 150px) / 2.9 * 5 + 48px));perspective:1100px;flex:none}
 .ck-board.one{grid-template-columns:minmax(0,170px);justify-content:center}
 .ck-tc{position:relative;aspect-ratio:3/4.2;transform-style:preserve-3d;opacity:0;transform:translateY(-160px) scale(.3) rotateZ(-20deg)}
 .ck-tc.in{opacity:1;transform:none;transition:transform .45s cubic-bezier(.2,1.3,.4,1),opacity .2s}
@@ -284,8 +291,9 @@
 .ck-show b{font:700 clamp(26px,5vw,48px) 'Barlow Condensed',sans-serif;letter-spacing:.06em;color:#fff;text-shadow:0 0 24px #f5b72a}
 .ck-show small{color:#93a3b8;font-size:14px}
 @media(max-width:700px),(max-height:520px){.ck-board{gap:6px}.ck-fr{padding:4px 3px 6px}.ck-fr .dup{font-size:9px;top:3px;left:3px;right:3px;padding:1px 2px}.ck-big{width:120px;height:104px}.ck-head b{font-size:20px}}
-@media (max-height:520px){.ck-ov{gap:6px;padding-top:calc(8px + env(safe-area-inset-top))}.ck-board{gap:6px;width:min(820px,96vw,calc((100vh - 150px) / 3 * 5 + 24px))}.ck-head b{font-size:18px}.ck-btn{padding:7px 16px;font-size:16px}.ck-btn small{font-size:11px}.ck-ov.gone .ck-big{height:0}}
+@media (max-height:520px){.ck-ov{gap:6px;padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:calc(8px + env(safe-area-inset-bottom))}.ck-board{gap:6px;width:min(820px,96vw,calc((100vh - 110px) / 2.9 * 5 + 24px))}.ck-head b{font-size:18px}.ck-btn{padding:7px 16px;font-size:16px}.ck-btn small{font-size:11px}.ck-rates{bottom:60px}}
 `;
+  const LITE = (() => { try { return matchMedia('(pointer:coarse)').matches; } catch (e) { return false; } })();
   let ov = null, cur = null, busy = false, skip = false, timers = [], hooks = {}, raf = 0;
   const $q = (s) => ov.querySelector(s);
   const vn = (n) => Number(n).toLocaleString('vi-VN');
@@ -298,9 +306,10 @@
     ov = document.createElement('div'); ov.className = 'ck-ov'; ov.innerHTML =
       '<button class="ck-btn g ck-skip" data-a="skip">BỎ QUA ›</button>' +
       '<div class="ck-head"><b class="ck-title"></b><span class="ck-coin"><svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#f6c64a"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#b98a12" stroke-width="2"/></svg><span class="ck-cn">0</span></span></div>' +
-      '<div class="ck-big"></div>' +
+      '<div class="ck-mid"><div class="ck-big"></div><div class="ck-board"></div></div>' +
+      '<div class="ck-err"></div><div class="ck-rates"></div>' +
       '<div class="ck-bar"><button class="ck-btn" data-a="o1">MỞ 1<small class="ck-p1"></small></button><button class="ck-btn x10" data-a="o10">MỞ 10<small class="ck-p10"></small></button><button class="ck-btn g" data-a="rates">TỈ LỆ</button><button class="ck-btn g" data-a="close">ĐÓNG</button><label class="ck-skipchk"><input type="checkbox" class="ck-chk"> Bỏ qua hiệu ứng</label></div>' +
-      '<div class="ck-err"></div><div class="ck-rates"></div><div class="ck-board"></div><div class="ck-sum"></div>';
+      '';
     document.body.appendChild(ov);
     const fl = document.createElement('div'); fl.className = 'ck-flash'; fl.id = 'ckFlash'; document.body.appendChild(fl);
     const sh = document.createElement('div'); sh.className = 'ck-show'; sh.id = 'ckShow'; sh.innerHTML = '<div class="r">SIÊU VIP</div><div class="ck-sbody"></div><b class="ck-sname"></b><small>Chạm để tiếp tục</small>'; document.body.appendChild(sh);
@@ -322,8 +331,8 @@
   }
   function show(id, h) {
     build(); hooks = h || {}; cur = T.find((t) => t.id === id); if (!cur) return;
-    ov.style.setProperty('--c', cur.c); $q('.ck-big').innerHTML = chestSvg(id, 'ck-bigsvg'); $q('.ck-board').innerHTML = ''; $q('.ck-sum').innerHTML = ''; $q('.ck-err').textContent = '';
-    ov.className = 'ck-ov on'; busy = false; paintBar(); if (!raf) raf = requestAnimationFrame(loop);
+    ov.style.setProperty('--c', cur.c); $q('.ck-big').innerHTML = chestSvg(id, 'ck-bigsvg'); $q('.ck-board').innerHTML = ''; $q('.ck-err').textContent = '';
+    ov.className = 'ck-ov on idle'; ov.style.removeProperty('--my'); busy = false; paintBar(); if (!raf) raf = requestAnimationFrame(loop);
   }
   function close() { if (busy && !$q('.ck-ov.gone')) {} stopAll(); document.getElementById('ckShow').classList.remove('on'); ov.className = 'ck-ov'; busy = false; cancelAnimationFrame(raf); raf = 0; document.querySelectorAll('.ck-blast,.ck-deb,.ck-coinrain,.ck-pillar,.ck-fw').forEach((e) => e.remove()); hooks.onClose && hooks.onClose(); }
   function sparks(el, col, n) { for (let i = 0; i < n; i++) { const sp = document.createElement('i'); sp.className = 'ck-spark'; sp.style.setProperty('--rc', col); const a = Math.random() * 6.28, d = 60 + Math.random() * 90; sp.style.setProperty('--dx', Math.cos(a) * d + 'px'); sp.style.setProperty('--dy', Math.sin(a) * d + 'px'); el.appendChild(sp); setTimeout(() => sp.remove(), 900); } }
@@ -339,15 +348,21 @@
     if (busy || !cur) return; const r = PF().openChest(cur.id, n); if (!r.ok) { $q('.ck-err').textContent = r.error; return; }
     $q('.ck-err').textContent = ''; $q('.ck-rates').classList.remove('on');
     busy = true; skip = false; stopAll(); hooks.onChange && hooks.onChange(); paintBar();
-    const board = $q('.ck-board'), res = r.res; $q('.ck-sum').innerHTML = '';
-    board.className = 'ck-board' + (n === 1 ? ' one' : '');
-    board.innerHTML = res.map((x, i) => '<div class="ck-tc ' + (x.tier === 3 ? 'legend' : x.tier === 2 ? 'epic' : '') + '" data-i="' + i + '" style="--rc:' + RC()[x.tier] + '"><div class="ck-rays"></div><div class="ck-face ck-bk" style="border-color:' + cur.trim + '">' + cardBack(cur) + '</div><div class="ck-face ck-fr">' + faceHtml(x) + '</div></div>').join('');
-    const cards = [...board.children]; cards.forEach((c, i) => { c._r = res[i]; });
-    $q('.ck-big').innerHTML = chestSvg(cur.id, 'ck-bigsvg'); ov.className = 'ck-ov on charging dealing';
-    if (cur.fx === 'gold') later(() => { if (skip) return; const pl = document.createElement('div'); pl.className = 'ck-pillar'; document.body.appendChild(pl); const cr = document.createElement('div'); cr.className = 'ck-coinrain'; for (let i = 0; i < 50; i++) { const c = document.createElement('i'); c.style.left = Math.random() * 100 + 'vw'; c.style.animationDuration = (1.6 + Math.random() * 1.8) + 's'; c.style.animationDelay = Math.random() * 1.2 + 's'; const sz = 12 + Math.random() * 14; c.style.width = c.style.height = sz + 'px'; cr.appendChild(c); } document.body.appendChild(cr); setTimeout(() => { pl.remove(); cr.remove(); }, 4500); }, 950);
-    later(() => { ov.className = 'ck-ov on boom dealing'; explode(); later(() => {
-      if ($q('.ck-chk').checked) { ov.className = 'ck-ov on gone'; cards.forEach((c) => c.classList.add('in', 'flip', 'shown')); done(cards); if (res.some((x) => x.tier === 3)) fireworks(); return; }
-      ov.className = 'ck-ov on gone dealing'; cards.forEach((c, i) => later(() => c.classList.add('in'), i * 80)); later(() => reveal(cards, 0), cards.length * 80 + 450); }, 300); }, 900);
+    const board = $q('.ck-board'), res = r.res;
+    board.className = 'ck-board' + (n === 1 ? ' one' : ''); board.innerHTML = '';
+    const quick = $q('.ck-chk').checked, TM = quick ? 600 : 1200, TC = quick ? 1100 : 2400;
+    // về chỗ cũ (không hiệu ứng) rồi bay mượt vào đúng giữa màn hình, phóng to chậm, nổ
+    ov.className = 'ck-ov on busy reset'; ov.style.setProperty('--my', '0px'); $q('.ck-big').innerHTML = chestSvg(cur.id, 'ck-bigsvg');
+    const big = $q('.ck-big'); void big.offsetWidth;
+    const rr = big.getBoundingClientRect(), dy = innerHeight / 2 - (rr.top + rr.height / 2);
+    requestAnimationFrame(() => { ov.className = 'ck-ov on busy moving'; ov.style.setProperty('--my', dy.toFixed(1) + 'px'); big.style.transitionDuration = TM + 'ms'; });
+    later(() => { big.style.transitionDuration = TC + 'ms'; ov.className = 'ck-ov on busy charging'; }, TM + 60);
+    if (cur.fx === 'gold') later(() => { if (skip) return; const pl = document.createElement('div'); pl.className = 'ck-pillar'; document.body.appendChild(pl); const cr = document.createElement('div'); cr.className = 'ck-coinrain'; for (let i = 0; i < (LITE ? 24 : 50); i++) { const c = document.createElement('i'); c.style.left = Math.random() * 100 + 'vw'; c.style.animationDuration = (1.6 + Math.random() * 1.8) + 's'; c.style.animationDelay = Math.random() * 1.2 + 's'; const sz = 12 + Math.random() * 14; c.style.width = c.style.height = sz + 'px'; cr.appendChild(c); } document.body.appendChild(cr); setTimeout(() => { pl.remove(); cr.remove(); }, 4500); }, TM + TC - 700);
+    later(() => { big.style.transitionDuration = ''; ov.className = 'ck-ov on busy boom'; explode(); later(() => {
+      board.innerHTML = res.map((x, i) => '<div class="ck-tc ' + (x.tier === 3 ? 'legend' : x.tier === 2 ? 'epic' : '') + '" data-i="' + i + '" style="--rc:' + RC()[x.tier] + '"><div class="ck-rays"></div><div class="ck-face ck-bk" style="border-color:' + cur.trim + '">' + cardBack(cur) + '</div><div class="ck-face ck-fr">' + faceHtml(x) + '</div></div>').join('');
+      const cards = [...board.children]; cards.forEach((c, i) => { c._r = res[i]; });
+      if (quick) { ov.className = 'ck-ov on gone'; cards.forEach((c) => c.classList.add('in', 'flip', 'shown')); done(cards); if (res.some((x) => x.tier === 3)) fireworks(); return; }
+      ov.className = 'ck-ov on busy gone dealing'; cards.forEach((c, i) => later(() => c.classList.add('in'), i * 80)); later(() => reveal(cards, 0), cards.length * 80 + 450); }, 320); }, TM + TC + 80);
   }
   function explode() {
     const r = $q('.ck-big').getBoundingClientRect(), by = r.top + r.height * .55 + 'px', col = [cur.c, '#ffffff', cur.c, '#ffe27a'];
@@ -355,16 +370,16 @@
     const add = (el) => { el.style.setProperty('--by', by); el.style.setProperty('--c', cur.c); document.body.appendChild(el); setTimeout(() => el.remove(), 1600); };
     ['core', 'ring'].forEach((k) => { const e = document.createElement('div'); e.className = 'ck-blast ' + k; add(e); });
     later(() => { const e = document.createElement('div'); e.className = 'ck-blast ring'; add(e); }, 140);
-    for (let i = 0; i < 40; i++) { const d = document.createElement('i'); d.className = 'ck-deb'; const a = Math.random() * 6.283, v = 140 + Math.random() * 320;
+    for (let i = 0; i < (LITE ? 22 : 40); i++) { const d = document.createElement('i'); d.className = 'ck-deb'; const a = Math.random() * 6.283, v = 140 + Math.random() * 320;
       d.style.cssText = `--s:${4 + Math.random() * 9}px;--r:${Math.random() < .5 ? '50%' : '2px'};--col:${col[i % 4]};--dx:${Math.cos(a) * v}px;--dy:${Math.sin(a) * v + 80}px;--rot:${Math.random() * 720}deg;--t:${.7 + Math.random() * .6}s`; add(d); }
   }
   function fireworks() {
     const box = document.createElement('div'); box.className = 'ck-fw'; document.body.appendChild(box); setTimeout(() => box.remove(), 5200);
     const COL = ['#ffd34a', '#ff4d6d', '#57d4ff', '#7dff9a', '#c77dff', '#ffffff'];
-    for (let b = 0; b < 7; b++) setTimeout(() => { const x = 10 + Math.random() * 80, y = 10 + Math.random() * 40, c = COL[b % COL.length];
-      for (let i = 0; i < 26; i++) { const p = document.createElement('i'); p.className = 'ck-fwp'; const a = i / 26 * 6.283, v = 70 + Math.random() * 60;
+    for (let b = 0; b < (LITE ? 4 : 7); b++) setTimeout(() => { const x = 10 + Math.random() * 80, y = 10 + Math.random() * 40, c = COL[b % COL.length];
+      const NP = LITE ? 16 : 26; for (let i = 0; i < NP; i++) { const p = document.createElement('i'); p.className = 'ck-fwp'; const a = i / NP * 6.283, v = 70 + Math.random() * 60;
         p.style.cssText = `left:${x}vw;top:${y}vh;--c:${c};--dx:${Math.cos(a) * v}px;--dy:${Math.sin(a) * v}px`; box.appendChild(p); } }, b * 380);
-    for (let i = 0; i < 80; i++) { const q = document.createElement('i'); q.className = 'ck-cf'; q.style.cssText = `left:${Math.random() * 100}vw;--c:${COL[i % COL.length]};animation-delay:${Math.random() * 1.6}s;animation-duration:${2.4 + Math.random() * 1.8}s;--sw:${(Math.random() * 60 - 30).toFixed(0)}px`; box.appendChild(q); }
+    for (let i = 0; i < (LITE ? 36 : 80); i++) { const q = document.createElement('i'); q.className = 'ck-cf'; q.style.cssText = `left:${Math.random() * 100}vw;--c:${COL[i % COL.length]};animation-delay:${Math.random() * 1.6}s;animation-duration:${2.4 + Math.random() * 1.8}s;--sw:${(Math.random() * 60 - 30).toFixed(0)}px`; box.appendChild(q); }
   }
   // màn khoe đồ Siêu VIP: chỉ chạm mới tiếp tục
   function showVip(r, then) {
@@ -385,11 +400,9 @@
   }
   function done(cards) {
     ov.className = 'ck-ov on gone'; busy = false; paintBar();
-    const cnt = [0, 0, 0, 0]; let fr = 0, coins = 0; cards.forEach((c) => { if (c._r.frame) fr++; else cnt[c._r.tier]++; coins += c._r.coins || 0; });
-    $q('.ck-sum').innerHTML = 'Nhận được: ' + (fr ? '<b>' + fr + ' khung Siêu VIP</b> · ' : '') + (cnt[3] ? '<b>' + cnt[3] + ' cơ Siêu VIP</b> · ' : '') + (cnt[2] ? cnt[2] + ' Sử thi · ' : '') + cnt[1] + ' Hiếm · ' + cnt[0] + ' Thường' + (coins ? ' · +' + vn(coins) + ' xu' : '') + '. Cơ trùng được cộng bản để nâng cấp trong <b>Balo</b>.';
     hooks.onChange && hooks.onChange();
   }
-  function skipAll() { skip = true; stopAll(); document.querySelectorAll('.ck-blast,.ck-deb,.ck-coinrain,.ck-pillar').forEach((e) => e.remove()); const cards = [...$q('.ck-board').children]; cards.forEach((c) => { c.classList.add('in'); c.classList.remove('spin'); c.classList.add('flip', 'shown'); }); done(cards); if (cards.some((c) => c._r.tier === 3)) fireworks(); }
+  function skipAll() { skip = true; stopAll(); document.querySelectorAll('.ck-blast,.ck-deb,.ck-coinrain,.ck-pillar').forEach((e) => e.remove()); const cards = [...$q('.ck-board').children]; if (!cards.length) return; cards.forEach((c) => { c.classList.add('in'); c.classList.remove('spin'); c.classList.add('flip', 'shown'); }); done(cards); if (cards.some((c) => c._r.tier === 3)) fireworks(); }
   // vẽ cây cơ thật (kèm hiệu ứng động) lên mặt thẻ đã lật và màn khoe
   const DPR = Math.min(1.5, devicePixelRatio || 1);
   function drawCue(cv, t, fit) {

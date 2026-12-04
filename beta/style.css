@@ -811,3 +811,11 @@ body.nofx .frdeco.vf{display:block}
 .btn.sell{border-color:rgba(226,59,59,.55)!important;color:#ffb4a8!important}
 .btn.up:disabled{opacity:.5;cursor:default;filter:none}
 .tier.t-SiêuVIP{color:#f5b72a}
+/* bán nhiều cơ */
+#bagGrid.multi .bcell{position:relative}
+#bagGrid.multi .bcell::after{content:'';position:absolute;right:6px;bottom:6px;width:20px;height:20px;border-radius:5px;border:2px solid #5d6b80;background:#0e1420}
+#bagGrid.multi .bcell.pick{border-color:#e23b3b;box-shadow:inset 0 0 0 2px rgba(226,59,59,.5)}
+#bagGrid.multi .bcell.pick::after{border-color:#e23b3b;background:#e23b3b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5 9-10' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+#bagGrid.multi .bcell.nosell{opacity:.4}
+#bagGrid.multi .bcell.nosell::after{display:none}
+.msum{background:#0e1420;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;line-height:1.6}.msum b{color:#ffe27a;font-size:20px}

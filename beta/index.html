@@ -73,10 +73,10 @@
     <div class="panel accp">
       <div class="uhead"><img id="uaAv" src="assets/av-blue.webp" alt=""><div><span class="h2" id="uaHi">CHÀO BẠN!</span><div class="note">Tài khoản của bạn chưa được kích hoạt.</div></div></div>
       <div class="sep"></div>
-      <label class="lab" for="uaCard">Nhập thẻ kích hoạt</label>
-      <div class="row2"><input class="inp cardin" id="uaCard" placeholder="BT9-XXXX-XXXX-XXXX" autocapitalize="characters" spellcheck="false"><button class="btn red" id="bUaAct">KÍCH HOẠT</button></div>
-      <div class="err" id="uaErr"></div>
-      <label class="lab">Chưa có thẻ? Gửi tên đăng nhập này cho Admin</label>
+      <label class="lab" for="uaCard" hidden>Nhập thẻ kích hoạt</label>
+      <div class="row2" hidden><input class="inp cardin" id="uaCard" placeholder="BT9-XXXX-XXXX-XXXX" autocapitalize="characters" spellcheck="false"><button class="btn red" id="bUaAct">KÍCH HOẠT</button></div>
+      <div class="err" id="uaErr" hidden></div>
+      <label class="lab">Gửi tên đăng nhập này cho Admin để kích hoạt</label>
       <div class="row2"><button class="idp" id="bUaCopy"><b id="uaUser">@ban</b><i>SAO CHÉP</i></button><span class="note">Admin kích hoạt xong, game tự vào sảnh.</span></div>
       <div class="row2"><button class="btn" id="bUaPrac">VÀO LUYỆN TẬP</button><button class="btn ghost" id="bUaOut">ĐĂNG XUẤT</button></div>
     </div>
@@ -240,11 +240,11 @@
   <div class="topup" id="sTopup" hidden>
     <div class="panel" style="width:min(620px,100%)">
       <div class="h2">NẠP XU TỪ ADMIN</div>
-      <div class="note">Gửi tên đăng nhập dưới đây cho Admin. Admin sẽ gửi lại một mã nạp xu dạng <b>BTX-XXXX-XXXX-XXXX</b>. Dán mã vào ô rồi bấm Nạp. Mỗi mã chỉ dùng được một lần.</div>
+      <div class="note">Gửi tên đăng nhập dưới đây cho Admin để nạp xu. Admin nạp xong, xu tự cộng vào tài khoản (kể cả khi đang chơi).</div>
       <div class="row2"><div class="codebox" id="tuCode">—</div><button class="btn sm" id="bTuCopy">SAO CHÉP</button></div>
-      <input class="inp cardin" id="tuIn" spellcheck="false" placeholder="BTX-XXXX-XXXX-XXXX" autocapitalize="characters">
-      <div class="err" id="tuErr"></div>
-      <button class="btn gold big" id="bTuGo">NẠP XU</button>
+      <input class="inp cardin" id="tuIn" spellcheck="false" placeholder="BTX-XXXX-XXXX-XXXX" autocapitalize="characters" hidden>
+      <div class="err" id="tuErr" hidden></div>
+      <button class="btn gold big" id="bTuGo" hidden>NẠP XU</button>
     </div>
   </div>
 </section>
@@ -330,7 +330,7 @@
     <button id="spin" aria-label="Chọn điểm đánh trên bi trắng"><span id="sd"></span></button>
     <span class="gcap">ĐIỂM ĐÁNH</span>
     <div id="fine" aria-label="Con lăn chỉnh hướng nhỏ: vuốt lên xuống"><div id="fineRl"></div></div>
-    <span class="gcap">CHỈNH NHỎ</span>
+    <span class="gcap" id="fineCap">CHỈNH NHỎ</span>
     <button class="btn sm" id="bReset">XẾP LẠI</button>
     <input type="checkbox" id="oAim" checked hidden>
   </div>
@@ -475,9 +475,9 @@
     <div class="dlg-head"><span class="h2">TÀI KHOẢN</span><button class="xbtn" id="bAccClose" aria-label="Đóng"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="uhead"><img id="acAv" src="assets/av-blue.webp" alt=""><div><b id="acName"></b><span id="acUser"></span></div></div>
     <label class="lab">Bản quyền</label><div class="licst" id="acLic"></div>
-    <label class="lab" for="acCard">Nhập thẻ kích hoạt / gia hạn / mã nạp xu</label>
-    <div class="row2"><input class="inp cardin" id="acCard" placeholder="BT9-XXXX-XXXX-XXXX" autocapitalize="characters" spellcheck="false"><button class="btn red" id="bAcAct">NHẬP MÃ</button></div>
-    <div class="err" id="acErr"></div>
+    <label class="lab" for="acCard" hidden>Nhập thẻ kích hoạt / gia hạn / mã nạp xu</label>
+    <div class="row2" hidden><input class="inp cardin" id="acCard" placeholder="BT9-XXXX-XXXX-XXXX" autocapitalize="characters" spellcheck="false"><button class="btn red" id="bAcAct">NHẬP MÃ</button></div>
+    <div class="err" id="acErr" hidden></div>
     <label class="lab" id="acDevLab">Thiết bị đăng nhập</label><div class="devl" id="acDevs"></div>
     <div class="row2"><button class="btn" id="bAcPass">ĐỔI MẬT KHẨU</button><button class="btn red" id="bAcOut">ĐĂNG XUẤT</button></div>
   </div>

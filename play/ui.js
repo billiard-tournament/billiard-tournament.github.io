@@ -37,10 +37,17 @@
 
   // ---------- điều hướng màn ----------
   const SCREENS = ['sLogin', 'sUnact', 'sAct', 'sTitle', 'sLobby', 'sShop', 'sMatch', 'sFriend', 'sJoin', 'sRoom', 'sLocal', 'sPractice', 'sGame', 'sBag', 'sTour', 'sProfile'];
+  // tiết kiệm máy: khung động (SVG) không nằm trên màn hình thì dừng chuyển động; trong trận trên điện thoại cũng dừng
+  function syncFrameAnims() {
+    const inGame = !$('sGame').hidden, lite = G.S.touch && inGame;
+    document.querySelectorAll('svg.frdeco').forEach((sv) => { const on = !lite && !!sv.closest('.scr:not([hidden]),.ov:not([hidden]),.ck-ov.on,.ck-show.on') && sv.getClientRects().length > 0; try { if (on) sv.unpauseAnimations(); else sv.pauseAnimations(); } catch (e) {} });
+  }
+  setInterval(syncFrameAnims, 1200);
   function show(id) {
     SCREENS.forEach((s) => { $(s).hidden = s !== id; });
     if (window.BTNet && BTNet.cool) { if (id === 'sLobby') BTNet.cool(); else if (id === 'sFriend' || id === 'sJoin') { BTNet.warmHost(); BTNet.warmGuest(); } }
     document.body.classList.toggle('ingame', id === 'sGame'); if (G.S.touch) requestAnimationFrame(relayout);
+    setTimeout(syncFrameAnims, 30);
     if (id === 'sGame') requestAnimationFrame(() => G.fit());
     if (id === 'sLobby') refreshLobby();
     if (id !== 'sGame') { G.unlockMouse(); if (typeof accAfterScreen === 'function') accAfterScreen(id); }
@@ -322,7 +329,8 @@
   };
   const esc2 = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function renderMail() {
-    const L = mails(); $('mailList').innerHTML = L.length ? L.map((m) => { const done = PF.mailDone(m.id); return '<div class="mitem' + (done ? ' done' : '') + '" data-id="' + esc2(m.id) + '"><div class="mhead"><b>' + esc2(m.title || 'Quà từ Admin') + '</b><small>' + new Date(m.at || 0).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + '</small></div>' + (m.msg ? '<div class="mmsg">' + esc2(m.msg) + '</div>' : '') + '<div class="mits">' + (m.items || []).map((it) => '<span class="mit">' + itemTxt(it) + '</span>').join('') + '</div>' + (done ? '<span class="sbadge on">ĐÃ NHẬN</span>' : '<button class="btn sm gold" data-act="claim">NHẬN</button>') + '</div>'; }).join('') : '<div class="bagempty">Chưa có thư nào. Quà Admin gửi sẽ nằm ở đây.</div>';
+    const L = mails().filter((m) => !PF.mailDone(m.id)); // nhận xong thì thư tự biến mất
+    $('mailList').innerHTML = L.length ? L.map((m) => { const done = false; return '<div class="mitem" data-id="' + esc2(m.id) + '"><div class="mhead"><b>' + esc2(m.title || 'Quà tặng') + '</b><small>' + new Date(m.at || 0).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + '</small></div>' + (m.msg ? '<div class="mmsg">' + esc2(m.msg) + '</div>' : '') + '<div class="mits">' + (m.items || []).map((it) => '<span class="mit">' + itemTxt(it) + '</span>').join('') + '</div>' + (done ? '<span class="sbadge on">ĐÃ NHẬN</span>' : '<button class="btn sm gold" data-act="claim">NHẬN</button>') + '</div>'; }).join('') : '<div class="bagempty">Chưa có thư nào.</div>';
     $('bMailAll').hidden = !unread();
   }
   function claim(id) { const m = mails().find((x) => x.id === id); if (!m) return 0; const r = PF.claimMail(id, m); return r.ok ? 1 : 0; }
@@ -486,19 +494,20 @@
     if (act === 'buy-card') askBuy({ kind: 'card', id: 'card', price: PF.CARD_PRICE, name: 'THẺ ĐỔI TÊN', prev: '<img src="assets/card-rename.webp" alt="" style="width:260px;border-radius:12px">', note: 'Mỗi thẻ dùng được 1 lần.' });
   };
   function askBuy(o) {
-    buying = o; const up = o.kind === 'up', sell = o.kind === 'sell'; $('byTitle').textContent = sell ? 'BÁN CƠ' : up ? 'NÂNG CẤP CƠ' : 'XÁC NHẬN MUA'; $('bByYes').textContent = sell ? 'BÁN' : up ? 'NÂNG CẤP' : 'MUA'; $('ovBuy').querySelector('.dlg').style.width = up ? 'min(680px,100%)' : 'min(520px,100%)'; $('byPrev').innerHTML = o.prev; $('byName').textContent = o.name;
+    buying = o; const up = o.kind === 'up', sell = o.kind === 'sell' || o.kind === 'msell'; $('byTitle').textContent = sell ? 'BÁN CƠ' : up ? 'NÂNG CẤP CƠ' : 'XÁC NHẬN MUA'; $('bByYes').textContent = sell ? 'BÁN' : up ? 'NÂNG CẤP' : 'MUA'; $('ovBuy').querySelector('.dlg').style.width = up ? 'min(680px,100%)' : 'min(520px,100%)'; $('byPrev').innerHTML = o.prev; $('byName').textContent = o.name;
     $('byPrice').innerHTML = coinSvg.replace(/16/g, '22') + ' <b>' + vn(o.price) + '</b>'; $('byNote').textContent = o.note || '';
     const short = !sell && PF.get().coins < o.price; $('byErr').textContent = short ? 'Không đủ xu. Bạn đang có ' + vn(PF.get().coins) + ' xu.' : '';
     $('bByYes').disabled = short; $('ovBuy').hidden = false;
   }
   $('bByNo').onclick = () => { $('ovBuy').hidden = true; buying = null; };
   $('bByYes').onclick = () => {
-    if (!buying) return; const r = buying.kind === 'sell' ? PF.sellCue(buying.id) : buying.kind === 'up' ? PF.upgradeCue(buying.id, G.CUES[buying.id].price) : PF.buy(buying.kind, buying.id, buying.price);
+    if (!buying) return; const r = buying.kind === 'msell' ? (() => { let c = 0; buying.id.forEach((k) => { const x = PF.sellCue(k); if (x.ok) c += x.coins; }); return { ok: true, coins: c }; })() : buying.kind === 'sell' ? PF.sellCue(buying.id) : buying.kind === 'up' ? PF.upgradeCue(buying.id, G.CUES[buying.id].price) : PF.buy(buying.kind, buying.id, buying.price);
     if (!r.ok) { $('byErr').textContent = r.error; return; }
     if (buying.kind === 'cue') PF.setCue(buying.id);
     if (buying.kind === 'av') { PF.setAv(buying.id); paintAv(); }
     if (buying.kind === 'frame') { PF.setFrame(buying.id); paintAv(); }
-    $('ovBuy').hidden = true; toastMini(buying.kind === 'sell' ? 'Đã bán, nhận ' + vn(r.coins) + ' xu' : buying.kind === 'up' ? 'Đã nâng cấp ' + buying.name : 'Đã mua ' + buying.name); if (buying.kind === 'sell') { bagSel = null; refreshLobby(); } buying = null; if (!$('sBag').hidden) renderBag(); else renderShop();
+    $('ovBuy').hidden = true; if (buying.kind === 'msell') { bagMulti = null; buying.kind = 'sell'; }
+    toastMini(buying.kind === 'sell' ? 'Đã bán, nhận ' + vn(r.coins) + ' xu' : buying.kind === 'up' ? 'Đã nâng cấp ' + buying.name : 'Đã mua ' + buying.name); if (buying.kind === 'sell') { bagSel = null; refreshLobby(); } buying = null; if (!$('sBag').hidden) renderBag(); else renderShop();
   };
   $('bTuCopy').onclick = async () => { await BT.copy((AC.state.data || {}).username || ''); $('bTuCopy').textContent = 'ĐÃ CHÉP'; setTimeout(() => ($('bTuCopy').textContent = 'SAO CHÉP'), 1500); };
   $('bTuGo').onclick = () => useCode('tuIn', 'tuErr', $('bTuGo'));
@@ -506,11 +515,11 @@
   $('bSetClose').onclick = $('bSetDone').onclick = () => { $('ovSet').hidden = true; if (!$('sLobby').hidden) refreshLobby(); };
 
   // ---------- BALO ----------
-  let bagTab = 'cue', bagSel = null;
+  let bagTab = 'cue', bagSel = null, bagMulti = null; // bagMulti: Set các cơ đang chọn để bán nhiều
   const tierCls = (t) => 'tier t-' + t.replace(/\s/g, '');
   function openBag(tab, sel) { bagTab = tab || bagTab; bagSel = sel != null ? sel : null; renderBag(); show('sBag'); }
   $('chBag').onclick = () => openBag('cue');
-  $('bTabs').onclick = (e) => { const b = e.target.closest('.stab'); if (!b) return; bagTab = b.dataset.t; bagSel = null; renderBag(); };
+  $('bTabs').onclick = (e) => { const b = e.target.closest('.stab'); if (!b) return; bagTab = b.dataset.t; bagSel = null; bagMulti = null; renderBag(); };
   function upDialog(i) {
     const c = G.CUES[i], lv = PF.cueLv(i);
     askBuy({ kind: 'up', id: i, price: PF.upgradeCost(i, c.price), name: c.name + ' → CẤP ' + (lv + 2), prev: '<div class="uppv"><div class="simg cue big"><img src="' + c.src + '" alt=""></div><div class="upcmp"><div><small>HIỆN TẠI · CẤP ' + lv + '</small>' + statBars(i, lv, true) + '</div><div><small>SAU NÂNG CẤP · CẤP ' + (lv + 1) + '</small>' + statBars(i, lv + 1, true) + '</div></div></div>', note: 'Mỗi cấp +1 Lực, Ngắm, Xoáy (tối đa cấp ' + (PF.CUE_MAX_LV + 1) + ').' });
@@ -525,7 +534,17 @@
       if (bagSel == null || !own.includes(bagSel)) bagSel = PF.cue();
       const TCOL = window.BTCues.TIER_COL, TN = window.BTCues.TIERS;
       const kindOf = (c) => c.chest ? '<span style="color:' + TCOL[c.chest.tier] + '">' + TN[c.chest.tier] + '</span> · Hòm ' + PF.CHESTS.find((h) => h.id === c.chest.theme).name : c.carbon ? 'Carbon' : c.price ? 'Gỗ' : 'Mặc định';
-      grid.innerHTML = own.map((i) => { const c = G.CUES[i], lv = PF.cueLv(i), cp = PF.copies(i); return '<button class="bcell' + (c.chest ? ' ckc t' + c.chest.tier : '') + (i === bagSel ? ' sel' : '') + '" data-i="' + i + '"' + (c.chest ? ' style="--rc:' + TCOL[c.chest.tier] + '"' : '') + '><span class="lvb">CẤP ' + (lv + 1) + (cp ? ' · +' + cp : '') + '</span>' + (PF.cue() === i ? '<span class="eq">ĐANG DÙNG</span>' : '') + '<div class="ci"><img src="' + c.src + '" alt=""></div><b>' + c.name + '</b><small>' + kindOf(c) + '</small></button>'; }).join('');
+      const canSell = (i) => i && PF.cue() !== i;
+      if (bagMulti) { [...bagMulti].forEach((i) => { if (!own.includes(i) || !canSell(i)) bagMulti.delete(i); }); }
+      grid.classList.toggle('multi', !!bagMulti);
+      grid.innerHTML = own.map((i) => { const c = G.CUES[i], lv = PF.cueLv(i), cp = PF.copies(i); return '<button class="bcell' + (c.chest ? ' ckc t' + c.chest.tier : '') + (bagMulti ? (bagMulti.has(i) ? ' pick' : '') + (canSell(i) ? '' : ' nosell') : i === bagSel ? ' sel' : '') + '" data-i="' + i + '"' + (c.chest ? ' style="--rc:' + TCOL[c.chest.tier] + '"' : '') + '><span class="lvb">CẤP ' + (lv + 1) + (cp ? ' · +' + cp : '') + '</span>' + (PF.cue() === i ? '<span class="eq">ĐANG DÙNG</span>' : '') + '<div class="ci"><img src="' + c.src + '" alt=""></div><b>' + c.name + '</b><small>' + kindOf(c) + '</small></button>'; }).join('');
+      if (bagMulti) { let tot = 0; bagMulti.forEach((k) => { tot += PF.sellPrice(k); });
+        det.innerHTML = '<h3>BÁN NHIỀU CƠ</h3><div class="sub">Chạm vào các cây cơ bên trái để chọn. Không bán được cơ đang dùng và cơ mặc định.</div>' +
+          '<div class="msum"><b>' + bagMulti.size + '</b> cây đã chọn<br>Nhận lại: ' + coinSvg + ' <b>' + vn(tot) + '</b> xu</div>' +
+          '<div class="row2"><button class="btn ghost" data-act="mall">CHỌN HẾT</button><button class="btn ghost" data-act="mnone">BỎ CHỌN</button></div>' +
+          '<button class="btn red" data-act="msell"' + (bagMulti.size ? '' : ' disabled') + '>BÁN ' + bagMulti.size + ' CÂY · ' + coinSvg + ' ' + vn(tot) + '</button>' +
+          '<button class="btn ghost" data-act="mexit">XONG</button>';
+        bagMulti.__all = own.filter(canSell); return; }
       const i = bagSel, c = G.CUES[i], lv = PF.cueLv(i), max = lv >= PF.CUE_MAX_LV, ckc = PF.isChestCue(i), cp = PF.copies(i), need = PF.needCopies(i), sp = PF.sellPrice(i);
       det.innerHTML = '<div class="bimg' + (c.chest && c.chest.tier >= 2 ? ' fxcue' : '') + '">' + (c.chest && c.chest.tier >= 2 ? '<canvas class="bagcv" data-ci="' + i + '"></canvas>' : '<img src="' + c.src + '" alt="">') + '</div><h3>' + c.name + '</h3><div class="sub">' + kindOf(c) + ' · Cấp ' + (lv + 1) + '/' + (PF.CUE_MAX_LV + 1) + '</div>' +
         '<div class="lvdots">' + Array.from({ length: PF.CUE_MAX_LV + 1 }, (_, k) => '<i class="' + (k <= lv ? 'on' : '') + '"></i>').join('') + '</div>' + statBars(i, lv, true) +
@@ -533,7 +552,7 @@
         '<div class="note">Lực: đánh mạnh hơn · Ngắm: vạch hướng dài hơn · Xoáy: xoáy, effe ăn hơn' + (ckc ? '. Cơ hòm lên cấp bằng bản trùng khi mở hòm ra lại cây này.' : '') + '</div>' +
         (PF.cue() === i ? '<span class="sbadge on">ĐANG DÙNG</span>' : '<button class="btn blue" data-act="use">DÙNG CƠ NÀY</button>') +
         (max ? '<span class="sbadge max">ĐÃ ĐẠT CẤP TỐI ĐA</span>' : ckc ? '<button class="btn up" data-act="up"' + (cp < need ? ' disabled' : '') + '>NÂNG LÊN CẤP ' + (lv + 2) + ' · DÙNG ' + need + ' BẢN</button>' : '<button class="btn up" data-act="up">NÂNG LÊN CẤP ' + (lv + 2) + ' · ' + coinSvg + ' ' + vn(PF.upgradeCost(i, c.price)) + '</button>') +
-        (i && PF.cue() !== i ? '<button class="btn ghost sell" data-act="sell">BÁN · ' + coinSvg + ' ' + vn(sp) + '</button>' : '');
+        '<div class="row2">' + (i && PF.cue() !== i ? '<button class="btn ghost sell" data-act="sell">BÁN · ' + coinSvg + ' ' + vn(sp) + '</button>' : '') + (own.length > 1 ? '<button class="btn ghost sell" data-act="multi">BÁN NHIỀU</button>' : '') + '</div>';
       startBagFx();
     } else if (bagTab === 'av') {
       const own = PF.ALL_AVS.filter((a) => PF.ownsAv(a.k));
@@ -562,9 +581,17 @@
         : '<div class="bimg">' + x.svg + '</div><h3>KHIÊN GIỮ HẠNG</h3><div class="sub">Còn ' + x.n + ' khiên · tự dùng khi thua trận xếp hạng để không bị tụt hạng. Nhận 3 khiên mỗi lần lên hạng.</div>';
     }
   }
-  $('bagGrid').onclick = (e) => { const b = e.target.closest('.bcell'); if (!b) return; bagSel = b.dataset.i != null ? +b.dataset.i : b.dataset.k; renderBag(); };
+  $('bagGrid').onclick = (e) => { const b = e.target.closest('.bcell'); if (!b) return;
+    if (bagMulti && b.dataset.i != null) { const i = +b.dataset.i; if (!i || PF.cue() === i) { toastMini(!i ? 'Không bán được cơ mặc định' : 'Không bán được cơ đang dùng'); return; } if (bagMulti.has(i)) bagMulti.delete(i); else bagMulti.add(i); renderBag(); return; }
+    bagSel = b.dataset.i != null ? +b.dataset.i : b.dataset.k; renderBag(); };
   $('bagDet').onclick = (e) => {
     const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
+    if (a === 'multi') { bagMulti = new Set(); renderBag(); return; }
+    if (a === 'mexit') { bagMulti = null; renderBag(); return; }
+    if (a === 'mall') { (bagMulti.__all || []).forEach((k) => bagMulti.add(k)); renderBag(); return; }
+    if (a === 'mnone') { bagMulti.clear(); renderBag(); return; }
+    if (a === 'msell') { let tot = 0; bagMulti.forEach((k) => { tot += PF.sellPrice(k); }); const n = bagMulti.size; if (!n) return;
+      askBuy({ kind: 'msell', id: [...bagMulti], price: tot, name: 'BÁN ' + n + ' CÂY CƠ', prev: '<div class="simg cue big"><img src="' + G.CUES[[...bagMulti][0]].src + '" alt=""></div>', note: 'Các cơ đã chọn sẽ bị xoá khỏi Balo, kèm cấp và bản trùng. Bạn nhận lại số xu trên.' }); return; }
     if (a === 'use') { PF.setCue(bagSel); toastMini('Đã chọn cơ ' + G.CUES[bagSel].name); renderBag(); }
     else if (a === 'up') { if (PF.isChestCue(bagSel)) { const r = PF.upgradeCue(bagSel, 0); toastMini(r.ok ? 'Đã nâng ' + G.CUES[bagSel].name + ' lên cấp ' + (r.lv + 1) : r.error); renderBag(); } else upDialog(bagSel); }
     else if (a === 'sell') { const i = bagSel, c = G.CUES[i]; askBuy({ kind: 'sell', id: i, price: PF.sellPrice(i), name: 'BÁN CƠ ' + c.name, prev: '<div class="simg cue big"><img src="' + c.src + '" alt=""></div>', note: 'Cơ sẽ bị xoá khỏi Balo, kèm cấp và bản trùng đang có. Bạn nhận lại số xu trên.' }); }
