@@ -80,7 +80,7 @@
     { id: 'star', name: 'THIÊN HÀ', price: 12000, c: '#6f8cff' },
     { id: 'gold', name: 'HOÀNG KIM', price: 20000, c: '#ffcc3a', vip: true },
   ];
-  const RATE = [72, 20, 7, 1], PITY = 60, FRAME_RATE = 0.5, FRAME_PITY = 100;
+  const RATE = [72, 20, 7, 1], PITY = 60, FRAME_RATE = 0.2, FRAME_PITY = 200;
   const SELLB = [300, 800, 3000, 10000], FRAME_DUP = 10000;
   // 2.1: thưởng xu khi vô địch theo số thứ tự giải (1..100)
   function tourCoins(n) { const seg = [[1, 20, 5000, 8000], [21, 50, 8000, 20000], [51, 80, 20000, 50000], [81, 100, 50000, 100000]].find((g) => n >= g[0] && n <= g[1]);

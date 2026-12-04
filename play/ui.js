@@ -40,11 +40,12 @@
   // tiết kiệm máy: khung động (SVG) không nằm trên màn hình thì dừng chuyển động; trong trận trên điện thoại cũng dừng
   // điện thoại: chặn kéo cả trang (hiệu ứng nảy của iOS); chỉ cho cuộn trong các vùng có nội dung dài
   if (G.S.touch) {
-    let sy = 0;
-    document.addEventListener('touchstart', (e) => { sy = e.touches[0] ? e.touches[0].clientY : 0; }, { passive: true });
+    let sy = 0, sx = 0;
+    document.addEventListener('touchstart', (e) => { sy = e.touches[0] ? e.touches[0].clientY : 0; sx = e.touches[0] ? e.touches[0].clientX : 0; }, { passive: true });
     document.addEventListener('touchmove', (e) => {
       if (e.touches.length > 1) { e.preventDefault(); return; }
-      let el = e.target; const dy = (e.touches[0] ? e.touches[0].clientY : 0) - sy;
+      let el = e.target; const dy = (e.touches[0] ? e.touches[0].clientY : 0) - sy, dx = (e.touches[0] ? e.touches[0].clientX : 0) - sx;
+      if (Math.abs(dy) < 14 && Math.abs(dx) < 14) return; // ngón tay rung nhẹ khi bấm: không chặn, để nút vẫn nhận bấm
       while (el && el !== document.body) {
         const cs = getComputedStyle(el), oy = cs.overflowY, ox = cs.overflowX;
         if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 1) { if ((dy > 0 && el.scrollTop > 0) || (dy < 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1)) return; }

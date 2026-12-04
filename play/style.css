@@ -845,5 +845,8 @@ body.nofx .frdeco.vf{display:block}
 .shcup{contain:layout paint}
 html,body{overscroll-behavior:none}
 body.touch{position:fixed;inset:0;overflow:hidden}
-.srow.gone{display:none!important}
-.gone{display:none!important}
+.srow.xhide{display:none!important}
+.xhide{display:none!important}
+/* khung Siêu VIP ở ảnh nhỏ (sảnh, danh sách): thu gọn cân đối, không che chữ bên cạnh */
+.pa:not(.big).vipf img{transform:scale(.72)}
+.pa:not(.big) .frdeco.vf{left:-17%!important;top:-17%!important;width:134%!important;height:134%!important}
