@@ -76,6 +76,8 @@
   const fmtDate = (ms) => { const d = new Date(ms); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear(); };
   const fmtTime = (ms) => { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' · ' + fmtDate(ms); };
 
+  // khoá màn hình ngang khi trình duyệt cho phép (Android: mở từ màn hình chính / toàn màn hình)
+  if (G.S.touch && screen.orientation && screen.orientation.lock) { const tryLock = () => screen.orientation.lock('landscape').catch(() => {}); tryLock(); addEventListener('pointerdown', tryLock, { once: true }); }
   // =================== 2.0: THÊM VÀO MÀN HÌNH CHÍNH (bản web) ===================
   const A2 = (() => {
     const web = !window.bt, standalone = () => matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
