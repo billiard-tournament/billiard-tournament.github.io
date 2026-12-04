@@ -911,7 +911,7 @@
     R.myCue = PF.cue(); buildRoomCue();
     link = new BTNet.Link(); wire(link);
     $('roomStatus').textContent = '';
-    if (r === 'host') { link.host(); $('roomCodeWrap').hidden = true; $('roomStatus').textContent = 'Đang tạo phòng…'; }
+    if (r === 'host') { link.host(); $('roomCodeWrap').hidden = true; $('roomStatus').textContent = 'Đang tạo phòng… (máy chủ online 2.0)'; }
     roomUI(); show('sRoom');
   }
   $('bJoin').onclick = () => {

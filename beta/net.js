@@ -32,6 +32,7 @@
   // Chạy được với mọi mạng (4G, wifi công ty, iPhone…) vì không cần nối thẳng 2 máy như WebRTC.
   const relayOK = () => !location.hash.includes('local') && window.FB && FB.getDatabase && window.BTAcc && BTAcc.app() && BTAcc.uid();
   let rdb = null;
+  const relayWhy = () => !FB.getDatabase ? 'Game đang chạy bản cũ. Tắt hẳn game rồi mở lại để cập nhật.' : !BTAcc.uid() ? 'Bạn cần đăng nhập để chơi online.' : 'Không khởi động được chế độ online.';
   const DB = () => rdb || (rdb = FB.getDatabase(BTAcc.app()));
   class Relay {
     constructor(link) { this.L = link; this.room = null; this.unsub = []; this.last = null; this.peerOn = false; this.closed = false; }
@@ -105,6 +106,7 @@
       this.role = 'host';
       if (this.local) { this.code = newCode(); return this._bcStart(), this.code; }
       if (relayOK()) { this.relay = new Relay(this); this.relay.host(); return null; }
+      if (window.FB && window.BTAcc) { setTimeout(() => this.emit('error', relayWhy()), 0); return null; }
       if (warm.host && !warm.host.destroyed) { this.peer = warm.host; this.code = warm.hostCode; warm.host = null; }
       else { this.code = newCode(); this.peer = new Peer(PREFIX + this.code.toLowerCase(), OPTS); }
       this.peer.removeAllListeners && this.peer.removeAllListeners('error');
@@ -121,6 +123,7 @@
       this.role = 'guest'; this.code = String(code || '').trim().toUpperCase();
       if (this.local) return this._bcStart();
       if (relayOK()) { this.relay = new Relay(this); this.relay.join(this.code); return; }
+      if (window.FB && window.BTAcc) { setTimeout(() => this.emit('error', relayWhy()), 0); return; }
       if (warm.guest && !warm.guest.destroyed) { this.peer = warm.guest; warm.guest = null; this.peer.removeAllListeners && this.peer.removeAllListeners('error'); }
       else this.peer = new Peer(OPTS);
       const go = () => this._wire(this.peer.connect(PREFIX + this.code.toLowerCase(), CONN));
