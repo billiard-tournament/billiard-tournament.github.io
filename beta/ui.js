@@ -1024,13 +1024,13 @@
     else toast(br.toUpperCase() + ' PHÁ BI', cfg.mode === 'solo' ? 'Luyện tập' : 'Chạm ' + cfg.race, 'var(--sky)');
   }
   // qua máy chủ: gửi hướng ngắm thưa hơn (10 lần/giây) nhưng luôn gửi giá trị cuối cùng
-  let aimLast = 0, aimTimer = 0, aimPend = null;
+  let aimLast = 0, aimTimer = 0, aimPend = null; const AIMMS = 220;
   G.hooks.send = (m) => {
     if (!link) return;
     if (m && m.t === 'aim' && link.relay) {
       aimPend = m; const now = performance.now();
-      if (now - aimLast >= 100) { aimLast = now; link.send(aimPend); aimPend = null; clearTimeout(aimTimer); }
-      else if (!aimTimer) aimTimer = setTimeout(() => { aimTimer = 0; if (aimPend && link) { aimLast = performance.now(); link.send(aimPend); aimPend = null; } }, 100 - (now - aimLast));
+      if (now - aimLast >= AIMMS) { aimLast = now; link.send(aimPend); aimPend = null; clearTimeout(aimTimer); }
+      else if (!aimTimer) aimTimer = setTimeout(() => { aimTimer = 0; if (aimPend && link) { aimLast = performance.now(); link.send(aimPend); aimPend = null; } }, AIMMS - (now - aimLast));
       return;
     }
     if (m && m.t === 'shot' && aimPend) { clearTimeout(aimTimer); aimTimer = 0; link.send(aimPend); aimPend = null; }

@@ -149,6 +149,6 @@
   addEventListener('pagehide', flush); addEventListener('beforeunload', flush);
   async function setName(name) { await FB.updateDoc(FB.doc(db, 'users', st.user.uid), { name: String(name).slice(0, 16), updated: Date.now() }); }
 
-  window.BTAcc = { app: () => app, uid: () => (st.user ? st.user.uid : null), init, onChange, state: st, register, ensureDoc, login, logout, changePassword, devices, registerDevice, removeDevice, redeem, saveProfile, flush, setName,
+  window.BTAcc = { app: () => app, fsdb: () => db, uid: () => (st.user ? st.user.uid : null), init, onChange, state: st, register, ensureDoc, login, logout, changePassword, devices, registerDevice, removeDevice, redeem, saveProfile, flush, setName,
     license, lockInfo, offlineTooLong, normCard, deviceId, MAX_DEV, OFFLINE_DAYS };
 })();

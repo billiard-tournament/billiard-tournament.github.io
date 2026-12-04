@@ -14,13 +14,13 @@
   // Chuẩn bị sẵn kết nối tới máy chủ bắt tay ngay khi mở màn "Chơi với bạn"/"Vào phòng"
   const warm = { host: null, hostCode: null, guest: null };
   function warmHost() {
-    if (relayOK()) return;
+    if (fsOK()) return;
     if (typeof Peer === 'undefined' || location.hash.includes('local') || warm.host) return;
     warm.hostCode = newCode(); warm.host = new Peer(PREFIX + warm.hostCode.toLowerCase(), OPTS);
     warm.host.on('error', () => { try { warm.host.destroy(); } catch (e) {} warm.host = null; });
   }
   function warmGuest() {
-    if (relayOK()) return;
+    if (fsOK()) return;
     if (typeof Peer === 'undefined' || location.hash.includes('local') || warm.guest) return;
     warm.guest = new Peer(OPTS);
     warm.guest.on('error', () => { try { warm.guest.destroy(); } catch (e) {} warm.guest = null; });
@@ -32,7 +32,7 @@
   // Chạy được với mọi mạng (4G, wifi công ty, iPhone…) vì không cần nối thẳng 2 máy như WebRTC.
   const relayOK = () => !location.hash.includes('local') && window.FB && FB.getDatabase && window.BTAcc && BTAcc.app() && BTAcc.uid();
   let rdb = null;
-  const relayWhy = () => !FB.getDatabase ? 'Game đang chạy bản cũ. Tắt hẳn game rồi mở lại để cập nhật.' : !BTAcc.uid() ? 'Bạn cần đăng nhập để chơi online.' : 'Không khởi động được chế độ online.';
+  const relayWhy = () => !FB.fsTransaction ? 'Game đang chạy bản cũ. Tắt hẳn game rồi mở lại để cập nhật.' : !BTAcc.uid() ? 'Bạn cần đăng nhập để chơi online.' : 'Không khởi động được chế độ online.';
   let rConn = null, rConnAt = 0;
   const DB = () => { if (!rdb) { rdb = FB.getDatabase(BTAcc.app()); try { FB.onValue(FB.dbRef(rdb, '.info/connected'), (sn) => { rConn = sn.val() === true; if (rConn) rConnAt = Date.now(); }); } catch (e) {} } return rdb; };
   class Relay {
@@ -97,6 +97,69 @@
   function relayErr(e) { if (String(e && e.message) === 'timeout') return rConn ? 'Máy chủ online không trả lời (đã kết nối nhưng bị từ chối/chậm). Mã lỗi: R1' : 'Không kết nối được máy chủ chơi online (mạng chặn hoặc chưa tới máy chủ). Mã lỗi: R0';
     const m = String((e && (e.code || e.message)) || e); if (/PERMISSION_DENIED|permission/i.test(m)) return 'Máy chủ chưa cho phép chơi online (cần bật Realtime Database).'; if (/network|disconnect|offline/i.test(m)) return 'Mất kết nối mạng. Kiểm tra mạng rồi thử lại.'; return 'Lỗi kết nối: ' + m.slice(0, 120); }
 
+  // ===== 2.0: chơi online qua Firestore (cùng máy chủ với đăng nhập, chạy được ở mọi mạng) =====
+  const fsOK = () => !location.hash.includes('local') && window.FB && FB.fsTransaction && window.BTAcc && BTAcc.fsdb() && BTAcc.uid();
+  const HB = 12000, DEAD = 35000; // nhịp "còn ở đây" và hạn coi như rớt mạng
+  class FsRelay {
+    constructor(link) { this.L = link; this.code = null; this.unsub = []; this.n = 0; this.peerOn = false; this.closed = false; this.hb = 0; this.chk = 0; this.peerAt = 0; }
+    get me() { return this.L.role === 'host' ? 'h' : 'g'; }
+    roomRef(c) { return FB.doc(BTAcc.fsdb(), 'rooms', c || this.code); }
+    async host() {
+      const L = this.L, uid = BTAcc.uid();
+      for (let i = 0; i < 5 && !this.code; i++) {
+        const code = newCode(), r = this.roomRef(code);
+        try {
+          const ok = await TO(FB.fsTransaction(BTAcc.fsdb(), async (t) => { const d = await t.get(r); if (d.exists()) return false; t.set(r, { host: uid, guest: null, hOn: true, gOn: false, hAt: Date.now(), gAt: 0, at: Date.now() }); return true; }), 15000);
+          if (ok) this.code = code;
+        } catch (e) { L.emit('error', fsErr(e)); return; }
+      }
+      if (!this.code) { L.emit('error', 'Không tạo được phòng, thử lại.'); return; }
+      L.code = this.code; L.emit('ready', this.code); this._start();
+    }
+    async join(code) {
+      const L = this.L, uid = BTAcc.uid(), r = this.roomRef(code); let why = '';
+      try {
+        const ok = await TO(FB.fsTransaction(BTAcc.fsdb(), async (t) => {
+          const d = await t.get(r); if (!d.exists()) { why = 'Không tìm thấy phòng ' + code + '. Kiểm tra lại mã.'; return false; }
+          const v = d.data(); if (v.host === uid) { why = 'Đây là phòng do chính bạn tạo.'; return false; }
+          if (v.guest && v.guest !== uid && v.gOn && Date.now() - (v.gAt || 0) < DEAD) { why = 'Phòng đã đủ 2 người.'; return false; }
+          if (!v.hOn || Date.now() - (v.hAt || 0) > DEAD) { why = 'Chủ phòng đã thoát. Hãy xin mã phòng mới.'; return false; }
+          t.update(r, { guest: uid, gOn: true, gAt: Date.now() }); return true;
+        }), 15000);
+        if (!ok) { L.emit('error', why || 'Không vào được phòng.'); return; }
+      } catch (e) { L.emit('error', fsErr(e)); return; }
+      this.code = code; this._start();
+    }
+    _start() {
+      const other = this.me === 'h' ? 'g' : 'h', room = this.roomRef();
+      // phòng: theo dõi máy bên kia vào/ra
+      this.unsub.push(FB.onSnapshot(room, (sn) => {
+        if (!sn.exists()) { if (this.peerOn) { this.peerOn = false; this.L.open = false; this.L.emit('close'); } return; }
+        const v = sn.data(), on = !!v[other + 'On'] && (other === 'g' ? !!v.guest : true); this.peerAt = v[other + 'At'] || 0;
+        this._peer(on && Date.now() - this.peerAt < DEAD);
+      }));
+      // tin nhắn của máy bên kia
+      const seen = new Set();
+      this.unsub.push(FB.onSnapshot(FB.fsQuery(FB.collection(BTAcc.fsdb(), 'rooms', this.code, 'm'), FB.where('f', '==', other)), (qs) => {
+        const add = []; qs.docChanges().forEach((c) => { if (c.type === 'added' && !seen.has(c.doc.id)) { seen.add(c.doc.id); add.push(c.doc.data()); } });
+        add.sort((a, b) => a.n - b.n).forEach((v) => { try { this.L.emit('msg', JSON.parse(v.d)); } catch (e) {} });
+      }));
+      // báo "còn ở đây" + kiểm tra máy bên kia còn không
+      const beat = () => { if (!this.closed) FB.updateDoc(room, { [this.me + 'On']: true, [this.me + 'At']: Date.now() }).catch(() => {}); };
+      this.hb = setInterval(beat, HB);
+      this.chk = setInterval(() => { if (this.peerOn && Date.now() - this.peerAt > DEAD) this._peer(false); }, 5000);
+      this.onVis = () => { if (document.visibilityState === 'visible') beat(); }; document.addEventListener('visibilitychange', this.onVis);
+    }
+    _peer(on) { if (on === this.peerOn) return; this.peerOn = on; if (on) { this.L.open = true; this.L.emit('open'); } else if (this.L.open) { this.L.open = false; this.L.emit('close'); } }
+    send(obj) { if (!this.code || this.closed) return; FB.addDoc(FB.collection(BTAcc.fsdb(), 'rooms', this.code, 'm'), { f: this.me, n: ++this.n * 1 + Date.now() * 1000, d: JSON.stringify(obj) }).catch(() => {}); }
+    close() {
+      this.closed = true; clearInterval(this.hb); clearInterval(this.chk); if (this.onVis) document.removeEventListener('visibilitychange', this.onVis);
+      this.unsub.forEach((u) => { try { u(); } catch (e) {} }); this.unsub = [];
+      if (this.code) FB.updateDoc(this.roomRef(), { [this.me + 'On']: false }).catch(() => {});
+    }
+  }
+  function fsErr(e) { const m = String((e && (e.code || e.message)) || e); if (m === 'timeout') return 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại. (F0)'; if (/permission/i.test(m)) return 'Máy chủ chưa cho phép chơi online, báo Admin cập nhật luật Firestore. (F1)'; if (/unavailable|network|offline/i.test(m)) return 'Mất kết nối mạng, thử lại. (F2)'; return 'Lỗi kết nối: ' + m.slice(0, 100); }
+
   class Link {
     constructor() { this.h = {}; this.conn = null; this.peer = null; this.bc = null; this.role = null; this.code = null; this.open = false; }
     on(ev, fn) { (this.h[ev] = this.h[ev] || []).push(fn); return this; }
@@ -106,7 +169,7 @@
     host() {
       this.role = 'host';
       if (this.local) { this.code = newCode(); return this._bcStart(), this.code; }
-      if (relayOK()) { this.relay = new Relay(this); this.relay.host(); return null; }
+      if (fsOK()) { this.relay = new FsRelay(this); this.relay.host(); return null; }
       if (window.FB && window.BTAcc) { setTimeout(() => this.emit('error', relayWhy()), 0); return null; }
       if (warm.host && !warm.host.destroyed) { this.peer = warm.host; this.code = warm.hostCode; warm.host = null; }
       else { this.code = newCode(); this.peer = new Peer(PREFIX + this.code.toLowerCase(), OPTS); }
@@ -123,7 +186,7 @@
     join(code) {
       this.role = 'guest'; this.code = String(code || '').trim().toUpperCase();
       if (this.local) return this._bcStart();
-      if (relayOK()) { this.relay = new Relay(this); this.relay.join(this.code); return; }
+      if (fsOK()) { this.relay = new FsRelay(this); this.relay.join(this.code); return; }
       if (window.FB && window.BTAcc) { setTimeout(() => this.emit('error', relayWhy()), 0); return; }
       if (warm.guest && !warm.guest.destroyed) { this.peer = warm.guest; warm.guest = null; this.peer.removeAllListeners && this.peer.removeAllListeners('error'); }
       else this.peer = new Peer(OPTS);
