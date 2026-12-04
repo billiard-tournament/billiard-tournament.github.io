@@ -79,33 +79,46 @@
   // khoá màn hình ngang khi trình duyệt cho phép (Android: mở từ màn hình chính / toàn màn hình)
   if (G.S.touch && screen.orientation && screen.orientation.lock) { const tryLock = () => screen.orientation.lock('landscape').catch(() => {}); tryLock(); addEventListener('pointerdown', tryLock, { once: true }); }
   // =================== 2.0: THÊM VÀO MÀN HÌNH CHÍNH (bản web) ===================
+  // Điện thoại mở bằng trình duyệt: bắt buộc cài game ra màn hình chính rồi mới chơi (giống app thật)
   const A2 = (() => {
-    const web = !window.bt, standalone = () => matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
+    const standalone = () => matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
     const ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-    const iosSafari = ios && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua);
-    let ev = null, shown = false;
-    addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ev = e; setTimeout(maybe, 300); });
-    addEventListener('appinstalled', () => { $('ovA2hs').hidden = true; toastMini('Đã thêm game vào màn hình chính!'); });
-    function maybe() {
-      if (!web || shown || standalone() || !G.S.touch) return;
-      try { if (sessionStorage.getItem('bt-a2hs-skip')) return; } catch (e) {}
-      if (!ev && !ios) return;
-      shown = true;
-      $('a2Title').textContent = 'THÊM GAME VÀO MÀN HÌNH CHÍNH?';
-      $('a2Note').textContent = ios && !iosSafari ? 'Trên iPhone hãy mở trang game bằng Safari, rồi thêm vào màn hình chính để chơi toàn màn hình như ứng dụng.' : 'Mở game bằng một chạm như ứng dụng thật, chơi toàn màn hình, không còn thanh địa chỉ.';
-      $('a2Steps').hidden = true; $('a2Btns').hidden = false; $('a2Done').hidden = true;
-      $('ovA2hs').hidden = false;
+    const iosSafari = ios && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|FBAN|FBAV|Instagram|Line\/|Zalo|Telegram/i.test(ua);
+    const inApp = /FBAN|FBAV|Instagram|Line\/|Zalo|Telegram|; wv\)/i.test(ua);
+    const need = !window.bt && G.S.touch && !standalone() && !/[?&]web=1/.test(location.search);
+    let ev = null, installed = false;
+    const SHR = '<i class="shr"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M8.5 10H6.5a1.5 1.5 0 0 0-1.5 1.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5h-2"/></svg></i>', DOTS = '<i class="shr"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></i>';
+    const step = (n, html) => '<div><b>BƯỚC ' + n + '</b><span>' + html + '</span></div>';
+    function paint() {
+      const st = $('a2Steps'), btn = $('a2Btns'), cp = $('a2Copy');
+      cp.hidden = true; btn.hidden = true; st.hidden = false;
+      if (installed) {
+        $('a2Title').textContent = 'ĐÃ CÀI XONG!'; $('a2Note').textContent = 'Thoát trình duyệt và mở game từ biểu tượng Billiard trên màn hình chính để chơi.'; st.hidden = true; return;
+      }
+      $('a2Title').textContent = 'CÀI GAME VÀO ĐIỆN THOẠI';
+      if (ios && !iosSafari) {
+        $('a2Note').textContent = 'Trên iPhone, game chỉ cài được bằng Safari. Sao chép link rồi dán vào Safari để cài.';
+        st.innerHTML = step(1, 'Bấm <b>Sao chép link</b> bên dưới') + step(2, 'Mở <b>Safari</b>, dán link vào ô địa chỉ rồi làm theo hướng dẫn'); cp.hidden = false;
+      } else if (ios) {
+        $('a2Note').textContent = 'Thêm game ra màn hình chính để chơi toàn màn hình như ứng dụng. Chỉ làm một lần.';
+        st.innerHTML = step(1, 'Bấm nút <b>Chia sẻ</b> ' + SHR + ' ở thanh dưới (hoặc trên) của Safari') + step(2, 'Chọn <b>Thêm vào MH chính</b> rồi bấm <b>Thêm</b>');
+      } else if (inApp) {
+        $('a2Note').textContent = 'Ứng dụng này không cài được game. Hãy mở link bằng Chrome.';
+        st.innerHTML = step(1, 'Bấm <b>Sao chép link</b> bên dưới') + step(2, 'Mở <b>Chrome</b>, dán link vào ô địa chỉ rồi bấm <b>Cài đặt game</b>'); cp.hidden = false;
+      } else if (ev) {
+        $('a2Note').textContent = 'Bấm nút bên dưới để cài game ra màn hình chính, chơi toàn màn hình như ứng dụng.'; st.hidden = true; btn.hidden = false;
+      } else {
+        $('a2Note').textContent = 'Thêm game ra màn hình chính để chơi toàn màn hình như ứng dụng. Chỉ làm một lần.';
+        st.innerHTML = step(1, 'Bấm nút menu ' + DOTS + ' ở góc trên bên phải của Chrome') + step(2, 'Chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>');
+      }
     }
-    const skip = () => { try { sessionStorage.setItem('bt-a2hs-skip', '1'); } catch (e) {} $('ovA2hs').hidden = true; };
-    $('bA2No').onclick = skip;
-    $('bA2Yes').onclick = async () => {
-      if (ev) { const e = ev; ev = null; $('ovA2hs').hidden = true; try { e.prompt(); const r = await e.userChoice; if (r && r.outcome !== 'accepted') skip(); } catch (er) {} return; }
-      // iPhone/iPad: Safari không cho tự thêm, hiện 2 bước hướng dẫn
-      $('a2Title').textContent = 'LÀM THEO 2 BƯỚC'; $('a2Note').textContent = 'Thêm xong, mở game từ biểu tượng Billiard trên màn hình chính.';
-      $('a2Steps').hidden = false; $('a2Btns').hidden = true; $('a2Done').hidden = false;
-    };
-    $('bA2Ok').onclick = skip;
-    return { maybe };
+    addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ev = e; if (need) paint(); });
+    addEventListener('appinstalled', () => { installed = true; if (need) paint(); });
+    $('bA2Yes').onclick = async () => { if (!ev) return; const e = ev; try { e.prompt(); const r = await e.userChoice; if (r && r.outcome === 'accepted') { installed = true; ev = null; } } catch (er) {} paint(); };
+    $('bA2Copy').onclick = async () => { await BT.copy(location.href.split('?')[0]); $('bA2Copy').textContent = 'ĐÃ SAO CHÉP'; setTimeout(() => { $('bA2Copy').textContent = 'SAO CHÉP LINK'; }, 1600); };
+    // true = phải cài trước, không cho chơi trên trình duyệt
+    function gate() { if (!need) return false; SCREENS.forEach((x) => { $(x).hidden = true; }); paint(); $('ovA2hs').hidden = false; return true; }
+    return { gate };
   })();
 
   // =================== 2.0: TÀI KHOẢN ===================
@@ -114,7 +127,7 @@
   const busy = (t) => { $('busyTxt').textContent = t || 'Đang kết nối…'; lp('pBusy'); };
   const inMatch = () => !$('sGame').hidden && !G.S.over;
   function accBoot() {
-    setTimeout(A2.maybe, 700);
+    if (A2.gate()) return;
     show('sLogin');
     if (!AC || !window.FB || !window.BT_FIREBASE) { lp('pLogin'); $('lgErr').textContent = 'Thiếu thành phần tài khoản. Hãy cài lại game.'; return; }
     busy('Đang kết nối…'); AC.onChange(onAcc); AC.init(window.BT_FIREBASE);
