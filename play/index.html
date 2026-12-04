@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Billiard Tournament</title>
+<meta name="theme-color" content="#101620">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Billiard">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- KÍCH HOẠT -->
+<section class="scr scr-bg" id="sAct">
+  <div class="side">
+    <div class="logo glow"><img src="assets/logo.webp" alt="Billiard Tournament"></div>
+    <div class="panel" style="width:480px">
+      <div class="alert" id="actExpired" hidden></div>
+      <div class="row2">
+        <div class="codebox" id="mCode">····-····-····-····</div>
+        <button class="btn sm" id="bCopyCode">SAO CHÉP</button>
+      </div>
+      <div class="note">Gửi mã này cho Admin</div>
+      <div class="sep"></div>
+      <label class="lab" for="keyIn">Nhập Key :</label>
+      <textarea id="keyIn" rows="3" spellcheck="false" placeholder="BT9-..."></textarea>
+      <div class="err" id="actErr"></div>
+      <button class="btn red big" id="bActivate">KÍCH HOẠT</button>
+      <button class="btn ghost" id="bActBack" hidden>QUAY LẠI</button>
+    </div>
+  </div>
+</section>
+
+<!-- 2.0: ĐĂNG NHẬP / ĐĂNG KÝ -->
+<section class="scr scr-bg" id="sLogin" hidden>
+  <div class="brandL"><img src="assets/logo.webp" alt="Billiard Tournament"><p class="slg"><span>Break the rack.</span> <b>Rule the table.</b></p></div>
+  <div class="side">
+    <div class="panel accp" id="pLogin">
+      <span class="h2">ĐĂNG NHẬP</span><div class="note">Chào mừng trở lại bàn bida.</div>
+      <label class="lab" for="lgUser">Tên đăng nhập</label><input class="inp" id="lgUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="16">
+      <label class="lab" for="lgPass">Mật khẩu</label><div class="pwrow"><input class="inp" id="lgPass" type="password" autocomplete="current-password"><button class="eye" data-for="lgPass" type="button">HIỆN</button></div>
+      <div class="err" id="lgErr"></div>
+      <button class="btn red big" id="bLogin">ĐĂNG NHẬP</button>
+      <div class="note center">Quên mật khẩu? Liên hệ Admin để đặt lại.</div>
+      <div class="orl">CHƯA CÓ TÀI KHOẢN?</div>
+      <button class="btn big" id="bToReg">TẠO TÀI KHOẢN</button>
+    </div>
+    <div class="panel accp" id="pReg" hidden>
+      <span class="h2">TẠO TÀI KHOẢN</span>
+      <div class="g2"><div><label class="lab" for="rgName">Tên hiển thị</label><input class="inp" id="rgName" maxlength="16"></div>
+      <div><label class="lab" for="rgUser">Tên đăng nhập</label><input class="inp" id="rgUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="16"></div>
+      <div><label class="lab" for="rgPass">Mật khẩu</label><input class="inp" id="rgPass" type="password" autocomplete="new-password"></div>
+      <div><label class="lab" for="rgPass2">Nhập lại</label><input class="inp" id="rgPass2" type="password" autocomplete="new-password"></div></div>
+      <div class="note">Tên đăng nhập 4–16 ký tự, không dấu. Mật khẩu ít nhất 6 ký tự. Hãy nhớ kỹ, quên thì nhờ Admin đặt lại.</div>
+      <div class="err" id="rgErr"></div>
+      <button class="btn red big" id="bReg">TẠO TÀI KHOẢN</button>
+      <button class="btn ghost" id="bToLogin">ĐÃ CÓ TÀI KHOẢN? ĐĂNG NHẬP</button>
+    </div>
+    <div class="panel accp" id="pBusy" hidden><div class="spin2"></div><div class="note center" id="busyTxt">Đang kết nối…</div></div>
+  </div>
+</section>
+
+<!-- 2.0: CHƯA KÍCH HOẠT -->
+<section class="scr scr-bg" id="sUnact" hidden>
+  <div class="brandL"><img src="assets/logo.webp" alt="Billiard Tournament"><p class="slg"><span>Break the rack.</span> <b>Rule the table.</b></p></div>
+  <div class="side">
+    <div class="panel accp">
+      <div class="uhead"><img id="uaAv" src="assets/av-blue.webp" alt=""><div><span class="h2" id="uaHi">CHÀO BẠN!</span><div class="note">Tài khoản của bạn chưa được kích hoạt.</div></div></div>
+      <div class="sep"></div>
+      <label class="lab" for="uaCard">Nhập thẻ kích hoạt</label>
+      <div class="row2"><input class="inp cardin" id="uaCard" placeholder="BT9-XXXX-XXXX-XXXX" autocapitalize="characters" spellcheck="false"><button class="btn red" id="bUaAct">KÍCH HOẠT</button></div>
+      <div class="err" id="uaErr"></div>
+      <label class="lab">Chưa có thẻ? Gửi tên đăng nhập này cho Admin</label>
+      <div class="row2"><button class="idp" id="bUaCopy"><b id="uaUser">@ban</b><i>SAO CHÉP</i></button><span class="note">Admin kích hoạt xong, game tự vào sảnh.</span></div>
+      <div class="row2"><button class="btn" id="bUaPrac">VÀO LUYỆN TẬP</button><button class="btn ghost" id="bUaOut">ĐĂNG XUẤT</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- BẮT ĐẦU -->
+<section class="scr scr-bg" id="sTitle" hidden>
+  <div class="side">
+    <div class="logo glow big"><img src="assets/logo.webp" alt="Billiard Tournament"></div>
+    <button class="btn gold huge pulse" id="bStart">BẮT ĐẦU</button>
+    <div class="row2 center">
+      <div class="pill" id="keyLeft"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5fe08f" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/></svg><span></span></div>
+      <button class="ib pconly" id="bFull" aria-label="Toàn màn hình (F11)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button class="ib" id="bQuit" aria-label="Thoát game"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9M6.5 6.5a8 8 0 1 0 11 0"/></svg></button>
+    </div>
+  </div>
+  <div class="ver" id="verTxt"></div>
+</section>
+
+<!-- SẢNH -->
+<section class="scr lobby" id="sLobby" hidden>
+  <header class="lbar">
+    <div class="logo-bulb"><img src="assets/logo.webp" alt="Billiard Tournament"></div>
+    <span class="flex"></span>
+    <button class="chip key" id="chKey" aria-label="Thông tin key">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/></svg>
+      <b id="chKeyTxt">Còn — ngày</b>
+    </button>
+    <button class="chip coin" id="chCoin" aria-label="Xu – mở cửa hàng"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f6c64a"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#b98a12" stroke-width="2"/></svg><b id="coinTxt">0</b></button>
+    <button class="chip tour" id="chTour" aria-label="Giải đấu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v3M8 21h8M9 17h6v4H9z"/></svg><b>GIẢI ĐẤU</b></button>
+    <button class="chip bag" id="chBag" aria-label="Balo đồ đã mua"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6V5a3 3 0 0 1 6 0v1"/><rect x="4.5" y="6" width="15" height="15" rx="4"/><path d="M8 13h8v4H8z"/><path d="M4.5 12h3M16.5 12h3"/></svg><b>BALO</b></button>
+    <button class="chip shop" id="chShop"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16l-1.5 11h-13z"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/></svg><b>CỬA HÀNG</b></button>
+    <button class="prof" id="chProfile" aria-label="Trang cá nhân">
+      <div class="pa"><img id="avMe" src="assets/av-blue.webp" alt=""><span class="rk" id="avRank">—</span></div>
+      <div class="pm">
+        <span class="pn" id="pfName">NGƯỜI CHƠI</span>
+        <span class="pr" id="pfRank">Hạng —</span>
+        <div class="pbar"><div id="pfBar"></div></div>
+      </div>
+    </button>
+    <button class="ib sq" id="chSettings" aria-label="Cài đặt"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#eef2f7" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
+  </header>
+
+  <div class="modes">
+    <button class="mode m-blue" data-mode="quick"><img src="assets/table-pro.webp" alt=""><div class="shade"></div><span class="tag blue">NHANH</span><span class="mtitle">ĐẤU NHANH 1 VS 1<small>Gặp đối thủ ngẫu nhiên</small></span></button>
+    <button class="mode m-red" data-mode="ranked"><img src="assets/table-pro_green.webp" alt=""><div class="shade"></div><span class="tag red">XẾP HẠNG</span><span class="mtitle">ĐẤU XẾP HẠNG<small>Leo hạng, nhận điểm</small></span></button>
+    <button class="mode" data-mode="friend"><img src="assets/table-pro_grey.webp" alt=""><div class="shade"></div><span class="tag grey">PHÒNG RIÊNG</span><span class="mtitle">CHƠI VỚI BẠN<small>Tạo phòng, gửi mã cho bạn</small></span></button>
+    <button class="mode" data-mode="practice"><img src="assets/table-pro.webp" alt=""><div class="shade"></div><span class="tag grey">MỘT MÌNH</span><span class="mtitle">LUYỆN TẬP<small>Bàn tự do, bài tập</small></span></button>
+  </div>
+
+  <div class="missions">
+    <div class="mh"><span>NHIỆM VỤ NGÀY</span><small id="misReset">Làm mới sau 24:00</small></div>
+    <div class="ms" id="mis0"><div class="mg"><span class="mn">Thắng 3 trận</span><div class="mbar"><div></div></div></div><span class="mv">0/3</span></div>
+    <div class="ms" id="mis1"><div class="mg"><span class="mn">Thắng bằng bi 9</span><div class="mbar"><div></div></div></div><span class="mv">0/1</span></div>
+    <div class="ms" id="mis2"><div class="mg"><span class="mn">Chơi 5 ván bất kỳ</span><div class="mbar"><div></div></div></div><span class="mv">0/5</span></div>
+  </div>
+  <div class="copy">© NGUYEN KHANG MEDIA</div>
+</section>
+
+<!-- TÌM TRẬN -->
+<section class="scr scr-room center-screen" id="sMatch" hidden>
+  <div class="match-wrap">
+    <div class="match-title" id="matchTitle">ĐANG TÌM TRẬN…</div>
+    <div class="match-vs">
+      <div class="mp"><div class="pa big"><img id="mAvMe" src="assets/av-blue.webp" alt=""></div><div class="mpn" id="mNameMe">BẠN</div><div class="mpr" id="mRankMe">Hạng —</div></div>
+      <div class="mvs" id="mVs"><div class="spin"></div></div>
+      <div class="mp"><div class="pa big"><img id="mAvFoe" src="assets/av-wait.webp" alt=""></div><div class="mpn" id="mNameFoe">…</div><div class="mpr" id="mRankFoe"> </div></div>
+    </div>
+    <div class="note center" id="matchNote">Đang ghép đối thủ phù hợp</div>
+    <button class="btn big" id="bMatchCancel">HUỶ</button>
+  </div>
+</section>
+
+<!-- CHƠI VỚI BẠN -->
+<section class="scr scr-room" id="sFriend" hidden>
+  <header class="top"><button class="back" data-go="sLobby">‹ Quay lại</button><span class="h1">CHƠI VỚI BẠN</span><span class="flex"></span><img class="mini-logo" src="assets/logo.webp" alt=""></header>
+  <div class="menu-wrap">
+    <div class="err" id="menuMsg"></div>
+    <div class="cards">
+      <button class="mcard" id="mHost"><span class="tag blue">ONLINE</span><b>TẠO PHÒNG</b><span>Nhận mã phòng, gửi cho bạn</span></button>
+      <button class="mcard" id="mJoin"><span class="tag red">ONLINE</span><b>VÀO PHÒNG</b><span>Nhập mã phòng bạn gửi</span></button>
+      <button class="mcard" id="mLocal"><span class="tag grey">1 MÁY</span><b>CHƠI CHUNG MÁY</b><span>Hai người thay phiên trên máy này</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- VÀO PHÒNG -->
+<section class="scr scr-room" id="sJoin" hidden>
+  <header class="top"><button class="back" data-go="sFriend">‹ Quay lại</button><span class="h1">VÀO PHÒNG</span></header>
+  <div class="center-col">
+    <div class="panel" style="width:460px">
+      <label class="lab" for="joinCode">Mã phòng</label>
+      <input class="roomcode" id="joinCode" maxlength="6" placeholder="XXXXXX" autocomplete="off" spellcheck="false">
+      <div class="err" id="joinErr"></div>
+      <button class="btn blue big" id="bJoin">VÀO PHÒNG</button>
+      <div class="note center" id="joinStatus"></div>
+    </div>
+  </div>
+</section>
+
+<!-- PHÒNG CHỜ ONLINE -->
+<section class="scr scr-room" id="sRoom" hidden>
+  <header class="top"><button class="back" id="roomBack">‹ Rời phòng</button><span class="h1">PHÒNG ĐẤU</span><span class="flex"></span>
+    <div class="codepill" id="roomCodeWrap" hidden>MÃ PHÒNG <b id="roomCode"></b><button class="btn sm" id="bCopyRoom">SAO CHÉP</button></div></header>
+  <div class="vs">
+    <div class="pl"><span class="frw" id="fw0"><img id="av0" src="assets/av-blue.webp" alt=""></span><div><div class="plate" id="rn0">—</div><div class="st" id="rs0"></div></div></div>
+    <div class="vs-t">VS</div>
+    <div class="pl r"><div><div class="plate" id="rn1">—</div><div class="st" id="rs1"></div></div><span class="frw" id="fw1"><img id="av1" src="assets/av-wait.webp" alt=""></span></div>
+  </div>
+  <div class="opts">
+    <div class="panel">
+      <div class="lab">Số ván thắng <span class="hostonly" id="hostNote1"></span></div><div class="seg" id="oRace"></div>
+      <div class="lab" style="margin-top:14px">Bàn <span class="hostonly" id="hostNote2"></span></div><div class="seg" id="oTable"></div>
+    </div>
+    <div class="panel">
+      <div class="lab">Cơ của bạn</div><div class="seg col" id="oCue"></div>
+    </div>
+    <div class="panel betp">
+      <div class="lab">Mức cược <span class="hostonly" id="hostNote3"></span></div>
+      <div class="seg" id="oBet"></div>
+      <div class="betcus" id="betCus" hidden><input class="name" id="betIn" inputmode="numeric" maxlength="11" placeholder="Nhập số xu, ví dụ 100.000" autocomplete="off"><button class="btn sm gold" id="bBetSet">ĐẶT</button></div>
+      <div class="betinfo" id="betInfo"></div>
+    </div>
+  </div>
+  <div class="center-row">
+    <button class="btn blue big" id="bRoomStart" disabled>BẮT ĐẦU</button>
+    <div class="note" id="roomStatus"></div>
+  </div>
+</section>
+
+<!-- CHƠI CHUNG MÁY -->
+<section class="scr scr-room" id="sLocal" hidden>
+  <header class="top"><button class="back" data-go="sFriend">‹ Quay lại</button><span class="h1">CHƠI CHUNG MÁY</span></header>
+  <div class="opts">
+    <div class="panel">
+      <label class="lab" for="ln0">Người chơi 1</label><input class="name" id="ln0" maxlength="16" placeholder="Người chơi 1" autocomplete="off">
+      <div class="lab" style="margin-top:10px">Cơ người chơi 1</div><div class="seg col" id="lc0"></div>
+    </div>
+    <div class="panel">
+      <label class="lab" for="ln1">Người chơi 2</label><input class="name" id="ln1" maxlength="16" placeholder="Người chơi 2" autocomplete="off">
+      <div class="lab" style="margin-top:10px">Cơ người chơi 2</div><div class="seg col" id="lc1"></div>
+    </div>
+  </div>
+  <div class="opts">
+    <div class="panel"><div class="lab">Số ván thắng</div><div class="seg" id="lRace"></div></div>
+    <div class="panel"><div class="lab">Bàn</div><div class="seg" id="lTable"></div></div>
+  </div>
+  <div class="center-row"><button class="btn blue big" id="bLocalStart">BẮT ĐẦU</button></div>
+</section>
+
+<!-- CỬA HÀNG -->
+<section class="scr scr-room" id="sShop" hidden>
+  <header class="top"><button class="back" data-go="sLobby">‹ Quay lại</button><span class="h1">CỬA HÀNG</span><span class="flex"></span>
+    <div class="chip coin big"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f6c64a"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#b98a12" stroke-width="2"/></svg><b id="shopCoin">0</b></div></header>
+  <div class="stabs" id="sTabs" role="tablist">
+    <button class="stab on" data-t="cue">CƠ</button><button class="stab" data-t="av">ẢNH ĐẠI DIỆN</button><button class="stab" data-t="frame">KHUNG</button><button class="stab" data-t="item">VẬT PHẨM</button><button class="stab" data-t="topup">NẠP XU</button>
+  </div>
+  <div class="sgrid" id="sGrid"></div>
+  <div class="topup" id="sTopup" hidden>
+    <div class="panel" style="width:min(620px,100%)">
+      <div class="h2">NẠP XU TỪ ADMIN</div>
+      <div class="note">Gửi tên đăng nhập dưới đây cho Admin. Admin sẽ gửi lại một mã nạp xu dạng <b>BTX-XXXX-XXXX-XXXX</b>. Dán mã vào ô rồi bấm Nạp. Mỗi mã chỉ dùng được một lần.</div>
+      <div class="row2"><div class="codebox" id="tuCode">—</div><button class="btn sm" id="bTuCopy">SAO CHÉP</button></div>
+      <input class="inp cardin" id="tuIn" spellcheck="false" placeholder="BTX-XXXX-XXXX-XXXX" autocapitalize="characters">
+      <div class="err" id="tuErr"></div>
+      <button class="btn gold big" id="bTuGo">NẠP XU</button>
+    </div>
+  </div>
+</section>
+
+<!-- BALO -->
+<section class="scr scr-room" id="sBag" hidden>
+  <header class="top"><button class="back" data-go="sLobby">‹ Quay lại</button><span class="h1">BALO</span><span class="flex"></span>
+    <div class="chip coin big"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f6c64a"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#b98a12" stroke-width="2"/></svg><b id="bagCoin">0</b></div></header>
+  <div class="stabs" id="bTabs" role="tablist">
+    <button class="stab on" data-t="cue">CƠ</button><button class="stab" data-t="av">ẢNH ĐẠI DIỆN</button><button class="stab" data-t="frame">KHUNG</button><button class="stab" data-t="item">VẬT PHẨM</button>
+  </div>
+  <div class="bagwrap">
+    <div class="bagdet" id="bagDet"></div>
+    <div class="baggrid" id="bagGrid"></div>
+  </div>
+</section>
+
+<!-- GIẢI ĐẤU -->
+<section class="scr scr-room" id="sTour" hidden>
+  <header class="top"><button class="back" data-go="sLobby">‹ Quay lại</button><span class="h1">GIẢI ĐẤU</span><span class="flex"></span>
+    <div class="chip coin big"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f6c64a"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#b98a12" stroke-width="2"/></svg><b id="tourCoin">0</b></div></header>
+  <div class="tourwrap">
+    <div class="tlist" id="tList"></div>
+    <div class="tdet" id="tDet"></div>
+  </div>
+</section>
+
+<!-- TRANG CÁ NHÂN -->
+<section class="scr scr-room" id="sProfile" hidden>
+  <header class="top"><button class="back" data-go="sLobby">‹ Quay lại</button><span class="h1">TRANG CÁ NHÂN</span></header>
+  <div class="pfwrap">
+    <div class="pfcard" id="pfCard"></div>
+    <div class="pfmain">
+      <div class="pfstats" id="pfStats"></div>
+      <div class="pfsec"><div class="pfh">TỦ CÚP <small id="pfCupN"></small></div><div class="shelf" id="pfCups"></div></div>
+      <div class="pfsec"><div class="pfh">THÀNH TỰU <small id="pfAchN"></small></div><div class="achs" id="pfAch"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- LUYỆN TẬP -->
+<section class="scr scr-room" id="sPractice" hidden>
+  <header class="top"><button class="back" data-go="sLobby">‹ Quay lại</button><span class="h1">LUYỆN TẬP</span><span class="flex"></span>
+    <button class="btn" id="bPracFree">BÀN TỰ DO · XẾP 9 BI</button></header>
+  <div class="ptabs" id="pTabs" role="tablist"></div>
+  <div class="pghead"><div><b id="pgTitle"></b><span id="pgRanks"></span></div><span class="flex"></span><span class="pgdone" id="pgDone"></span></div>
+  <div class="pgrid" id="pGrid"></div>
+  <div class="prow">
+    <div class="pcol"><div class="lab">Bàn</div><div class="seg" id="pTable"></div></div>
+    <div class="pcol"><div class="lab">Cơ</div><div class="seg" id="pCue"></div></div>
+  </div>
+</section>
+
+<!-- TRẬN ĐẤU -->
+<section class="scr game" id="sGame" hidden>
+  <div id="gTop">
+    <button class="ib" id="bLeave" aria-label="Rời trận"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div id="bug">
+      <div class="gp l" id="p1"><span class="dot"></span><span id="n1"></span><i class="tbar"></i></div>
+      <div class="sc" id="s1">0</div>
+      <div class="race"><small>CHẠM</small><span id="raceV">5</span><em class="betTag" id="betTag" hidden></em></div>
+      <div class="sc" id="s2">0</div>
+      <div class="gp" id="p2"><span id="n2"></span><span class="dot"></span><i class="tbar"></i></div>
+    </div>
+    <div class="shotclock" id="shotClock" hidden><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5" class="bg"/><circle cx="18" cy="18" r="15.5" class="fg" id="scRing"/></svg><b>30</b></div>
+    <div id="tracker" aria-label="Bi còn trên bàn"></div>
+    <div class="netdot" id="netDot" hidden title="Kết nối"></div>
+    <div class="perf" id="perf" hidden></div>
+    <button class="ib" id="bGameSet" aria-label="Cài đặt"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
+  </div>
+  <div id="stage">
+    <div id="tblBg"></div>
+    <canvas id="cv" aria-label="Bàn bida. Ngắm bằng chuột hoặc vuốt trên bàn, kéo thanh lực để đánh."></canvas>
+    <div id="toast" role="status"><b></b><div><strong></strong><span></span></div></div>
+    <div id="lockTip" hidden></div>
+  </div>
+  <div id="tray" aria-label="Ống bi đã rơi"><div class="tray-glass"></div><div class="tray-balls" id="trayBalls"></div></div>
+  <div id="powCol" aria-label="Thanh lực: kéo xuống để lấy lực, thả để đánh">
+    <div id="pwBar"><div class="pwtr"><div id="pwf"></div><i class="pwtk"></i><div id="pwCue"></div></div><div id="pwHand"></div></div>
+    <span class="gcap" id="pwv">LỰC</span>
+  </div>
+  <div id="ctlCol">
+    <button id="spin" aria-label="Chọn điểm đánh trên bi trắng"><span id="sd"></span></button>
+    <span class="gcap">ĐIỂM ĐÁNH</span>
+    <div id="fine" aria-label="Con lăn chỉnh hướng nhỏ: vuốt lên xuống"><div id="fineRl"></div></div>
+    <span class="gcap">CHỈNH NHỎ</span>
+    <button class="btn sm" id="bReset">XẾP LẠI</button>
+    <input type="checkbox" id="oAim" checked hidden>
+  </div>
+  <div class="ovspin" id="ovSpin" hidden><div class="spbig" id="spinBig"><i id="spinBigDot"></i></div><span class="gcap">KÉO ĐỂ CHỌN ĐIỂM ĐÁNH · CHẠM GIỮA ĐỂ ĐẶT LẠI</span><button class="btn sm" id="bSpinOk">XONG</button></div>
+</section>
+
+<!-- PHỦ: KẾT THÚC -->
+<div class="res" id="ovWin" hidden>
+  <div class="res-bg" id="resBg"></div>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+  <canvas class="rain" id="rainCv" aria-hidden="true"></canvas>
+  <div class="res-in">
+    <div class="lg lg-win" id="winLogo" role="img" aria-label="Chiến thắng"><img src="assets/logo-win.webp" alt=""><img class="b0" src="assets/logo-win-bulbs0.webp" alt=""><img class="b1" src="assets/logo-win-bulbs1.webp" alt=""><div class="sh"></div></div>
+    <div class="res-head" id="loseHead" hidden><b id="loseTitle"></b><span>Ván sau gỡ lại nhé!</span></div>
+    <div class="rbug">
+      <div class="rp l" id="rbP0"><svg class="crown" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-2 10H5z"/></svg><span id="rbN0"></span></div><div class="rs" id="rbS0">0</div>
+      <div class="rr"><small>CHẠM</small><span id="rbR">5</span></div>
+      <div class="rs" id="rbS1">0</div><div class="rp" id="rbP1"><span id="rbN1"></span><svg class="crown" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-2 10H5z"/></svg></div>
+    </div>
+    <div class="note res-note" id="winNote"></div>
+    <div class="rtiles" id="winReward">
+      <div class="rtile" id="rtCoin"><span class="tl">THƯỞNG</span><b class="coinv"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f6c64a"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#b98a12" stroke-width="2"/></svg><i id="rwCoinV">+0</i></b></div>
+      <div class="rtile" id="rtBet" hidden><span class="tl">TIỀN CƯỢC</span><b id="rwBet">+0</b></div>
+      <div class="rtile" id="rtPts"><span class="tl">ĐIỂM HẠNG</span><b id="rwRankDelta">+0</b></div>
+      <div class="rtile wide" id="rtRank"><span class="tl" id="rwRankTxt">HẠNG</span><div class="rbrow"><div class="rbar"><div class="rbase" id="rwBase"></div><div class="rgain" id="rwGain"></div></div><b id="rwNow">0</b></div></div>
+    </div>
+    <div class="row2 center"><button class="btn blue big" id="bAgain">ĐẤU LẠI</button><button class="btn ghost big" id="bWinMenu">VỀ SẢNH</button></div>
+  </div>
+</div>
+<!-- PHỦ: LÊN HẠNG -->
+<div class="res lvl" id="ovLevel" hidden>
+  <div class="res-bg" id="lvlBg"></div>
+  <div class="rays" aria-hidden="true"></div>
+  <div class="res-in">
+    <div class="lg lg-up" role="img" aria-label="Lên hạng"><img src="assets/logo-up.webp" alt=""><img class="b0" src="assets/logo-up-bulbs0.webp" alt=""><img class="b1" src="assets/logo-up-bulbs1.webp" alt=""><div class="sh"></div></div>
+    <div class="lvl-row">
+      <div class="lvl-old" id="lvlOld">G+</div>
+      <svg width="54" height="32" viewBox="0 0 54 32" fill="none" stroke="#f6c64a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16h46M36 4l12 12-12 12"/></svg>
+      <div class="lvl-new"><div id="lvlNew">F−</div></div>
+    </div>
+    <div class="rtiles late">
+      <div class="rtile row" style="width:300px"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f6c64a"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#b98a12" stroke-width="2"/></svg><div><b class="gold">+500 xu</b><span>Thưởng lên hạng</span></div></div>
+      <div class="rtile row" style="width:340px"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#7fb2ff" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke-linecap="round"/></svg><div><b>Khiên bảo vệ ×3</b><span>3 trận xếp hạng tới không bị tụt hạng</span></div></div>
+    </div>
+    <button class="btn blue big late2" id="bLevelOk" style="width:260px">TIẾP TỤC</button>
+  </div>
+</div>
+<!-- PHỦ: VÔ ĐỊCH GIẢI -->
+<div class="res champ" id="ovChamp" hidden>
+  <div class="res-bg" id="chBg"></div>
+  <div class="rays" aria-hidden="true"></div>
+  <div class="confetti" id="confetti2" aria-hidden="true"></div>
+  <div class="res-in">
+    <div class="chtitle">VÔ ĐỊCH</div>
+    <div class="chname" id="chName"></div>
+    <div class="chcup" id="chCup"></div>
+    <div class="rtiles" id="chRewards"></div>
+    <div class="note" id="chNote"></div>
+    <button class="btn gold big" id="bChampOk" style="width:260px">NHẬN THƯỞNG</button>
+  </div>
+</div>
+<!-- PHỦ: MẤT KẾT NỐI -->
+<div class="ov" id="ovNet" hidden>
+  <div class="dlg center">
+    <div class="h1">MẤT KẾT NỐI</div>
+    <div class="note" id="netTxt">Đang chờ đối thủ kết nối lại…</div>
+    <div class="row2 center"><button class="btn blue" id="bReconnect" hidden>KẾT NỐI LẠI</button><button class="btn" id="bNetMenu">VỀ SẢNH</button></div>
+  </div>
+</div>
+<!-- PHỦ: XÁC NHẬN RỜI -->
+<div class="ov" id="ovLeave" hidden>
+  <div class="dlg center">
+    <div class="h1">RỜI TRẬN?</div>
+    <div class="note" id="leaveTxt">Trận đấu hiện tại sẽ kết thúc.</div>
+    <div class="row2 center"><button class="btn red" id="bLeaveYes">RỜI TRẬN</button><button class="btn" id="bLeaveNo">Ở LẠI</button></div>
+  </div>
+</div>
+<!-- PHỦ: THÔNG TIN KEY -->
+<div class="ov" id="ovKey" hidden>
+  <div class="dlg">
+    <div class="dlg-head"><span class="h2">THÔNG TIN KEY</span><button class="xbtn" id="bKeyClose" aria-label="Đóng"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="krow"><span>Mã máy</span><b id="kiCode">—</b></div>
+    <div class="krow"><span>Ngày hết hạn</span><b id="kiExpiry">—</b></div>
+    <div class="krow"><span>Còn lại</span><b id="kiLeft">—</b></div>
+    <div class="pbar big" style="margin:4px 0"><div id="kiBar"></div></div>
+    <div class="note">Muốn gia hạn: sao chép mã máy gửi cho Admin, rồi nhập key mới ở màn kích hoạt.</div>
+    <div class="row2 right"><button class="btn" id="bKeyDone">ĐÓNG</button><button class="btn gold" id="bKeyChange">ĐỔI KEY</button><button class="btn blue" id="bKeyCopy">SAO CHÉP MÃ MÁY</button></div>
+  </div>
+</div>
+<!-- PHỦ: CÀI ĐẶT -->
+<div class="ov" id="ovSet" hidden>
+  <div class="dlg setdlg">
+    <div class="dlg-head"><span class="h2">CÀI ĐẶT</span><button class="xbtn" id="bSetClose" aria-label="Đóng"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="settabs" id="setTabs" role="tablist"><button class="stab on" data-t="ctl">ĐIỀU KHIỂN</button><button class="stab" data-t="gfx">ĐỒ HOẠ</button><button class="stab" data-t="acc" id="tabAcc">TÀI KHOẢN</button></div>
+    <div class="setpane" data-p="ctl">
+      <div class="srow"><div class="slab"><b>Đường ngắm hỗ trợ</b><span>Hiện đường đi của bi trắng</span></div><button class="tgl" id="swAim" role="switch" aria-checked="true"><i></i></button></div>
+      <div class="srow"><div class="slab"><b>Hướng bi mục tiêu</b><span>Hiện hướng bi sau khi chạm</span></div><button class="tgl" id="swPath" role="switch" aria-checked="true"><i></i></button></div>
+      <div class="srow"><div class="slab"><b>Vị trí thanh lực</b><span>Thanh kéo lực nằm bên trái hay bên phải bàn, theo tay thuận của bạn</span></div><div class="seg" id="setPowSide"></div></div>
+      <div class="srow touchonly"><div class="slab"><b>Tốc độ con lăn chỉnh nhỏ</b><span>Chậm = căn từng chút cho cú khó</span></div><div class="seg" id="setFine"></div></div>
+      <div class="srow pconly"><div class="slab"><b>Độ nhạy xoay cơ</b><span>Cơ luôn chĩa về con trỏ chuột. Lăn chuột, phím ← → hoặc con lăn để chỉnh nhỏ</span></div><div class="seg" id="setSens"></div></div>
+    </div>
+    <div class="setpane" data-p="gfx" hidden>
+      <div class="srow"><div class="slab"><b>Chế độ đồ hoạ</b><span>Mượt nhẹ máy nhất · Đẹp nét nhất</span></div><div class="seg" id="setGfx"></div></div>
+      <div class="srow"><div class="slab"><b>Tốc độ khung hình</b><span id="fpsNote">Chọn đúng tần số màn hình của máy (60/90/120/144Hz)</span></div><div class="seg" id="setFps"></div></div>
+      <div class="srow"><div class="slab"><b>Bóng đổ</b><span>Bóng của bi và cơ trên mặt bàn</span></div><button class="tgl" id="swShadow" role="switch" aria-checked="true"><i></i></button></div>
+      <div class="srow"><div class="slab"><b>Hiệu ứng động</b><span>Cúp, khung động, pháo giấy, chuyển cảnh</span></div><button class="tgl" id="swFx" role="switch" aria-checked="true"><i></i></button></div>
+      <div class="srow"><div class="slab"><b>Hiện FPS &amp; ping</b><span>Hiện trong trận ở góc trên</span></div><button class="tgl" id="swPerf" role="switch" aria-checked="false"><i></i></button></div>
+      <div class="srow pconly"><div class="slab"><b>Toàn màn hình</b><span>Phím tắt F11</span></div><button class="btn sm" id="bSetFull">BẬT/TẮT</button></div>
+      <div class="srow touchonly"><div class="slab"><b>Giữ màn hình sáng</b><span>Màn hình không tự tắt khi đang mở game</span></div><button class="tgl" id="swAwake" role="switch" aria-checked="true"><i></i></button></div>
+    </div>
+    <div class="setpane" data-p="acc" hidden>
+      <div class="srow" id="rowName"><div class="slab"><b>Tên hiển thị</b><span id="setNameNow">Cần thẻ đổi tên</span></div><button class="btn sm" id="bSetRename">ĐỔI TÊN</button></div>
+      <div class="srow"><div class="slab"><b>Tài khoản &amp; bản quyền</b><span id="setAccNow">—</span></div><button class="btn sm" id="bSetAcc">MỞ</button></div>
+      <div class="srow"><div class="slab"><b>Mật khẩu</b><span>Đổi mật khẩu đăng nhập</span></div><button class="btn sm" id="bSetPass">ĐỔI MẬT KHẨU</button></div>
+      <div class="srow"><div class="slab"><b>Thiết bị</b><span id="setDevNow">—</span></div><button class="btn sm" id="bSetDev">XEM</button></div>
+      <div class="srow" id="rowKey" hidden><div class="slab"><b>Đổi key</b><span id="setKeyNow"></span></div><button class="btn sm" id="bSetKey">ĐỔI KEY</button></div>
+      <div class="srow col" id="rowAv"><div class="slab"><b>Ảnh đại diện</b><span>Ảnh bạn đang có · <a href="#" id="lnkBuyAv">mua thêm trong cửa hàng</a></span></div><div class="avpick" id="setAv"></div></div>
+      <div class="srow danger"><div class="slab"><b>Đăng xuất</b><span>Thoát tài khoản trên máy này. Dữ liệu vẫn lưu trên máy chủ</span></div><button class="btn sm red" id="bSetOut">ĐĂNG XUẤT</button></div>
+      <div class="srow" id="rowReset" hidden><button class="btn sm red" id="bSetReset">XOÁ</button></div>
+    </div>
+    <div class="row2 between"><span class="note"><span id="verTxt2"></span>© Nguyen Khang MEDIA</span><button class="btn blue" id="bSetDone">XONG</button></div>
+  </div>
+</div>
+
+
+<!-- 2.0: TÀI KHOẢN BỊ KHOÁ -->
+<div class="ov" id="ovLock" hidden>
+  <div class="dlg lockdlg center">
+    <div class="lic"><svg viewBox="0 0 24 24" fill="none" stroke="#ff6a6a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.2" fill="#ff6a6a"/></svg></div>
+    <span class="h2" style="color:#ffd0d0">TÀI KHOẢN ĐÃ BỊ KHOÁ</span>
+    <div class="note">Bạn không thể chơi bằng tài khoản này trong thời gian bị khoá.</div>
+    <div class="rsbox"><small>VI PHẠM</small><b id="lkViol"></b><span id="lkWhy"></span></div>
+    <div class="g2 lkmeta"><div><small>KHOÁ LÚC</small><b id="lkAt"></b></div><div><small>MỞ KHOÁ</small><b id="lkUntil"></b></div></div>
+    <div class="note">Nếu bạn nghĩ đây là nhầm lẫn, gửi tên đăng nhập này cho Admin:</div>
+    <button class="idp" id="bLkCopy"><b id="lkUser"></b><i>SAO CHÉP</i></button>
+    <div class="row2 center"><button class="btn" id="bLkOut">ĐĂNG XUẤT</button><button class="btn red" id="bLkQuit">THOÁT GAME</button></div>
+  </div>
+</div>
+<!-- 2.0: TÀI KHOẢN & BẢN QUYỀN -->
+<div class="ov" id="ovAcc" hidden>
+  <div class="dlg accdlg">
+    <div class="dlg-head"><span class="h2">TÀI KHOẢN</span><button class="xbtn" id="bAccClose" aria-label="Đóng"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="uhead"><img id="acAv" src="assets/av-blue.webp" alt=""><div><b id="acName"></b><span id="acUser"></span></div></div>
+    <label class="lab">Bản quyền</label><div class="licst" id="acLic"></div>
+    <label class="lab" for="acCard">Nhập thẻ kích hoạt / gia hạn / mã nạp xu</label>
+    <div class="row2"><input class="inp cardin" id="acCard" placeholder="BT9-XXXX-XXXX-XXXX" autocapitalize="characters" spellcheck="false"><button class="btn red" id="bAcAct">NHẬP MÃ</button></div>
+    <div class="err" id="acErr"></div>
+    <label class="lab" id="acDevLab">Thiết bị đăng nhập</label><div class="devl" id="acDevs"></div>
+    <div class="row2"><button class="btn" id="bAcPass">ĐỔI MẬT KHẨU</button><button class="btn red" id="bAcOut">ĐĂNG XUẤT</button></div>
+  </div>
+</div>
+<div class="ov" id="ovPass" hidden>
+  <div class="dlg" style="width:min(460px,100%)">
+    <span class="h2">ĐỔI MẬT KHẨU</span>
+    <label class="lab" for="pwOld">Mật khẩu hiện tại</label><input class="inp" id="pwOld" type="password" autocomplete="current-password">
+    <label class="lab" for="pwNew">Mật khẩu mới</label><input class="inp" id="pwNew" type="password" autocomplete="new-password">
+    <label class="lab" for="pwNew2">Nhập lại mật khẩu mới</label><input class="inp" id="pwNew2" type="password" autocomplete="new-password">
+    <div class="err" id="pwErr"></div>
+    <div class="row2 center"><button class="btn" id="bPwNo">HUỶ</button><button class="btn red" id="bPwYes">ĐỔI MẬT KHẨU</button></div>
+  </div>
+</div>
+<div class="ov" id="ovDev" hidden>
+  <div class="dlg" style="width:min(560px,100%)">
+    <span class="h2">ĐÃ ĐỦ 2 THIẾT BỊ</span>
+    <div class="note">Tài khoản này đang đăng nhập trên 2 máy khác. Đăng xuất một máy để dùng máy này.</div>
+    <div class="devl" id="dvList"></div>
+    <div class="row2 center"><button class="btn ghost" id="bDvCancel">HUỶ ĐĂNG NHẬP</button></div>
+  </div>
+</div>
+<div class="ov a2gate" id="ovA2hs" hidden>
+  <div class="dlg center a2dlg">
+    <img src="assets/logo.webp" alt="" class="a2logo">
+    <span class="h2" id="a2Title">CÀI GAME VÀO ĐIỆN THOẠI</span>
+    <div class="note" id="a2Note"></div>
+    <div class="a2steps" id="a2Steps"></div>
+    <div class="row2 center" id="a2Btns"><button class="btn red big" id="bA2Yes">CÀI ĐẶT GAME</button></div>
+    <div class="row2 center" id="a2Copy" hidden><button class="btn" id="bA2Copy">SAO CHÉP LINK</button></div>
+    <p class="a2slg slg"><span>Break the rack.</span> <b>Rule the table.</b></p>
+  </div>
+</div>
+<!-- PHỦ: XOÁ TÀI KHOẢN -->
+<div class="ov" id="ovReset" hidden>
+  <div class="dlg" style="width:min(520px,100%)">
+    <span class="h2" style="color:#ff7a7a">XOÁ TÀI KHOẢN?</span>
+    <div class="note">Toàn bộ <b>tên, xu, hạng, cơ, ảnh đại diện, khung, cúp và thành tựu</b> sẽ bị xoá vĩnh viễn, không lấy lại được. Mã nạp xu đã dùng cũng không nạp lại được. Key vẫn giữ nguyên.</div>
+    <div class="row2 center"><button class="btn" id="bRsNo">HUỶ</button><button class="btn red" id="bRsYes">XÁC NHẬN XOÁ</button></div>
+  </div>
+</div>
+<!-- PHỦ: MUA -->
+<div class="ov" id="ovBuy" hidden>
+  <div class="dlg center" style="width:min(520px,100%)">
+    <span class="h2" id="byTitle">XÁC NHẬN MUA</span>
+    <div class="buyprev" id="byPrev"></div>
+    <div class="h1" id="byName" style="font-size:28px"></div>
+    <div class="rw-coin" id="byPrice"></div>
+    <div class="note" id="byNote"></div>
+    <div class="err" id="byErr"></div>
+    <div class="row2 center"><button class="btn" id="bByNo">HUỶ</button><button class="btn gold" id="bByYes">MUA</button></div>
+  </div>
+</div>
+<!-- PHỦ: ĐỔI TÊN -->
+<div class="ov" id="ovRename" hidden>
+  <div class="dlg center" style="width:min(520px,100%)">
+    <img src="assets/card-rename.webp" alt="Thẻ đổi tên" style="width:300px;border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.5)">
+    <div class="note" id="rnLeft"></div>
+    <input class="name" id="rnIn" maxlength="16" placeholder="Tên mới..." autocomplete="off" style="text-align:center;margin:0 auto">
+    <div class="err" id="rnErr"></div>
+    <div class="row2 center"><button class="btn" id="bRnNo">HUỶ</button><button class="btn gold" id="bRnYes">DÙNG THẺ ĐỔI TÊN</button></div>
+  </div>
+</div>
+<!-- PHỦ: XONG BÀI TẬP -->
+<div class="ov" id="ovDrill" hidden>
+  <div class="dlg center" style="width:min(520px,100%)">
+    <div class="lvl-tag" style="font-size:40px">HOÀN THÀNH!</div>
+    <div class="h2" id="drName"></div>
+    <div class="note" id="drNote"></div>
+    <div class="row2 center"><button class="btn" id="bDrRetry">LÀM LẠI</button><button class="btn blue" id="bDrNext">BÀI TIẾP</button></div>
+    <button class="btn sm" id="bDrBack">VỀ LUYỆN TẬP</button>
+  </div>
+</div>
+<!-- PHỦ: NHẬP TÊN -->
+<div class="ov" id="ovName" hidden>
+  <div class="dlg center" style="width:min(560px,100%)">
+    <span class="h2">CHÀO MỪNG!</span>
+    <div class="note">Nhập tên và chọn ảnh đại diện trước khi vào sảnh.</div>
+    <div class="pa big" style="margin:4px auto"><img id="nmAv" src="assets/av-blue.webp" alt=""></div>
+    <div class="avpick" id="nmAvPick"></div>
+    <input class="name" id="nmIn" maxlength="16" placeholder="Tên của bạn..." autocomplete="off" style="text-align:center;margin:0 auto">
+    <div class="err" id="nmErr"></div>
+    <button class="btn gold big" id="bNameOk">VÀO SẢNH</button>
+  </div>
+</div>
+
+<div class="copy gcopy">© NGUYEN KHANG MEDIA</div>
+
+<div id="rotHint" aria-live="polite"><div class="rh-in"><svg class="rh-ph" viewBox="0 0 64 100" width="64" height="100"><rect x="3" y="3" width="58" height="94" rx="10" fill="none" stroke="#f6c64a" stroke-width="5"/><rect x="24" y="10" width="16" height="4" rx="2" fill="#f6c64a"/></svg><b>XOAY NGANG ĐIỆN THOẠI</b><span>Billiard Tournament chơi ở màn hình ngang</span><p class="slg"><span>Break the rack.</span> <b>Rule the table.</b></p></div><div class="rh-copy">© NGUYEN KHANG MEDIA</div></div>
+<script src="peerjs.min.js"></script>
+<script src="net.js"></script>
+<script src="game.js"></script>
+<script src="profile.js"></script>
+<script src="drills.js"></script>
+<script src="trophy.js"></script>
+<script src="vendor-firebase.js"></script>
+<script src="firebase-config.js"></script>
+<script src="account.js"></script>
+<script src="ui.js"></script>
+<script>if("serviceWorker"in navigator){const had=!!navigator.serviceWorker.controller;addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(r=>setInterval(()=>r.update().catch(()=>{}),3600000)).catch(()=>{}));navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had)return;const go=()=>{const g=document.getElementById("sGame");if(g&&!g.hidden)return setTimeout(go,5000);location.reload()};go()})}</script>
+</body>
+</html>
