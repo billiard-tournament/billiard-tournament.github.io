@@ -602,9 +602,12 @@
       ctx.beginPath(); ctx.arc(p.gx, p.gy, R, 0, 7); ctx.stroke();
       if (S.pathAid) {
         if (p.obj) {
-          ctx.strokeStyle = p.obj.n === lowest() ? 'rgba(255,255,255,.6)' : 'rgba(255,107,107,.85)';
-          const am = aimMul(S.turn), L1 = (40 + 110 * Math.max(0.15, p.cut)) / 1.4 * am;
-          ctx.beginPath(); ctx.moveTo(p.obj.x, p.obj.y); ctx.lineTo(p.obj.x + p.on[0] * L1, p.obj.y + p.on[1] * L1); ctx.stroke();
+          // đường đi của bi mục tiêu: đậm và dài hơn cho dễ nhìn
+          ctx.strokeStyle = p.obj.n === lowest() ? 'rgba(255,255,255,.95)' : 'rgba(255,107,107,.95)';
+          const am = aimMul(S.turn), L1 = (40 + 110 * Math.max(0.15, p.cut)) / 1.4 * am * 1.35, lw0 = ctx.lineWidth;
+          ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 3;
+          ctx.beginPath(); ctx.moveTo(p.obj.x + p.on[0] * R, p.obj.y + p.on[1] * R); ctx.lineTo(p.obj.x + p.on[0] * (R + L1), p.obj.y + p.on[1] * (R + L1)); ctx.stroke();
+          ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.lineWidth = lw0; ctx.lineCap = 'butt';
           ctx.strokeStyle = 'rgba(255,255,255,.35)'; const L2 = (70 * (1 - p.cut) + 10) / 1.4 * am;
           ctx.beginPath(); ctx.moveTo(p.gx, p.gy); ctx.lineTo(p.gx + p.cueDir[0] * L2, p.gy + p.cueDir[1] * L2); ctx.stroke();
         } else { ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.moveTo(p.gx, p.gy); ctx.lineTo(p.gx + p.rdx * 50 * aimMul(S.turn), p.gy + p.rdy * 50 * aimMul(S.turn)); ctx.stroke(); }
