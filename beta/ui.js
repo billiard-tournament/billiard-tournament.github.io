@@ -71,7 +71,7 @@
     const L = window.BTAcc ? BTAcc.license() : { perm: true }, el = $('keyLeft');
     el.querySelector('span').innerHTML = L.perm ? 'Bản quyền <b>vĩnh viễn</b>' : 'Bản quyền còn <b>' + L.days + ' ngày</b> · đến ' + fmtDate(L.until);
     el.classList.toggle('warn', !L.perm && L.days <= 7 && L.days > 3); el.classList.toggle('bad', !L.perm && L.days <= 3);
-    show('sTitle'); setTimeout(A2.maybe, 900);
+    show('sTitle');
   }
   const fmtDate = (ms) => { const d = new Date(ms); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear(); };
   const fmtTime = (ms) => { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' · ' + fmtDate(ms); };
@@ -84,11 +84,11 @@
     const ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
     const iosSafari = ios && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua);
     let ev = null, shown = false;
-    addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ev = e; if (!$('sTitle').hidden || !$('sLobby').hidden) setTimeout(maybe, 600); });
+    addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ev = e; setTimeout(maybe, 300); });
     addEventListener('appinstalled', () => { $('ovA2hs').hidden = true; toastMini('Đã thêm game vào màn hình chính!'); });
     function maybe() {
       if (!web || shown || standalone() || !G.S.touch) return;
-      if (+(store('bt-a2hs-skip') || 0) > Date.now()) return;
+      try { if (sessionStorage.getItem('bt-a2hs-skip')) return; } catch (e) {}
       if (!ev && !ios) return;
       shown = true;
       $('a2Title').textContent = 'THÊM GAME VÀO MÀN HÌNH CHÍNH?';
@@ -96,14 +96,15 @@
       $('a2Steps').hidden = true; $('a2Btns').hidden = false; $('a2Done').hidden = true;
       $('ovA2hs').hidden = false;
     }
-    $('bA2No').onclick = () => { store('bt-a2hs-skip', String(Date.now() + 7 * 86400000)); $('ovA2hs').hidden = true; };
+    const skip = () => { try { sessionStorage.setItem('bt-a2hs-skip', '1'); } catch (e) {} $('ovA2hs').hidden = true; };
+    $('bA2No').onclick = skip;
     $('bA2Yes').onclick = async () => {
-      if (ev) { const e = ev; ev = null; $('ovA2hs').hidden = true; try { e.prompt(); const r = await e.userChoice; if (r && r.outcome !== 'accepted') store('bt-a2hs-skip', String(Date.now() + 7 * 86400000)); } catch (er) {} return; }
+      if (ev) { const e = ev; ev = null; $('ovA2hs').hidden = true; try { e.prompt(); const r = await e.userChoice; if (r && r.outcome !== 'accepted') skip(); } catch (er) {} return; }
       // iPhone/iPad: Safari không cho tự thêm, hiện 2 bước hướng dẫn
       $('a2Title').textContent = 'LÀM THEO 2 BƯỚC'; $('a2Note').textContent = 'Thêm xong, mở game từ biểu tượng Billiard trên màn hình chính.';
       $('a2Steps').hidden = false; $('a2Btns').hidden = true; $('a2Done').hidden = false;
     };
-    $('bA2Ok').onclick = () => { store('bt-a2hs-skip', String(Date.now() + 3 * 86400000)); $('ovA2hs').hidden = true; };
+    $('bA2Ok').onclick = skip;
     return { maybe };
   })();
 
@@ -113,6 +114,7 @@
   const busy = (t) => { $('busyTxt').textContent = t || 'Đang kết nối…'; lp('pBusy'); };
   const inMatch = () => !$('sGame').hidden && !G.S.over;
   function accBoot() {
+    setTimeout(A2.maybe, 700);
     show('sLogin');
     if (!AC || !window.FB || !window.BT_FIREBASE) { lp('pLogin'); $('lgErr').textContent = 'Thiếu thành phần tài khoản. Hãy cài lại game.'; return; }
     busy('Đang kết nối…'); AC.onChange(onAcc); AC.init(window.BT_FIREBASE);
