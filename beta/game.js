@@ -605,7 +605,7 @@
           // đường đi của bi mục tiêu: đậm và dài hơn cho dễ nhìn
           ctx.strokeStyle = p.obj.n === lowest() ? 'rgba(255,255,255,.95)' : 'rgba(255,107,107,.95)';
           const am = aimMul(S.turn), L1 = (40 + 110 * Math.max(0.15, p.cut)) / 1.4 * am * 1.35, lw0 = ctx.lineWidth;
-          ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 3;
+          ctx.lineWidth = lw0; ctx.lineCap = 'round'; ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 2; // cùng độ dày với đường bi cái
           ctx.beginPath(); ctx.moveTo(p.obj.x + p.on[0] * R, p.obj.y + p.on[1] * R); ctx.lineTo(p.obj.x + p.on[0] * (R + L1), p.obj.y + p.on[1] * (R + L1)); ctx.stroke();
           ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.lineWidth = lw0; ctx.lineCap = 'butt';
           ctx.strokeStyle = 'rgba(255,255,255,.35)'; const L2 = (70 * (1 - p.cut) + 10) / 1.4 * am;
