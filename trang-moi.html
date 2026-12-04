@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Billiard Tournament – Bida 9 bi</title>
+<meta name="description" content="Billiard Tournament: game bida 9 bi trên Windows. Đấu bot, 25 giải đấu, chơi online với bạn bè. © Nguyen Khang MEDIA">
+<link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{--bg:#0b0e13;--panel:#121823;--line:#232c3a;--ink:#eef2f7;--mute:#9aa7b8;--gold:#f6c64a;--gold2:#e6a21f;--blue:#1f6fd0;--sky:#7fb2ff;--red:#e23b3b;--felt:#1f5ea6}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;position:relative;background:var(--bg);color:var(--ink);font:400 17px/1.6 'Barlow',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--sky)}
+.wrap{width:min(1120px,100% - 40px);margin:0 auto}
+/* thanh trên */
+.top{position:sticky;top:0;z-index:20;background:rgba(11,14,19,.82);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.top img{height:38px}
+.top nav{margin-left:auto;display:flex;gap:22px}
+.top nav a{color:var(--mute);text-decoration:none;font:600 15px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.top nav a:hover{color:var(--ink)}
+.top .mini{padding:9px 16px;border-radius:8px;background:linear-gradient(#ffd866,var(--gold2));color:#3a2100!important}
+/* hero */
+.hero{position:relative;overflow:hidden;min-height:calc(100vh - 64px);display:flex;align-items:center;padding:56px 0;text-align:center;background:#071a35}
+.hero:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 55% 60% at 50% 48%,rgba(6,10,18,.72),rgba(6,10,18,.35) 60%,rgba(6,10,18,.15)),url(img/bg.webp) center/cover no-repeat;pointer-events:none}
+.hero .wrap{position:relative}
+.hero .logo{width:min(460px,80%);filter:drop-shadow(0 12px 40px rgba(246,198,74,.35))}
+.kicker{margin:18px 0 6px;font:600 clamp(13px,1.6vw,16px) 'Barlow Condensed',sans-serif;letter-spacing:.42em;color:var(--gold);text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.kicker:before,.kicker:after{content:'';display:inline-block;width:38px;height:1px;background:linear-gradient(90deg,transparent,var(--gold));vertical-align:middle;margin:0 14px 4px}
+.kicker:after{background:linear-gradient(90deg,var(--gold),transparent)}
+.hero h1{margin:4px 0 14px;font:400 clamp(34px,5.4vw,60px)/1.02 'Anton',sans-serif;letter-spacing:.035em;text-transform:uppercase}
+.hero h1 b{font-weight:400;background:linear-gradient(180deg,#fff3c4,#f6c64a 55%,#c98a12);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 10px rgba(0,0,0,.6))}
+.hero p.sub{margin:0 auto 28px;max-width:640px;color:#dbe6f5;font-size:19px;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.hero h1{text-shadow:0 4px 24px rgba(0,0,0,.75)}
+.meta{color:#c9d6e8!important;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+.dl{display:inline-flex;align-items:center;gap:14px;padding:18px 34px;border-radius:14px;text-decoration:none;background:linear-gradient(#ffe07a,var(--gold2));color:#2a1700;font:700 26px 'Barlow Condensed',sans-serif;letter-spacing:.06em;box-shadow:0 10px 0 #9a6a0a,0 18px 40px rgba(246,198,74,.35);transition:transform .15s,box-shadow .15s}
+.dl:hover{transform:translateY(-2px);box-shadow:0 12px 0 #9a6a0a,0 22px 46px rgba(246,198,74,.45)}
+.dl:active{transform:translateY(6px);box-shadow:0 4px 0 #9a6a0a}
+.dl svg{flex:none}
+.meta{margin-top:20px;color:var(--mute);font-size:15px;display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.meta span{display:inline-flex;align-items:center;gap:6px}
+.meta i{width:8px;height:8px;border-radius:50%;background:#5fe08f;display:inline-block}
+/* ảnh */
+.shots{padding:20px 0 70px}
+.shot-main{border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.55);aspect-ratio:16/9;background:#000}
+.shot-main img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .25s}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.thumbs button{padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;cursor:pointer;background:none;aspect-ratio:16/9;opacity:.6;transition:opacity .15s,border-color .15s}
+.thumbs button.on,.thumbs button:hover{opacity:1;border-color:var(--gold)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.cap{text-align:center;color:var(--mute);margin-top:10px;font-size:15px;min-height:24px}
+/* khối */
+section h2{font:400 clamp(28px,4vw,40px)/1.1 'Anton',sans-serif;margin:0 0 8px;letter-spacing:.01em}
+section .lead{color:var(--mute);margin:0 0 30px;max-width:680px}
+.feat{padding:70px 0;border-top:1px solid rgba(255,255,255,.05)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:linear-gradient(180deg,#141b27,#10151e);border:1px solid var(--line);border-radius:14px;padding:22px}
+.card .ic{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;background:rgba(127,178,255,.12);color:var(--sky)}
+.card.g .ic{background:rgba(246,198,74,.14);color:var(--gold)}.card.r .ic{background:rgba(226,59,59,.14);color:#ff8080}.card.v .ic{background:rgba(176,107,255,.15);color:#c9a2ff}.card.t .ic{background:rgba(95,224,143,.13);color:#5fe08f}
+.card h3{margin:0 0 6px;font:700 21px 'Barlow Condensed',sans-serif;letter-spacing:.03em}
+.card p{margin:0;color:var(--mute);font-size:15.5px}
+/* dải avatar */
+.collect{display:flex;align-items:center;gap:28px;margin-top:26px;padding:20px 24px;border-radius:14px;background:linear-gradient(90deg,rgba(246,198,74,.10),rgba(31,111,208,.08));border:1px solid rgba(246,198,74,.25)}
+.collect .avs{display:flex}.collect .avs img{width:64px;height:64px;border-radius:14px;border:3px solid #0b0e13;margin-left:-12px}.collect .avs img:first-child{margin-left:0}
+.collect img.cue{width:min(320px,40%);margin-left:auto}
+.collect b{font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.03em;display:block}.collect span{color:var(--mute);font-size:15px}
+/* hướng dẫn */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:s}
+.step{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 20px 20px}
+.step:before{counter-increment:s;content:counter(s);position:absolute;top:-16px;left:20px;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#2a1700;font:700 18px 'Barlow Condensed',sans-serif;display:flex;align-items:center;justify-content:center}
+.step h3{margin:8px 0 6px;font:700 19px 'Barlow Condensed',sans-serif;letter-spacing:.03em}
+.step p{margin:0;color:var(--mute);font-size:15px}
+.step kbd{font:600 13px 'Barlow',sans-serif;background:#0b0e13;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--ink)}
+.note{margin-top:22px;padding:16px 20px;border-radius:12px;background:rgba(127,178,255,.08);border:1px solid rgba(127,178,255,.25);color:#cfe0ff;font-size:15.5px}
+.note b{color:#fff}
+/* cuối */
+.cta{padding:70px 0;text-align:center;border-top:1px solid rgba(255,255,255,.05);background:radial-gradient(ellipse at 50% 100%,rgba(246,198,74,.10),transparent 60%)}
+footer{position:absolute;left:0;right:0;bottom:0;padding:18px 0;text-align:center;color:rgba(220,230,245,.55);font:600 13px 'Barlow Condensed',sans-serif;letter-spacing:.2em}
+@media (max-width:900px){.grid{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr;row-gap:28px}.top nav a:not(.mini){display:none}.collect{flex-wrap:wrap}.collect img.cue{width:100%}}
+@media (max-width:560px){.kicker{letter-spacing:.2em;font-size:12px}.kicker:before,.kicker:after{width:18px;margin:0 8px 4px}.grid,.steps{grid-template-columns:1fr}.thumbs{grid-template-columns:repeat(2,1fr)}.dl{font-size:22px;padding:16px 26px}}
+.plat{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.pc2{display:flex;align-items:center;gap:14px;min-width:280px;padding:14px 20px;border-radius:14px;text-decoration:none;color:var(--ink);background:rgba(14,20,30,.72);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(6px);text-align:left;transition:transform .15s,border-color .15s}
+.pc2:hover{transform:translateY(-2px);border-color:var(--gold)}
+.pc2 svg{color:var(--gold);flex:none}.pc2 b{display:block;font:700 19px 'Barlow Condensed',sans-serif;letter-spacing:.06em}.pc2 small{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <img src="img/logo.webp" alt="Billiard Tournament">
+  <nav><a class="mini" href="#tai">Tải game</a></nav>
+</div></header>
+
+<section class="hero" id="tai"><div class="wrap">
+  <img class="logo" src="img/logo.webp" alt="Billiard Tournament">
+  <div class="kicker">THE ULTIMATE 9-BALL EXPERIENCE</div>
+  <h1>Break the rack.<br><b>Rule the table.</b></h1>
+  <p class="sub">Một cú cơ, cả bàn nín thở. Hạ gục những tay cơ lão luyện, giành 25 chiếc cúp từ Hồ Gươm đến New York, rồi thách bạn bè vào bàn phân tài cao thấp.</p>
+  <a class="dl" id="dlBtn" href="https://github.com/iamkhang8739/billiard-tournament-ban-cai/releases/latest/download/BilliardTournament-Setup.exe">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M6 10l6 6 6-6M4 20h16"/></svg>
+    <span id="dlTxt">TẢI GAME CHO MÁY TÍNH</span>
+  </a>
+  <div class="meta" id="metaPc"><span><i></i><b id="ver">Bản mới nhất</b></span><span id="size">Windows 10/11 · 64-bit</span><span>Tự cập nhật</span></div>
+  <div class="plat">
+    <a class="pc2" id="cardPc" href="https://github.com/iamkhang8739/billiard-tournament-ban-cai/releases/latest/download/BilliardTournament-Setup.exe"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span><b>MÁY TÍNH WINDOWS</b><small>Tải bản cài · tự cập nhật</small></span></a>
+    <a class="pc2" id="cardMb" href="beta/"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><span><b>IPHONE · ĐIỆN THOẠI</b><small>Chơi ngay · thêm vào màn hình chính</small></span></a>
+  </div>
+  <div class="meta" style="margin-top:14px"><span>Một tài khoản chơi được cả máy tính và điện thoại · đấu chung với nhau</span></div>
+</div></section>
+
+<footer>© NGUYEN KHANG MEDIA</footer>
+
+<script>
+// tự nhận máy: điện thoại -> nút chính là "Chơi trên điện thoại"
+(function () {
+  const ua = navigator.userAgent || '', mob = /iPhone|iPad|iPod|Android/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (!mob) return;
+  const b = document.getElementById('dlBtn'); b.href = 'beta/'; b.querySelector('svg').innerHTML = '<path d="M7 4l12 8-12 8z" fill="currentColor"/>';
+  document.getElementById('dlTxt').textContent = /iPhone|iPad|iPod|Macintosh/.test(ua) ? 'CHƠI TRÊN IPHONE' : 'CHƠI TRÊN ĐIỆN THOẠI';
+  document.getElementById('metaPc').innerHTML = '<span>Miễn phí · không cần tải từ App Store · thêm ra màn hình chính như ứng dụng</span>';
+})();
+// số phiên bản và dung lượng mới nhất
+fetch('https://api.github.com/repos/iamkhang8739/billiard-tournament-ban-cai/releases/latest')
+  .then((r) => r.ok ? r.json() : null).then((j) => {
+    if (!j) return;
+    document.getElementById('ver').textContent = 'Phiên bản ' + String(j.tag_name || '').replace(/^v/, '');
+    const a = (j.assets || []).find((x) => x.name === 'BilliardTournament-Setup.exe');
+    if (a) document.getElementById('size').textContent = 'Windows 10/11 · ' + Math.round(a.size / 1048576) + ' MB';
+  }).catch(() => {});
+</script>
+</body>
+</html>
