@@ -102,7 +102,6 @@ footer{position:absolute;left:0;right:0;bottom:0;padding:18px 0;text-align:cente
     <span id="dlTxt">TẢI GAME CHO MÁY TÍNH</span>
   </a>
   <div class="meta" id="metaPc"><span><i></i><b id="ver">Bản mới nhất</b></span><span id="size">Windows 10/11 · 64-bit</span><span>Tự cập nhật</span></div>
-  <div class="meta" style="margin-top:14px"><span>Một tài khoản chơi được cả máy tính và điện thoại · đấu chung với nhau</span></div>
 </div></section>
 
 <footer>© NGUYEN KHANG MEDIA</footer>
@@ -114,7 +113,7 @@ footer{position:absolute;left:0;right:0;bottom:0;padding:18px 0;text-align:cente
   if (!mob) return;
   const b = document.getElementById('dlBtn'); b.href = 'beta/'; b.querySelector('svg').innerHTML = '<path d="M7 4l12 8-12 8z" fill="currentColor"/>';
   document.getElementById('dlTxt').textContent = /iPhone|iPad|iPod|Macintosh/.test(ua) ? 'CHƠI TRÊN IPHONE' : 'CHƠI TRÊN ĐIỆN THOẠI';
-  document.getElementById('metaPc').innerHTML = '<span>Miễn phí · không cần tải từ App Store · thêm ra màn hình chính như ứng dụng</span>';
+  document.getElementById('metaPc').remove();
 })();
 // số phiên bản và dung lượng mới nhất
 fetch('https://api.github.com/repos/iamkhang8739/billiard-tournament-ban-cai/releases/latest')
