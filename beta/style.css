@@ -770,7 +770,3 @@ body.touch #ctlCol .gcap{display:none}
 body.touch #fine{margin-top:calc(8px*var(--u))}
 #tray.horiz .tball{width:26px;height:26px}#tray.horiz .tball i{width:13px;height:13px;font-size:9px;line-height:13px}
 #tray.horiz .tray-balls{top:4px;bottom:4px}
-
-.copy{bottom:calc(3px + env(safe-area-inset-bottom))}
-body.touch.ingame .gcopy{left:0;right:0;bottom:auto;top:var(--gcY);text-align:center;line-height:1.2}
-body.touch #powCol #pwv{margin-top:auto;height:calc(30px*var(--u));display:flex;align-items:center}
