@@ -755,3 +755,13 @@ body.touch #pwBar .pwtr{left:9%;right:9%;top:3%;bottom:3%}
 body.touch #pwf{background:linear-gradient(180deg,#3fe07a,#ffd23f 50%,#ff3434)}
 body.touch #pwCue{width:46%}
 body.touch #pwHand{width:62%;border-width:3px}
+
+/* 2.0 điện thoại: ống bi nằm ngang dưới bàn */
+#tray.horiz{border-radius:20px;background:linear-gradient(180deg,#14171c,#2a2f37 45%,#14171c)}
+#tray.horiz .tray-glass{border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,0) 18%,rgba(255,255,255,.1) 30%,rgba(255,255,255,0) 44%)}
+#tray.horiz .tray-balls{left:6px;right:6px;top:4px;bottom:4px;flex-direction:row;align-items:center;gap:3px}
+#tray.horiz .tball{width:32px;height:32px}
+#tray.horiz .tball.drop{animation:troll 1.6s linear both}
+@keyframes troll{0%{transform:translateX(900px) rotate(0);animation-timing-function:cubic-bezier(.3,0,.6,1)}82%{transform:translateX(0) rotate(-620deg);animation-timing-function:ease-out}91%{transform:translateX(6px) rotate(-640deg);animation-timing-function:ease-in}100%{transform:translateX(0) rotate(-650deg)}}
+#tray.horiz .tball.leave{animation:tleave2 .4s ease both}
+@keyframes tleave2{to{transform:translateY(-30px);opacity:0}}

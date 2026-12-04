@@ -523,8 +523,11 @@
     const key = C.src + '|' + scale; let c = cueShadows.get(key); if (c) return c;
     const w = Math.round((480 + 24) * scale), h = Math.round((16 + 24) * scale);
     c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
-    if ('filter' in g) g.filter = 'brightness(0) blur(' + (3 * scale).toFixed(1) + 'px)';
-    g.drawImage(C, 12 * scale, 12 * scale, 480 * scale, 16 * scale);
+    // bóng cơ: tô đen hình cây cơ rồi làm nhoè bằng cách thu nhỏ - phóng to (chạy được cả trên iPhone, không cần ctx.filter)
+    const sw = Math.max(8, Math.round(w / 6)), sh = Math.max(4, Math.round(h / 6)), t = document.createElement('canvas'); t.width = sw; t.height = sh;
+    const tg = t.getContext('2d'); tg.drawImage(C, 12 * sw / 504, 12 * sh / 40, 480 * sw / 504, 16 * sh / 40);
+    tg.globalCompositeOperation = 'source-in'; tg.fillStyle = '#000'; tg.fillRect(0, 0, sw, sh);
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(t, 0, 0, w, h);
     if (cueShadows.size > 40) cueShadows.clear();
     cueShadows.set(key, c); return c;
   }
@@ -953,7 +956,8 @@ onmessage=(e)=>{const {id,balls,cands,low,noise}=e.data;const sc=cands.map(c=>[s
     const topH = (top ? top.getBoundingClientRect().height : 48 * u) + sa.t + 8 * u;
     const pw = (touch ? 46 : 58) * u, cw = (touch ? 60 : 58) * u, gap = (touch ? 12 : 22) * u, bot = touch ? Math.max(sa.b, 14 * u) + 8 * u : sa.b + Math.max(26 * u, 26);
     const sideL = Math.max(sa.l, 6 * u) + gap * 2 + (S.powSide === 'right' ? cw : pw), sideR = Math.max(sa.r, 6 * u) + gap * 2 + (S.powSide === 'right' ? pw : cw);
-    const availW = W - sideL - sideR, availH = H - topH - bot - 8 * u;
+    const trayH = touch ? 40 * u : 0, trayGap = touch ? 6 * u : 0; // điện thoại: ống bi nằm ngang dưới bàn
+    const availW = W - sideL - sideR, availH = H - topH - bot - 8 * u - trayH - trayGap;
     // điện thoại: cắt bớt phần khung gỗ ngoài cùng để mặt bàn và bi to hơn (vẫn thấy đủ lỗ)
     const CROP = touch ? 15 : 0, VW = TW - 2 * CROP, VH = TH - 2 * CROP;
     let w = Math.min(availW, availH * VW / VH), h = w * VH / VW;
@@ -972,13 +976,16 @@ onmessage=(e)=>{const {id,balls,cands,low,noise}=e.data;const sc=cands.map(c=>[s
       const lo = Math.max(sa.l, 6 * u), hi = W - Math.max(sa.r, 6 * u), mid = (a0, a1, ww) => Math.max(a0, Math.min(a1 - ww, (a0 + a1 - ww) / 2));
       if (S.powSide === 'right') { pL = mid(x + w + 8 * u, hi, pw); cL = mid(lo, x - 8 * u, cw); } else { pL = mid(lo, x - 8 * u, pw); cL = mid(x + w + 8 * u, hi, cw); }
     }
-    if (touch) { const ph = h * 0.66; L(pc, pL, y + (h - ph) / 2, pw, ph); } // điện thoại: thanh lực gọn, giữa chiều cao bàn (kiểu 8 Ball Pool)
+    if (touch) { const ph = h * 0.66; L(pc, pL, y + (h - ph) / 2, pw, ph); }
     else L(pc, pLeft, y + h * 0.02, pw, h * 0.96);
     L(cc, touch ? cL : cLeft, y + 2 * u, cw, h - 2 * u);
     const sp = document.getElementById('spin'); if (sp) { sp.style.width = sp.style.height = cw + 'px'; }
+    // điện thoại: thanh lực dài đúng bằng con lăn chỉnh nhỏ
+    if (touch) { const fe = document.getElementById('fine'), lab = document.getElementById('pwv'); if (fe && fe.offsetHeight) { const fr = fe.getBoundingClientRect(), lh = lab ? lab.offsetHeight * (parseFloat(getComputedStyle(pc).zoom) || 1) + 6 * u : 0; L(pc, pL, fr.top, pw, fr.height + lh); } }
     // ống bi: chỉ hiện khi còn đủ chỗ bên cạnh
     const tr = document.getElementById('tray');
-    if (tr) { const room = (S.powSide === 'right' ? x - gap - cw : W - (x + w + gap + cw)) - Math.max(sa.r, 6 * u); const show = room > 54 * u; tr.style.display = show ? '' : 'none';
+    if (tr && touch) { tr.classList.add('horiz'); tr.style.display = ''; tr.style.left = x / u + 'px'; tr.style.top = (y + h + trayGap) / u + 'px'; tr.style.width = w / u + 'px'; tr.style.height = trayH / u + 'px'; }
+    else if (tr) { tr.classList.remove('horiz'); tr.style.width = ''; const room = (S.powSide === 'right' ? x - gap - cw : W - (x + w + gap + cw)) - Math.max(sa.r, 6 * u); const show = room > 54 * u; tr.style.display = show ? '' : 'none';
       if (show) { const tl = S.powSide === 'right' ? x - gap - cw - 12 * u - 46 * u : x + w + gap + cw + 12 * u; tr.style.left = tl / u + 'px'; tr.style.top = y / u + 'px'; tr.style.height = h / u + 'px'; } }
     const sv = document.getElementById('ovSpin'); if (sv) { sv.style.left = (x + w / 2) + 'px'; sv.style.top = (y + h / 2) + 'px'; sv.style.transform = 'translate(-50%,-50%)'; }
     const fw = w * TW / VW, fh = h * TH / VH; w = fw; h = fh;
