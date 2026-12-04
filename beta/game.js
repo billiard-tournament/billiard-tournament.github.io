@@ -955,6 +955,11 @@ onmessage=(e)=>{const {id,balls,cands,low,noise}=e.data;const sc=cands.map(c=>[s
     let u = Math.min(W / 1366, H / 768); if (touch && W < 1100) u *= 1.18;
     u = Math.min(u, (W - sa.l - sa.r) / 1180, 2.4); u = Math.max(u, 0.42);
     scr.style.setProperty('--u', u.toFixed(4));
+    // nền quanh bàn: ánh sáng cùng màu mặt bàn đang chơi (luôn hài hoà với bàn)
+    { const t = TABLES[S.table] || TABLES[0], hx = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), f = hx(t.felt), d = [13, 18, 26];
+      const mix = (k) => 'rgb(' + f.map((v, i) => Math.round(v * k + d[i] * (1 - k))).join(',') + ')';
+      const bg = 'radial-gradient(ellipse 72% 78% at 50% 48%,' + mix(0.62) + ' 0%,' + mix(0.4) + ' 45%,' + mix(0.2) + ' 85%,' + mix(0.12) + ' 100%)';
+      if (scr.dataset.bg !== t.felt) { scr.dataset.bg = t.felt; scr.style.background = bg; } }
     if (top) top.style.top = ((sa.t + 8 * u) / u) + 'px';
     const topH = (top ? top.getBoundingClientRect().height : 48 * u) + sa.t + 8 * u;
     const pw = (touch ? 54 : 58) * u, cw = (touch ? 64 : 58) * u, gap = (touch ? 12 : 22) * u, bot = touch ? Math.max(sa.b, 14 * u) + 8 * u : sa.b + Math.max(26 * u, 26);
