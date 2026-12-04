@@ -86,13 +86,18 @@
     const ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
     const iosSafari = ios && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|FBAN|FBAV|Instagram|Line\/|Zalo|Telegram/i.test(ua);
     const inApp = /FBAN|FBAV|Instagram|Line\/|Zalo|Telegram|; wv\)/i.test(ua);
-    const need = !window.bt && G.S.touch && !standalone() && !/[?&]web=1/.test(location.search);
+    const desk = !window.bt && !G.S.touch && !/[?&]web=1/.test(location.search); // máy tính mở link web: chỉ cho tải bản cài
+    const need = desk || (!window.bt && G.S.touch && !standalone() && !/[?&]web=1/.test(location.search));
     let ev = null, installed = false;
     const SHR = '<i class="shr"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M8.5 10H6.5a1.5 1.5 0 0 0-1.5 1.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5h-2"/></svg></i>', DOTS = '<i class="shr"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></i>';
     const step = (n, html) => '<div><b>BƯỚC ' + n + '</b><span>' + html + '</span></div>';
     function paint() {
       const st = $('a2Steps'), btn = $('a2Btns'), cp = $('a2Copy');
       cp.hidden = true; btn.hidden = true; st.hidden = false;
+      if (desk) {
+        $('a2Title').textContent = 'BẢN NÀY DÀNH CHO ĐIỆN THOẠI'; $('a2Note').textContent = 'Trên máy tính, hãy tải bản cài Windows để chơi mượt nhất và tự cập nhật. Tài khoản dùng chung với điện thoại.';
+        st.hidden = true; btn.hidden = false; $('bA2Yes').textContent = 'TẢI BẢN MÁY TÍNH'; return;
+      }
       if (installed) {
         $('a2Title').textContent = 'ĐÃ CÀI XONG!'; $('a2Note').textContent = 'Thoát trình duyệt và mở game từ biểu tượng Billiard trên màn hình chính để chơi.'; st.hidden = true; return;
       }
@@ -115,7 +120,7 @@
     }
     addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ev = e; if (need) paint(); });
     addEventListener('appinstalled', () => { installed = true; if (need) paint(); });
-    $('bA2Yes').onclick = async () => { if (!ev) return; const e = ev; try { e.prompt(); const r = await e.userChoice; if (r && r.outcome === 'accepted') { installed = true; ev = null; } } catch (er) {} paint(); };
+    $('bA2Yes').onclick = async () => { if (desk) { location.href = 'https://github.com/iamkhang8739/billiard-tournament-ban-cai/releases/latest/download/BilliardTournament-Setup.exe'; return; } if (!ev) return; const e = ev; try { e.prompt(); const r = await e.userChoice; if (r && r.outcome === 'accepted') { installed = true; ev = null; } } catch (er) {} paint(); };
     $('bA2Copy').onclick = async () => { await BT.copy(location.href.split('?')[0]); $('bA2Copy').textContent = 'ĐÃ SAO CHÉP'; setTimeout(() => { $('bA2Copy').textContent = 'SAO CHÉP LINK'; }, 1600); };
     // true = phải cài trước, không cho chơi trên trình duyệt
     function gate() { if (!need) return false; SCREENS.forEach((x) => { $(x).hidden = true; }); paint(); $('ovA2hs').hidden = false; return true; }
