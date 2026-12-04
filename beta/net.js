@@ -40,10 +40,10 @@
       for (let i = 0; i < 5; i++) {
         const code = newCode(), r = FB.dbRef(DB(), 'rooms/' + code);
         try {
-          const tx = await FB.runTransaction(r, (cur) => (cur ? undefined : { host: uid, hOn: true, at: FB.dbNow() }));
+          const tx = await TO(FB.runTransaction(r, (cur) => (cur ? undefined : { host: uid, hOn: true, at: FB.dbNow() })), 12000);
           if (!tx.committed) continue;
           L.code = code; this.room = r; break;
-        } catch (e) { L.emit('error', 'Không tạo được phòng: ' + relayErr(e)); return; }
+        } catch (e) { L.emit('error', relayErr(e)); return; }
       }
       if (!this.room) { L.emit('error', 'Không tạo được phòng, thử lại.'); return; }
       FB.onDisconnect(FB.dbRef(DB(), 'rooms/' + L.code + '/hOn')).set(false);
@@ -53,12 +53,12 @@
     async join(code) {
       const L = this.L, uid = BTAcc.uid(), r = FB.dbRef(DB(), 'rooms/' + code); let why = '';
       try {
-        const tx = await FB.runTransaction(r, (cur) => {
+        const tx = await TO(FB.runTransaction(r, (cur) => {
           if (!cur) { why = 'Không tìm thấy phòng ' + code + '. Kiểm tra lại mã.'; return; }
           if (cur.guest && cur.guest !== uid && cur.gOn) { why = 'Phòng đã đủ 2 người.'; return; }
           if (cur.host === uid) { why = 'Đây là phòng do chính bạn tạo.'; return; }
           cur.guest = uid; cur.gOn = true; return cur;
-        });
+        }), 12000);
         if (!tx.committed) { L.emit('error', why || 'Không vào được phòng.'); return; }
       } catch (e) { L.emit('error', relayErr(e)); return; }
       this.room = r; FB.onDisconnect(FB.dbRef(DB(), 'rooms/' + code + '/gOn')).set(false);
@@ -90,7 +90,10 @@
   // khoá theo thời gian kiểu push-id của Firebase để lọc tin cũ
   const PCH = '-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';
   function pushKeyNow() { let t = Date.now() - 2000, s = ''; for (let i = 0; i < 8; i++) { s = PCH.charAt(t % 64) + s; t = Math.floor(t / 64); } return s; }
-  function relayErr(e) { const m = String((e && (e.code || e.message)) || e); if (/PERMISSION_DENIED|permission/i.test(m)) return 'Máy chủ chưa cho phép chơi online (cần bật Realtime Database).'; if (/network|disconnect|offline/i.test(m)) return 'Mất kết nối mạng. Kiểm tra mạng rồi thử lại.'; return 'Lỗi kết nối: ' + m.slice(0, 120); }
+  // không chờ mãi khi máy chủ online chưa bật / sai địa chỉ / mạng yếu
+  const TO = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+  function relayErr(e) { if (String(e && e.message) === 'timeout') return 'Không kết nối được máy chủ chơi online. Kiểm tra mạng; nếu vẫn bị, báo Admin bật Realtime Database.';
+    const m = String((e && (e.code || e.message)) || e); if (/PERMISSION_DENIED|permission/i.test(m)) return 'Máy chủ chưa cho phép chơi online (cần bật Realtime Database).'; if (/network|disconnect|offline/i.test(m)) return 'Mất kết nối mạng. Kiểm tra mạng rồi thử lại.'; return 'Lỗi kết nối: ' + m.slice(0, 120); }
 
   class Link {
     constructor() { this.h = {}; this.conn = null; this.peer = null; this.bc = null; this.role = null; this.code = null; this.open = false; }
