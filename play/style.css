@@ -847,6 +847,5 @@ html,body{overscroll-behavior:none}
 body.touch{position:fixed;inset:0;overflow:hidden}
 .srow.xhide{display:none!important}
 .xhide{display:none!important}
-/* khung Siêu VIP ở ảnh nhỏ (sảnh, danh sách): thu gọn cân đối, không che chữ bên cạnh */
-.pa:not(.big).vipf img{transform:scale(.72)}
-.pa:not(.big) .frdeco.vf{left:-17%!important;top:-17%!important;width:134%!important;height:134%!important}
+/* khung Siêu VIP ở sảnh: khung trắng kéo rộng sang trái để khung không che chữ */
+.prof:has(.pa.vipf){padding-left:38px;gap:34px}
