@@ -14,17 +14,83 @@
   // Chuẩn bị sẵn kết nối tới máy chủ bắt tay ngay khi mở màn "Chơi với bạn"/"Vào phòng"
   const warm = { host: null, hostCode: null, guest: null };
   function warmHost() {
+    if (relayOK()) return;
     if (typeof Peer === 'undefined' || location.hash.includes('local') || warm.host) return;
     warm.hostCode = newCode(); warm.host = new Peer(PREFIX + warm.hostCode.toLowerCase(), OPTS);
     warm.host.on('error', () => { try { warm.host.destroy(); } catch (e) {} warm.host = null; });
   }
   function warmGuest() {
+    if (relayOK()) return;
     if (typeof Peer === 'undefined' || location.hash.includes('local') || warm.guest) return;
     warm.guest = new Peer(OPTS);
     warm.guest.on('error', () => { try { warm.guest.destroy(); } catch (e) {} warm.guest = null; });
   }
   function cool() { ['host', 'guest'].forEach((k) => { if (warm[k]) { try { warm[k].destroy(); } catch (e) {} warm[k] = null; } }); }
   function newCode() { let s = ''; const a = new Uint32Array(6); crypto.getRandomValues(a); for (const v of a) s += CODE_CHARS[v % CODE_CHARS.length]; return s; }
+
+  // ===== 2.0: chơi online qua máy chủ Firebase (Realtime Database) =====
+  // Chạy được với mọi mạng (4G, wifi công ty, iPhone…) vì không cần nối thẳng 2 máy như WebRTC.
+  const relayOK = () => !location.hash.includes('local') && window.FB && FB.getDatabase && window.BTAcc && BTAcc.app() && BTAcc.uid();
+  let rdb = null;
+  const DB = () => rdb || (rdb = FB.getDatabase(BTAcc.app()));
+  class Relay {
+    constructor(link) { this.L = link; this.room = null; this.unsub = []; this.last = null; this.peerOn = false; this.closed = false; }
+    async host() {
+      const L = this.L, uid = BTAcc.uid();
+      for (let i = 0; i < 5; i++) {
+        const code = newCode(), r = FB.dbRef(DB(), 'rooms/' + code);
+        try {
+          const tx = await FB.runTransaction(r, (cur) => (cur ? undefined : { host: uid, hOn: true, at: FB.dbNow() }));
+          if (!tx.committed) continue;
+          L.code = code; this.room = r; break;
+        } catch (e) { L.emit('error', 'Không tạo được phòng: ' + relayErr(e)); return; }
+      }
+      if (!this.room) { L.emit('error', 'Không tạo được phòng, thử lại.'); return; }
+      FB.onDisconnect(FB.dbRef(DB(), 'rooms/' + L.code + '/hOn')).set(false);
+      L.emit('ready', L.code);
+      this._watch('gOn'); this._listen();
+    }
+    async join(code) {
+      const L = this.L, uid = BTAcc.uid(), r = FB.dbRef(DB(), 'rooms/' + code); let why = '';
+      try {
+        const tx = await FB.runTransaction(r, (cur) => {
+          if (!cur) { why = 'Không tìm thấy phòng ' + code + '. Kiểm tra lại mã.'; return; }
+          if (cur.guest && cur.guest !== uid && cur.gOn) { why = 'Phòng đã đủ 2 người.'; return; }
+          if (cur.host === uid) { why = 'Đây là phòng do chính bạn tạo.'; return; }
+          cur.guest = uid; cur.gOn = true; return cur;
+        });
+        if (!tx.committed) { L.emit('error', why || 'Không vào được phòng.'); return; }
+      } catch (e) { L.emit('error', relayErr(e)); return; }
+      this.room = r; FB.onDisconnect(FB.dbRef(DB(), 'rooms/' + code + '/gOn')).set(false);
+      this._watch('hOn'); this._listen();
+    }
+    _watch(key) { // máy bên kia vào/ra
+      const u = FB.onValue(FB.dbRef(DB(), 'rooms/' + this.L.code + '/' + key), (sn) => {
+        const on = sn.val() === true; if (on === this.peerOn) return; this.peerOn = on;
+        if (on) { this.L.open = true; this.L.emit('open'); } else if (this.L.open) { this.L.open = false; this.L.emit('close'); }
+      });
+      this.unsub.push(u);
+      // mình rớt mạng rồi có lại: bật lại cờ có mặt
+      const me = this.L.role === 'host' ? 'hOn' : 'gOn';
+      this.unsub.push(FB.onValue(FB.dbRef(DB(), '.info/connected'), (sn) => { if (sn.val() === true && this.room && !this.closed) { FB.onDisconnect(FB.dbRef(DB(), 'rooms/' + this.L.code + '/' + me)).set(false); FB.dbSet(FB.dbRef(DB(), 'rooms/' + this.L.code + '/' + me), true).catch(() => {}); } }));
+    }
+    _listen() {
+      const me = this.L.role === 'host' ? 'h' : 'g', base = FB.dbRef(DB(), 'rooms/' + this.L.code + '/m');
+      // chỉ nhận tin mới từ lúc vào phòng
+      const q = FB.dbQuery(base, FB.orderByKey(), FB.startAfter(pushKeyNow()));
+      this.unsub.push(FB.onChildAdded(q, (sn) => { const v = sn.val(); if (!v || v.f === me) return; this.L.emit('msg', v.d); }));
+    }
+    send(obj) { if (!this.room || this.closed) return; const me = this.L.role === 'host' ? 'h' : 'g'; FB.dbPush(FB.dbRef(DB(), 'rooms/' + this.L.code + '/m'), { f: me, d: JSON.parse(JSON.stringify(obj)) }).catch(() => {}); }
+    close() {
+      this.closed = true; this.unsub.forEach((u) => { try { u(); } catch (e) {} }); this.unsub = [];
+      if (!this.room) return;
+      if (this.L.role === 'host') FB.dbRemove(this.room).catch(() => {}); else FB.dbSet(FB.dbRef(DB(), 'rooms/' + this.L.code + '/gOn'), false).catch(() => {});
+    }
+  }
+  // khoá theo thời gian kiểu push-id của Firebase để lọc tin cũ
+  const PCH = '-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';
+  function pushKeyNow() { let t = Date.now() - 2000, s = ''; for (let i = 0; i < 8; i++) { s = PCH.charAt(t % 64) + s; t = Math.floor(t / 64); } return s; }
+  function relayErr(e) { const m = String((e && (e.code || e.message)) || e); if (/PERMISSION_DENIED|permission/i.test(m)) return 'Máy chủ chưa cho phép chơi online (cần bật Realtime Database).'; if (/network|disconnect|offline/i.test(m)) return 'Mất kết nối mạng. Kiểm tra mạng rồi thử lại.'; return 'Lỗi kết nối: ' + m.slice(0, 120); }
 
   class Link {
     constructor() { this.h = {}; this.conn = null; this.peer = null; this.bc = null; this.role = null; this.code = null; this.open = false; }
@@ -35,6 +101,7 @@
     host() {
       this.role = 'host';
       if (this.local) { this.code = newCode(); return this._bcStart(), this.code; }
+      if (relayOK()) { this.relay = new Relay(this); this.relay.host(); return null; }
       if (warm.host && !warm.host.destroyed) { this.peer = warm.host; this.code = warm.hostCode; warm.host = null; }
       else { this.code = newCode(); this.peer = new Peer(PREFIX + this.code.toLowerCase(), OPTS); }
       this.peer.removeAllListeners && this.peer.removeAllListeners('error');
@@ -50,6 +117,7 @@
     join(code) {
       this.role = 'guest'; this.code = String(code || '').trim().toUpperCase();
       if (this.local) return this._bcStart();
+      if (relayOK()) { this.relay = new Relay(this); this.relay.join(this.code); return; }
       if (warm.guest && !warm.guest.destroyed) { this.peer = warm.guest; warm.guest = null; this.peer.removeAllListeners && this.peer.removeAllListeners('error'); }
       else this.peer = new Peer(OPTS);
       const go = () => this._wire(this.peer.connect(PREFIX + this.code.toLowerCase(), CONN));
@@ -57,7 +125,7 @@
       this.peer.on('error', (e) => this.emit('error', this._err(e)));
     }
     reconnect() {
-      if (this.role !== 'guest' || this.local) return;
+      if (this.role !== 'guest' || this.local || this.relay) return;
       try { if (this.peer.disconnected) this.peer.reconnect(); } catch (e) {}
       this._wire(this.peer.connect(PREFIX + this.code.toLowerCase(), CONN));
     }
@@ -92,10 +160,12 @@
       addEventListener('beforeunload', () => { try { this.bc.postMessage({ from: this.role, t: '__bye' }); } catch (e) {} });
     }
     send(obj) {
+      if (this.relay) { this.relay.send(obj); return; }
       if (this.bc) { this.bc.postMessage({ from: this.role, m: obj }); return; }
       if (this.conn && this.open) try { this.conn.send(obj); } catch (e) {}
     }
     close() {
+      try { if (this.relay) this.relay.close(); } catch (e) {} this.relay = null;
       try { if (this.bc) { this.bc.postMessage({ from: this.role, t: '__bye' }); this.bc.close(); } } catch (e) {}
       try { if (this.conn) this.conn.close(); } catch (e) {}
       try { if (this.peer) this.peer.destroy(); } catch (e) {}

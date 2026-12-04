@@ -40,7 +40,7 @@
   function show(id) {
     SCREENS.forEach((s) => { $(s).hidden = s !== id; });
     if (window.BTNet && BTNet.cool) { if (id === 'sLobby') BTNet.cool(); else if (id === 'sFriend' || id === 'sJoin') { BTNet.warmHost(); BTNet.warmGuest(); } }
-    document.body.classList.toggle('ingame', id === 'sGame');
+    document.body.classList.toggle('ingame', id === 'sGame'); if (G.S.touch) requestAnimationFrame(relayout);
     if (id === 'sGame') requestAnimationFrame(() => G.fit());
     if (id === 'sLobby') refreshLobby();
     if (id !== 'sGame') { G.unlockMouse(); if (typeof accAfterScreen === 'function') accAfterScreen(id); }
@@ -150,6 +150,7 @@
       accLoadT = setTimeout(() => { if (AC.state.status === 'loading' && !accUid) { busy('Không kết nối được máy chủ. Kiểm tra mạng, game sẽ tự thử lại…'); } }, 12000);
       return;
     }
+    if (st.status === 'nodoc' && accUid) { AC.logout(); setTimeout(() => { $('lgErr').textContent = 'Tài khoản không còn tồn tại. Liên hệ Admin.'; }, 300); return; }
     if (st.status === 'nodoc') { clearTimeout(nodocT); nodocT = setTimeout(() => { if (AC.state.status === 'nodoc') AC.ensureDoc().catch(() => {}); }, 3000); return; }
     if (st.status !== 'ok' || !st.data) return;
     const first = accUid !== st.user.uid;
@@ -888,7 +889,7 @@
     $('av1').src = names[1] ? 'assets/av-' + avs[1] + '.webp' : 'assets/av-wait.webp';
     const frs = role === 'host' ? [PF.frame(), names[1] ? R.peerFr : ''] : [R.peerFr, PF.frame()]; applyFrame($('fw0'), frs[0]); applyFrame($('fw1'), frs[1]);
     $('rs0').textContent = me === 0 ? 'Bạn · chủ phòng' : 'Chủ phòng';
-    $('rs1').textContent = names[1] ? (me === 1 ? 'Bạn' : peerOk ? 'Đã vào phòng' : 'Đang kiểm tra key…') : '';
+    $('rs1').textContent = names[1] ? (me === 1 ? 'Bạn' : peerOk ? 'Đã vào phòng' : 'Đang vào phòng…') : '';
     $('hostNote1').textContent = $('hostNote2').textContent = role === 'host' ? '' : '· chủ phòng chọn';
     syncRace(); syncTable(); syncBet();
     $('hostNote3').textContent = role === 'host' ? '' : '· chủ phòng chọn';
@@ -921,7 +922,10 @@
     link = new BTNet.Link(); wire(link);
     $('joinErr').textContent = ''; $('joinStatus').textContent = 'Đang kết nối tới phòng ' + code + '…';
     link.join(code);
+    // không treo mãi: sau 15 giây chưa vào được thì báo lỗi
+    const mine = link; clearTimeout(joinT); joinT = setTimeout(() => { if (link === mine && !peerOk && !inGame && role === 'guest') { closeLink(); $('joinStatus').textContent = ''; $('joinErr').textContent = 'Không vào được phòng ' + code + '. Chủ phòng có thể đã thoát hoặc mạng yếu, thử lại nhé.'; } }, 15000);
   };
+  let joinT = 0;
   $('joinCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('bJoin').click(); });
   $('joinCode').addEventListener('input', () => { $('joinCode').value = $('joinCode').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
   $('bCopyRoom').onclick = async () => { await BT.copy(link.code); $('bCopyRoom').textContent = 'ĐÃ CHÉP'; setTimeout(() => ($('bCopyRoom').textContent = 'SAO CHÉP'), 1500); };
@@ -932,7 +936,7 @@
     l.on('ready', (code) => { $('roomCode').textContent = code; $('roomCodeWrap').hidden = false; $('roomStatus').textContent = 'Gửi mã phòng cho bạn của bạn và chờ bạn ấy vào.'; });
     l.on('open', () => {
       $('netDot').classList.remove('bad');
-      if (role === 'guest' && !inGame) { $('joinStatus').textContent = 'Đã kết nối, đang kiểm tra key…'; }
+      if (role === 'guest' && !inGame) { $('joinStatus').textContent = 'Đã kết nối, đang vào phòng…'; }
       hello();
       if (inGame) { $('ovNet').hidden = true; G.setPaused(false); }
     });
@@ -1019,7 +1023,19 @@
     if (cfg.drill) toast(cfg.drill.name.toUpperCase(), 'Vào hết bi theo thứ tự', 'var(--sky)');
     else toast(br.toUpperCase() + ' PHÁ BI', cfg.mode === 'solo' ? 'Luyện tập' : 'Chạm ' + cfg.race, 'var(--sky)');
   }
-  G.hooks.send = (m) => { if (link) link.send(m); };
+  // qua máy chủ: gửi hướng ngắm thưa hơn (10 lần/giây) nhưng luôn gửi giá trị cuối cùng
+  let aimLast = 0, aimTimer = 0, aimPend = null;
+  G.hooks.send = (m) => {
+    if (!link) return;
+    if (m && m.t === 'aim' && link.relay) {
+      aimPend = m; const now = performance.now();
+      if (now - aimLast >= 100) { aimLast = now; link.send(aimPend); aimPend = null; clearTimeout(aimTimer); }
+      else if (!aimTimer) aimTimer = setTimeout(() => { aimTimer = 0; if (aimPend && link) { aimLast = performance.now(); link.send(aimPend); aimPend = null; } }, 100 - (now - aimLast));
+      return;
+    }
+    if (m && m.t === 'shot' && aimPend) { clearTimeout(aimTimer); aimTimer = 0; link.send(aimPend); aimPend = null; }
+    link.send(m);
+  };
   G.hooks.toast = toast;
   G.hooks.clock = (t, max, turn) => {
     const el = $('shotClock'); if (!el) return;
@@ -1288,7 +1304,16 @@
     z = Math.max(0.42, Math.min(z, W / 1180, 2.4));
     document.documentElement.style.setProperty('--z', z.toFixed(4));
   }
-  uiScale(); addEventListener('resize', uiScale); addEventListener('orientationchange', () => setTimeout(uiScale, 120)); if (window.visualViewport) visualViewport.addEventListener('resize', uiScale);
+  // iPhone: sau khi bàn phím đóng (nhập thẻ, mật khẩu…) trang hay bị lệch/khuyết -> kéo về đúng chỗ và đo lại
+  function relayout() { if (G.S.touch && (scrollX || scrollY)) scrollTo(0, 0); uiScale(); if (!$('sGame').hidden) G.fit(); }
+  if (G.S.touch) {
+    addEventListener('focusout', () => { setTimeout(relayout, 60); setTimeout(relayout, 400); });
+    addEventListener('scroll', () => { if (scrollX || scrollY) { const a = document.activeElement; if (!a || !/INPUT|TEXTAREA/.test(a.tagName)) scrollTo(0, 0); } }, { passive: true });
+    // không cho phóng to/thu nhỏ màn hình bằng 2 ngón hoặc chạm 2 lần
+    ['gesturestart', 'gesturechange'].forEach((t) => document.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
+    document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  }
+  uiScale(); addEventListener('resize', uiScale); addEventListener('orientationchange', () => setTimeout(uiScale, 120)); if (window.visualViewport) visualViewport.addEventListener('resize', () => { uiScale(); clearTimeout(relayout.t); relayout.t = setTimeout(relayout, 250); });
   G.S.powSide = store('bt-powside') === 'right' ? 'right' : 'left';
   G.S.fineSpd = [0.4, 1, 2.4][+(store('bt-finespd') || 1)] || 1;
   G.init($('cv'));
