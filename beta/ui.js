@@ -933,7 +933,7 @@
   $('bRoomStart').onclick = () => { if (role === 'host' && peerOk) hostStart(); };
 
   function wire(l) {
-    l.on('ready', (code) => { $('roomCode').textContent = code; $('roomCodeWrap').hidden = false; $('roomStatus').textContent = 'Gửi mã phòng cho bạn của bạn và chờ bạn ấy vào.'; });
+    l.on('ready', (code) => { $('roomCode').textContent = code; $('roomCodeWrap').hidden = false; $('roomStatus').textContent = ''; });
     l.on('open', () => {
       $('netDot').classList.remove('bad');
       if (role === 'guest' && !inGame) { $('joinStatus').textContent = 'Đã kết nối, đang vào phòng…'; }
