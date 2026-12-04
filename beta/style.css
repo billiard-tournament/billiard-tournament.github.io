@@ -774,4 +774,3 @@ body.touch #fine{margin-top:calc(8px*var(--u))}
 .copy{bottom:calc(3px + env(safe-area-inset-bottom))}
 body.touch.ingame .gcopy{left:auto;right:var(--gcR);bottom:auto;top:var(--gcY);transform:translateY(-50%);text-align:right;letter-spacing:.18em}
 body.touch #powCol #pwv{margin-top:auto;height:calc(30px*var(--u));display:flex;align-items:center}
-.scr.game{background:radial-gradient(ellipse 75% 80% at 50% 48%,#3d5272 0%,#2c3d57 42%,#1f2b3e 80%,#1a2433 100%)}
