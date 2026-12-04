@@ -111,7 +111,7 @@ footer{position:absolute;left:0;right:0;bottom:0;padding:18px 0;text-align:cente
 (function () {
   const ua = navigator.userAgent || '', mob = /iPhone|iPad|iPod|Android/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   if (!mob) return;
-  const b = document.getElementById('dlBtn'); b.href = 'beta/'; b.querySelector('svg').innerHTML = '<path d="M7 4l12 8-12 8z" fill="currentColor"/>';
+  const b = document.getElementById('dlBtn'); b.href = 'beta/'; b.target = '_self'; b.addEventListener('click', (e) => { e.preventDefault(); location.assign(b.href); }); b.querySelector('svg').innerHTML = '<path d="M7 4l12 8-12 8z" fill="currentColor"/>';
   document.getElementById('dlTxt').textContent = /iPhone|iPad|iPod|Macintosh/.test(ua) ? 'CHƠI TRÊN IPHONE' : 'CHƠI TRÊN ĐIỆN THOẠI';
   document.getElementById('metaPc').remove();
 })();
