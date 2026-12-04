@@ -849,3 +849,5 @@ body.touch{position:fixed;inset:0;overflow:hidden}
 .xhide{display:none!important}
 /* khung Siêu VIP ở sảnh: khung trắng kéo rộng sang trái để khung không che chữ */
 .prof:has(.pa.vipf){padding-left:38px;gap:34px}
+/* sảnh: bỏ ô hạng dính ở góc ảnh đại diện (hạng đã ghi ngay bên cạnh) */
+#avRank{display:none!important}
