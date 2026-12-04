@@ -266,7 +266,11 @@
         if (S.drill) { if (hooks.toast) hooks.toast('HOÀN THÀNH!', 'Bài tập xong', 'var(--gold)'); hud(); setTimeout(() => hooks.drillDone && hooks.drillDone(S.drill), 900); return; }
         hooks.rackWon && hooks.rackWon(); if (hooks.toast) hooks.toast('DỌN XONG BÀN!', 'Xếp bàn mới', 'var(--gold)'); hud(); setTimeout(() => { if (!S.over) rack(S.rackNo + 1); }, 1400); return;
       }
-      if (foul) { if (nine) respotNine(); S.ballInHand = true; S.kitchen = false; if (hooks.toast) hooks.toast('PHẠM LỖI', (scratch ? 'Bi trắng rơi lỗ' : sh.first == null ? 'Không chạm bi nào' : 'Chạm sai bi') + ' · đặt bi tự do', 'var(--red)'); }
+      if (foul) { // luyện tập: phạm lỗi thì tập lại từ đầu (bài tập hoặc bàn hiện tại)
+        const why = scratch ? 'Bi trắng rơi lỗ' : sh.first == null ? 'Không chạm bi nào' : 'Chạm sai bi';
+        S.waiting = true; if (hooks.toast) hooks.toast('PHẠM LỖI', why + ' · tập lại từ đầu', 'var(--red)'); hud();
+        setTimeout(() => { if (!S.over && S.mode === 'solo') rack(S.rackNo); }, 1300); return;
+      }
       else if (obj.length && hooks.toast) hooks.toast('VÀO BI!', 'Đánh tiếp', 'var(--green)');
       hud(); return;
     }
@@ -459,7 +463,7 @@
     if (!barPow) return; barPow = null; S.dragging = false;
     if (S.power > 0.02 && canControl()) {
       const cb = cueBall(); const p = Object.assign({ aim: S.aim, power: S.power, spin: S.spin.slice(), cx: cb.x, cy: cb.y }, cueStats(S.turn));
-      S.pending = p; S.cueAnim = 1; if (S.vibrate && navigator.vibrate) try { navigator.vibrate(18 + Math.round(S.power * 22)); } catch (e) {}
+      S.pending = p; S.cueAnim = 1;
       if (S.mode === 'online' && hooks.send) hooks.send({ t: 'shot', ...p });
     } else { S.power = 0; hooks.power && hooks.power(0); S.locked = false; sendAim(true); }
   }
@@ -946,7 +950,7 @@ onmessage=(e)=>{const {id,balls,cands,low,noise}=e.data;const sc=cands.map(c=>[s
     scr.style.setProperty('--u', u.toFixed(4));
     if (top) top.style.top = ((sa.t + 8 * u) / u) + 'px';
     const topH = (top ? top.getBoundingClientRect().height : 48 * u) + sa.t + 8 * u;
-    const pw = (touch ? 68 : 54) * u, cw = (touch ? 56 : 58) * u, gap = 22 * u, bot = sa.b + Math.max(26 * u, 26);
+    const pw = (touch ? 84 : 58) * u, cw = (touch ? 56 : 58) * u, gap = 22 * u, bot = sa.b + Math.max(26 * u, 26);
     const sideL = Math.max(sa.l, 6 * u) + gap * 2 + (S.powSide === 'right' ? cw : pw), sideR = Math.max(sa.r, 6 * u) + gap * 2 + (S.powSide === 'right' ? pw : cw);
     const availW = W - sideL - sideR, availH = H - topH - bot - 8 * u;
     let w = Math.min(availW, availH * TW / TH), h = w * TH / TW;
@@ -957,7 +961,8 @@ onmessage=(e)=>{const {id,balls,cands,low,noise}=e.data;const sc=cands.map(c=>[s
     const pc = document.getElementById('powCol'), cc = document.getElementById('ctlCol');
     const L = (el, left, tp, wd, ht) => { if (!el) return; el.style.left = left + 'px'; el.style.top = tp + 'px'; el.style.width = wd + 'px'; el.style.height = ht + 'px'; };
     const pLeft = S.powSide === 'right' ? x + w + gap : x - gap - pw, cLeft = S.powSide === 'right' ? x - gap - cw : x + w + gap;
-    L(pc, pLeft, y + h * 0.04, pw, h * 0.92);
+    if (touch) { const t0 = Math.max(topH, y - 10 * u), b0 = Math.min(H - sa.b - 4 * u, y + h + 10 * u); L(pc, pLeft, t0, pw, b0 - t0); } // điện thoại: thanh lực dài hết chiều cao bàn
+    else L(pc, pLeft, y + h * 0.02, pw, h * 0.96);
     L(cc, cLeft, y + 2 * u, cw, h - 2 * u);
     const sp = document.getElementById('spin'); if (sp) { sp.style.width = sp.style.height = cw + 'px'; }
     // ống bi: chỉ hiện khi còn đủ chỗ bên cạnh

@@ -53,8 +53,8 @@
   if (!SENS.some((x) => x[1] === SET.sens)) SET.sens = 1;
   SET.lock = false; G.setMouseLock(false);
   G.setAimSens(SET.sens);
-  SET.gfx = ['auto', 'high', 'mid', 'low'].includes(store('bt-gfx')) ? store('bt-gfx') : 'auto';
-  SET.perf = store('bt-perf') === '1'; SET.fps = [0, 60, 30].includes(+store('bt-fps')) ? +store('bt-fps') : 0; SET.awake = store('bt-awake') !== '0'; SET.shadow = store('bt-shadow') !== '0'; SET.fx = store('bt-fx') !== '0';
+  SET.gfx = ['high', 'mid', 'low'].includes(store('bt-gfx')) ? store('bt-gfx') : (G.S.touch ? 'mid' : 'high');
+  SET.perf = store('bt-perf') === '1'; SET.fps = [60, 90, 120, 144].includes(+store('bt-fps')) ? +store('bt-fps') : 60; SET.awake = store('bt-awake') !== '0'; SET.shadow = store('bt-shadow') !== '0'; SET.fx = store('bt-fx') !== '0';
   G.setGfxMode(SET.gfx); G.setFpsCap(SET.fps); G.setShadows(SET.shadow); document.body.classList.toggle('nofx', !SET.fx);
 
   // ---------- thông báo nhỏ ----------
@@ -335,9 +335,9 @@
   $('chSettings').onclick = () => openSettings(false);
   $('swAim').onclick = () => { SET.aim = !SET.aim; store('bt-aim', SET.aim ? '1' : '0'); paintSw($('swAim'), SET.aim); G.S.aimAid = SET.aim; $('oAim').checked = SET.aim; };
   $('swPath').onclick = () => { SET.path = !SET.path; store('bt-path', SET.path ? '1' : '0'); paintSw($('swPath'), SET.path); G.S.pathAid = SET.path; };
-  const GFX = [['Tự động', 'auto'], ['Đẹp', 'high'], ['Cân bằng', 'mid'], ['Mượt', 'low']];
+  const GFX = [['Mượt', 'low'], ['Cân bằng', 'mid'], ['Đẹp', 'high']];
   seg($('setGfx'), GFX, () => GFX.findIndex((x) => x[1] === SET.gfx), (i) => { SET.gfx = GFX[i][1]; store('bt-gfx', SET.gfx); G.S.gfxAuto = null; store('bt-gfxauto', ''); G.setGfxMode(SET.gfx); }, (x) => x[0]);
-  const FPS = G.S.touch ? [['Theo máy', 0], ['60', 60], ['30', 30]] : [['Theo màn hình', 0], ['60', 60]];
+  const FPS = [['60', 60], ['90', 90], ['120', 120], ['144', 144]];
   seg($('setFps'), FPS, () => FPS.findIndex((x) => x[1] === SET.fps), (i) => { SET.fps = FPS[i][1]; store('bt-fps', SET.fps); G.setFpsCap(SET.fps); }, (x) => x[0]);
   $('swShadow').onclick = () => { SET.shadow = !SET.shadow; store('bt-shadow', SET.shadow ? '1' : '0'); paintSw($('swShadow'), SET.shadow); G.setShadows(SET.shadow); };
   $('swFx').onclick = () => { SET.fx = !SET.fx; store('bt-fx', SET.fx ? '1' : '0'); paintSw($('swFx'), SET.fx); document.body.classList.toggle('nofx', !SET.fx); };
@@ -348,14 +348,26 @@
   seg($('setPowSide'), SIDES, () => SIDES.findIndex((x) => x[1] === G.S.powSide), (i) => { G.S.powSide = SIDES[i][1]; store('bt-powside', G.S.powSide); G.fit(); }, (x) => x[0]);
   const FINES = [['Chậm', 0.4], ['Vừa', 1], ['Nhanh', 2.4]];
   seg($('setFine'), FINES, () => FINES.findIndex((x) => x[1] === G.S.fineSpd), (i) => { G.S.fineSpd = FINES[i][1]; store('bt-finespd', String(i)); }, (x) => x[0]);
-  $('swVib').onclick = () => { G.S.vibrate = !G.S.vibrate; store('bt-vib', G.S.vibrate ? '1' : '0'); paintSw($('swVib'), G.S.vibrate); };
-  $('swAwake').onclick = () => { SET.awake = !SET.awake; store('bt-awake', SET.awake ? '1' : '0'); paintSw($('swAwake'), SET.awake); keepAwake(!$('sGame').hidden); };
+  $('swAwake').onclick = () => { SET.awake = !SET.awake; store('bt-awake', SET.awake ? '1' : '0'); paintSw($('swAwake'), SET.awake); keepAwake(true); };
   let wakeLk = null;
-  async function keepAwake(on) { try { if (on && SET.awake && G.S.touch && navigator.wakeLock && !wakeLk) { wakeLk = await navigator.wakeLock.request('screen'); wakeLk.addEventListener('release', () => { wakeLk = null; }); } else if ((!on || !SET.awake) && wakeLk) { await wakeLk.release(); wakeLk = null; } } catch (e) { wakeLk = null; } }
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(!$('sGame').hidden); });
+  // giữ màn hình sáng: Wake Lock (Android, iOS 16.4+) + video câm lặp lại (dự phòng cho iPhone/trình duyệt cũ)
+  let awakeVid = null;
+  async function keepAwake(on) {
+    on = on && SET.awake && G.S.touch && document.visibilityState === 'visible';
+    try {
+      if (on && navigator.wakeLock && !wakeLk) { wakeLk = await navigator.wakeLock.request('screen'); wakeLk.addEventListener('release', () => { wakeLk = null; }); }
+      else if (!on && wakeLk) { await wakeLk.release(); wakeLk = null; }
+    } catch (e) { wakeLk = null; }
+    if (on && !wakeLk) {
+      if (!awakeVid) { awakeVid = document.createElement('video'); Object.assign(awakeVid, { muted: true, loop: true, playsInline: true, src: 'assets/awake.mp4' }); awakeVid.setAttribute('playsinline', ''); awakeVid.setAttribute('muted', ''); awakeVid.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0'; document.body.appendChild(awakeVid); }
+      awakeVid.play().catch(() => {});
+    } else if (awakeVid && !awakeVid.paused) awakeVid.pause();
+  }
+  document.addEventListener('visibilitychange', () => keepAwake(true));
+  ['pointerdown', 'touchend'].forEach((t) => addEventListener(t, () => { if (SET.awake && G.S.touch && !wakeLk && (!awakeVid || awakeVid.paused)) keepAwake(true); }, { passive: true }));
   seg($('setSens'), SENS, () => SENS.findIndex((x) => x[1] === SET.sens), (i) => { SET.sens = SENS[i][1]; store('bt-sens', SET.sens); G.setAimSens(SET.sens); }, (x) => x[0]);
   function openSettings(inGame) {
-    G.unlockMouse(); paintSw($('swAim'), SET.aim); paintSw($('swPath'), SET.path); paintSw($('swPerf'), SET.perf); paintSw($('swShadow'), SET.shadow); paintSw($('swFx'), SET.fx); paintSw($('swVib'), G.S.vibrate); paintSw($('swAwake'), SET.awake); $('fpsNote').textContent = G.S.touch ? '30 = tiết kiệm pin, đỡ nóng máy' : 'Theo màn hình: 60/120/144Hz tuỳ máy'; $('tabAcc').hidden = !!inGame; setTab(inGame ? 'gfx' : 'ctl'); avPicker($('setAv'), paintAv); $('setNameNow').textContent = 'Tên hiện tại: ' + PF.name() + ' · Thẻ đổi tên: ' + PF.cards(); $('rowName').hidden = $('rowAv').hidden = !!inGame; $('rowKey').hidden = $('rowReset').hidden = true; paintAccRows(); $('ovSet').hidden = false; }
+    G.unlockMouse(); paintSw($('swAim'), SET.aim); paintSw($('swPath'), SET.path); paintSw($('swPerf'), SET.perf); paintSw($('swShadow'), SET.shadow); paintSw($('swFx'), SET.fx); paintSw($('swAwake'), SET.awake);  $('tabAcc').hidden = !!inGame; setTab(inGame ? 'gfx' : 'ctl'); avPicker($('setAv'), paintAv); $('setNameNow').textContent = 'Tên hiện tại: ' + PF.name() + ' · Thẻ đổi tên: ' + PF.cards(); $('rowName').hidden = $('rowAv').hidden = !!inGame; $('rowKey').hidden = $('rowReset').hidden = true; paintAccRows(); $('ovSet').hidden = false; }
   $('bGameSet').onclick = () => openSettings(true);
   $('bSetKey').onclick = () => openAcc();
   $('bKeyChange').onclick = () => { $('ovKey').hidden = true; openAcc(); };
@@ -1009,7 +1021,11 @@
     el.querySelector('b').textContent = Math.ceil(t); $('scRing').style.strokeDashoffset = (97.4 * (1 - k)).toFixed(1);
     [$('p1'), $('p2')].forEach((p, i) => { const bar = p.querySelector('.tbar'); bar.style.width = i === turn ? k * 100 + '%' : '0'; bar.className = 'tbar ' + st; });
   };
-  G.hooks.power = (p) => { const k = Math.max(0, Math.min(1, p)); $('pwf').style.height = k * 88 + '%'; $('pwCue').style.transform = 'translate(-50%,' + k * 88 + '%)'; $('pwHand').style.top = 12 + k * 76 + '%'; $('pwv').textContent = k > 0.005 ? Math.round(k * 100) + '%' : 'LỰC'; };
+  let powK = 0, powRaf = 0;
+  G.hooks.power = (p) => { if (powRaf && p > 0) { cancelAnimationFrame(powRaf); powRaf = 0; } paintPow(p); };
+  function paintPow(p) { const k = Math.max(0, Math.min(1, p)); powK = k; $('pwf').style.height = k * 88 + '%'; $('pwCue').style.transform = 'translate(-50%,' + k * 88 + '%)'; $('pwHand').style.top = 12 + k * 76 + '%'; $('pwv').textContent = k > 0.005 ? Math.round(k * 100) + '%' : 'LỰC'; }
+  // thả tay: thanh lực trượt mượt về vị trí cũ ngay lập tức
+  function powBack() { cancelAnimationFrame(powRaf); const k0 = powK, t0 = performance.now(), D = 260; if (k0 <= 0) return; const go = (t) => { const x = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - x, 3); paintPow(k0 * (1 - e)); powRaf = x < 1 && !pwDrag ? requestAnimationFrame(go) : 0; }; powRaf = requestAnimationFrame(go); }
   G.hooks.spin = (sp) => { $('sd').style.left = 50 + sp[0] * 37.5 + '%'; $('sd').style.top = 50 + sp[1] * 37.5 + '%'; $('spinBigDot').style.left = 50 + sp[0] * 40 + '%'; $('spinBigDot').style.top = 50 + sp[1] * 40 + '%'; };
   G.hooks.rackWon = () => { PF.soloRack(); };
   // ống bi đã rơi: thứ tự theo lúc vào lỗ, có cả bi cái khi rơi lỗ
@@ -1228,7 +1244,7 @@
     pwBar.setPointerCapture(e.pointerId); const r = pwBar.getBoundingClientRect(); pwDrag = { y0: e.clientY, h: r.height * 0.8 }; pwBar.classList.add('on');
   });
   pwBar.addEventListener('pointermove', (e) => { if (!pwDrag) return; G.powerSet((e.clientY - pwDrag.y0) / pwDrag.h); });
-  const pwUp = () => { if (!pwDrag) return; pwDrag = null; pwBar.classList.remove('on'); G.powerEnd(); setTimeout(() => { if (!pwDrag) G.hooks.power(0); }, 650); };
+  const pwUp = () => { if (!pwDrag) return; pwDrag = null; pwBar.classList.remove('on'); G.powerEnd(); powBack(); };
   pwBar.addEventListener('pointerup', pwUp); pwBar.addEventListener('pointercancel', pwUp);
   // ---- con lăn chỉnh nhỏ: vuốt lên/xuống hoặc lăn chuột ----
   const fine = $('fine'), fineRl = $('fineRl'); let fnDrag = null, fnOff = 0;
@@ -1268,7 +1284,6 @@
   uiScale(); addEventListener('resize', uiScale); addEventListener('orientationchange', () => setTimeout(uiScale, 120)); if (window.visualViewport) visualViewport.addEventListener('resize', uiScale);
   G.S.powSide = store('bt-powside') === 'right' ? 'right' : 'left';
   G.S.fineSpd = [0.4, 1, 2.4][+(store('bt-finespd') || 1)] || 1;
-  G.S.vibrate = store('bt-vib') !== '0';
   G.init($('cv'));
   boot();
 })();
