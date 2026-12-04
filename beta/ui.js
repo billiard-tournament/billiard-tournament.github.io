@@ -162,6 +162,7 @@
   }
   function accRoute(update) {
     const st = AC.state; if (!st.data) return;
+    if (st.data.grants) { const fresh = Object.keys(st.data.grants).some((k) => !(PF.get().grantsDone || []).includes(k)); if (fresh) { const n = PF.applyGrants(st.data.grants); if (n) { toastMini((n > 0 ? 'Admin đã cộng ' : 'Admin đã trừ ') + vn(Math.abs(n)) + ' xu'); refreshLobby(); if (!$('sShop').hidden) renderShop(); } } }
     // khoá
     const L = AC.lockInfo();
     if (L) { if (inMatch()) { lockDefer = true; return; } showLock(L); return; }

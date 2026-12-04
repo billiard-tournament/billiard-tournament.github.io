@@ -425,6 +425,8 @@
     avKey: () => P.av || 'blue',
     setAv(k) { P.av = k; save(); },
     addCoins(n) { P.coins += n; save(); },
+    // xu admin cộng/trừ: mỗi lệnh chỉ áp dụng một lần trên tài khoản
+    applyGrants(g) { if (!g) return 0; P.grantsDone = P.grantsDone || []; let sum = 0; for (const [id, v] of Object.entries(g)) { if (P.grantsDone.includes(id)) continue; P.grantsDone.push(id); sum += v.coins | 0; } if (P.grantsDone.length > 300) P.grantsDone = P.grantsDone.slice(-300); if (sum) { P.coins = Math.max(0, P.coins + sum); } save(); return sum; },
     rank: () => LADDER[P.tier],
     rankName, nextName,
     pct: () => Math.max(0, Math.min(100, P.pts)),
