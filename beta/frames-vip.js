@@ -96,6 +96,6 @@ gold: (id) => `<defs><linearGradient id="rg${id}" x1="0" y1="0" x2="1" y2="1"><s
   const LITE = (() => { try { return matchMedia('(pointer:coarse)').matches; } catch (e) { return false; } })(); // điện thoại: bỏ lớp làm nhoè (nặng) cho mượt
   function layers(theme) { const id = 'vf' + (++N); let s = F[theme] ? F[theme](id) : ''; if (LITE) s = s.replace(/ filter="url\(#[^)]*\)"/g, ''); const i = s.indexOf('\u0001');
     const wrap = (x, cls) => '<svg class="frdeco vf' + cls + '" viewBox="0 0 300 300" aria-hidden="true">' + x + '</svg>';
-    return [wrap(s.slice(0, i), ' back'), wrap(s.slice(i + 1), '')]; }
+    return [wrap(s.slice(0, i), ' vfb'), wrap(s.slice(i + 1), '')]; }
   window.BTVipFrames = { layers, THEMES: Object.keys(F) };
 })();

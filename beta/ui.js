@@ -38,6 +38,22 @@
   // ---------- điều hướng màn ----------
   const SCREENS = ['sLogin', 'sUnact', 'sAct', 'sTitle', 'sLobby', 'sShop', 'sMatch', 'sFriend', 'sJoin', 'sRoom', 'sLocal', 'sPractice', 'sGame', 'sBag', 'sTour', 'sProfile'];
   // tiết kiệm máy: khung động (SVG) không nằm trên màn hình thì dừng chuyển động; trong trận trên điện thoại cũng dừng
+  // điện thoại: chặn kéo cả trang (hiệu ứng nảy của iOS); chỉ cho cuộn trong các vùng có nội dung dài
+  if (G.S.touch) {
+    let sy = 0;
+    document.addEventListener('touchstart', (e) => { sy = e.touches[0] ? e.touches[0].clientY : 0; }, { passive: true });
+    document.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 1) { e.preventDefault(); return; }
+      let el = e.target; const dy = (e.touches[0] ? e.touches[0].clientY : 0) - sy;
+      while (el && el !== document.body) {
+        const cs = getComputedStyle(el), oy = cs.overflowY, ox = cs.overflowX;
+        if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 1) { if ((dy > 0 && el.scrollTop > 0) || (dy < 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1)) return; }
+        if ((ox === 'auto' || ox === 'scroll') && el.scrollWidth > el.clientWidth + 1) return;
+        el = el.parentElement;
+      }
+      e.preventDefault();
+    }, { passive: false });
+  }
   function syncFrameAnims() {
     const inGame = !$('sGame').hidden, lite = G.S.touch && inGame;
     document.querySelectorAll('svg.frdeco').forEach((sv) => { const on = !lite && !!sv.closest('.scr:not([hidden]),.ov:not([hidden]),.ck-ov.on,.ck-show.on') && sv.getClientRects().length > 0; try { if (on) sv.unpauseAnimations(); else sv.pauseAnimations(); } catch (e) {} });
@@ -403,18 +419,20 @@
   // giữ màn hình sáng: Wake Lock (Android, iOS 16.4+) + video câm lặp lại (dự phòng cho iPhone/trình duyệt cũ)
   let awakeVid = null;
   async function keepAwake(on) {
-    on = on && SET.awake && G.S.touch && document.visibilityState === 'visible';
+    if (window.bt && window.bt.awake) { window.bt.awake(!!(on && SET.awake)); return; } // PC: chặn tắt màn hình bằng Electron
+    on = on && SET.awake && document.visibilityState === 'visible';
     try {
       if (on && navigator.wakeLock && !wakeLk) { wakeLk = await navigator.wakeLock.request('screen'); wakeLk.addEventListener('release', () => { wakeLk = null; }); }
       else if (!on && wakeLk) { await wakeLk.release(); wakeLk = null; }
     } catch (e) { wakeLk = null; }
-    if (on && !wakeLk) {
-      if (!awakeVid) { awakeVid = document.createElement('video'); Object.assign(awakeVid, { muted: true, loop: true, playsInline: true, src: 'assets/awake.mp4' }); awakeVid.setAttribute('playsinline', ''); awakeVid.setAttribute('muted', ''); awakeVid.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0'; document.body.appendChild(awakeVid); }
+    if (on && G.S.touch) { // iPhone: Wake Lock trong app ở màn hình chính có thể báo thành công mà không giữ được, nên luôn chạy thêm video câm
+      if (!awakeVid) { awakeVid = document.createElement('video'); Object.assign(awakeVid, { muted: true, loop: true, playsInline: true, src: 'assets/awake.mp4' }); awakeVid.setAttribute('playsinline', ''); awakeVid.setAttribute('muted', ''); awakeVid.style.cssText = 'position:fixed;width:2px;height:2px;opacity:.01;pointer-events:none;left:0;bottom:0;z-index:-1'; document.body.appendChild(awakeVid); }
       awakeVid.play().catch(() => {});
     } else if (awakeVid && !awakeVid.paused) awakeVid.pause();
   }
   document.addEventListener('visibilitychange', () => keepAwake(true));
-  ['pointerdown', 'touchend'].forEach((t) => addEventListener(t, () => { if (SET.awake && G.S.touch && !wakeLk && (!awakeVid || awakeVid.paused)) keepAwake(true); }, { passive: true }));
+  ['pointerdown', 'touchend'].forEach((t) => addEventListener(t, () => { if (SET.awake && ((!window.bt || !window.bt.awake) && (!wakeLk || (G.S.touch && (!awakeVid || awakeVid.paused))))) keepAwake(true); }, { passive: true }));
+  setTimeout(() => keepAwake(true), 500);
   seg($('setSens'), SENS, () => SENS.findIndex((x) => x[1] === SET.sens), (i) => { SET.sens = SENS[i][1]; store('bt-sens', SET.sens); G.setAimSens(SET.sens); }, (x) => x[0]);
   function openSettings(inGame) {
     G.unlockMouse(); paintSw($('swAim'), SET.aim); paintSw($('swPath'), SET.path); paintSw($('swPerf'), SET.perf); paintSw($('swShadow'), SET.shadow); paintSw($('swFx'), SET.fx); paintSw($('swAwake'), SET.awake);  $('tabAcc').hidden = !!inGame; setTab(inGame ? 'gfx' : 'ctl'); avPicker($('setAv'), paintAv); $('setNameNow').textContent = 'Tên hiện tại: ' + PF.name() + ' · Thẻ đổi tên: ' + PF.cards(); $('rowName').hidden = $('rowAv').hidden = !!inGame; $('rowKey').hidden = $('rowReset').hidden = true; paintAccRows(); $('ovSet').hidden = false; }
@@ -457,8 +475,9 @@
     [...$('sTabs').children].forEach((b) => b.classList.toggle('on', b.dataset.t === shopTab));
     $('sGrid').hidden = shopTab === 'topup'; $('sTopup').hidden = shopTab !== 'topup';
     $('sGrid').className = 'sgrid ' + shopTab;
+    $('sGrid').classList.toggle('chest', shopTab === 'chest');
     if (shopTab === 'chest') {
-      $('sGrid').innerHTML = '<div class="sghead">HÒM VẬT PHẨM · mỗi hòm 12 cơ theo chủ đề (5 cơ Siêu VIP có hiệu ứng động) và 1 khung Siêu VIP. Mở 10 chỉ trả giá 9 hòm.</div>' + PF.CHESTS.map((c) => window.BTChest.card(c.id)).join('');
+      $('sGrid').innerHTML = PF.CHESTS.map((c) => window.BTChest.card(c.id)).join('');
     } else if (shopTab === 'cue') {
       const order = SHOP_CUES.slice().sort((a, b) => G.CUES[a].price - G.CUES[b].price);
       $('sGrid').innerHTML = order.map((i) => { const c = G.CUES[i], lv = PF.cueLv(i); return '<div class="sitem cueitem' + (PF.ownsCue(i) ? ' own' : '') + '" data-i="' + i + '"><div class="simg cue"><img src="' + c.src + '" alt=""></div><div class="cuerow"><div class="sinfo"><b>' + c.name + '</b><span>' + (c.carbon ? 'Dòng carbon' : c.price ? 'Dòng gỗ' : 'Cơ mặc định') + (lv ? ' · Cấp ' + (lv + 1) : '') + '</span></div>' + statBars(i, lv) + '<div class="cueact">' + priceBtn(PF.ownsCue(i), PF.cue() === i, c.price, 'cue') + (PF.ownsCue(i) ? (lv < PF.CUE_MAX_LV ? '<button class="btn sm up" data-act="bag-cue">NÂNG CẤP TRONG BALO</button>' : '<span class="sbadge max">CẤP TỐI ĐA</span>') : '') + '</div></div></div>'; }).join('');
@@ -724,6 +743,7 @@
   // ---------- CÚP: vẽ theo từng giải (trophy.js) ----------
   function cupSvg(c, size, dim, idx, anim) { return window.BTTrophy.cup(c, size, dim, anim); }
 
+
   // ---------- GIẢI ĐẤU ----------
   let tourSel = null, tourGrp = null;
   const GRP = ['K', 'J', 'I', 'H', 'G', 'F', 'E', 'D', 'C', 'B', 'A'];
@@ -891,7 +911,21 @@
   const D = window.BTDrills;
   const PR = { table: 0, cue: PF.cue(), group: 0 };
   seg($('pTable'), G.TABLES, () => PR.table, (i) => { PR.table = i; renderDrills(); }, tableHtml);
-  function cueSeg(el, get, set, render) { const own = PF.ownedCues(); if (!own.includes(get())) set(own.includes(PF.cue()) ? PF.cue() : own[0]); return seg(el, own, () => own.indexOf(get()), (i) => set(own[i]), (ci) => (render || cueHtml)(G.CUES[ci])); }
+  // chọn cơ bằng hình cây cơ thật: 1 nút hiện cơ đang chọn, bấm vào mở danh sách cơ
+  let cpDone = null;
+  function cueSeg(el, get, set) {
+    const own = PF.ownedCues(); if (!own.includes(get())) set(own.includes(PF.cue()) ? PF.cue() : own[0]);
+    const paint = () => { const c = G.CUES[get()]; el.classList.add('cuepk'); el.innerHTML = '<button class="cpbtn" type="button"' + (c.chest ? ' style="--rc:' + window.BTCues.TIER_COL[c.chest.tier] + '"' : '') + '><img src="' + c.src + '" alt=""><span><b>' + c.name + '</b><small>Cấp ' + (PF.cueLv(get()) + 1) + ' · bấm để đổi cơ</small></span><i>›</i></button>'; };
+    el.onclick = () => openCuePick(get(), (i) => { set(i); paint(); });
+    paint(); return paint;
+  }
+  function openCuePick(cur, cb) {
+    const own = PF.ownedCues().sort((a, b) => { const r = (i) => { const c = G.CUES[i]; return c.chest ? 1e6 * (c.chest.tier + 1) + i : c.price; }; return r(b) - r(a); }), TC = window.BTCues.TIER_COL, TN = window.BTCues.TIERS;
+    $('cpList').innerHTML = own.map((i) => { const c = G.CUES[i]; return '<button class="cpitem' + (i === cur ? ' on' : '') + '" data-i="' + i + '"' + (c.chest ? ' style="--rc:' + TC[c.chest.tier] + '"' : '') + '><img src="' + c.src + '" alt=""><b>' + c.name + '</b><small>' + (c.chest ? '<span style="color:' + TC[c.chest.tier] + '">' + TN[c.chest.tier] + '</span>' : c.carbon ? 'Carbon' : c.price ? 'Gỗ' : 'Mặc định') + ' · Cấp ' + (PF.cueLv(i) + 1) + '</small></button>'; }).join('');
+    cpDone = cb; $('ovCuePick').hidden = false;
+  }
+  $('cpList').onclick = (e) => { const b = e.target.closest('[data-i]'); if (!b) return; $('ovCuePick').hidden = true; if (cpDone) cpDone(+b.dataset.i); cpDone = null; };
+  $('bCpClose').onclick = () => { $('ovCuePick').hidden = true; cpDone = null; };
   function myGroup() { let g = 0; D.GROUPS.forEach((x, i) => { if (PF.tier() >= x.minTier) g = i; }); return g; }
   function renderTabs() {
     const mg = myGroup();
@@ -907,7 +941,7 @@
     [...$('pGrid').children].forEach((el) => D.preview(el.querySelector('canvas'), D.byId(el.dataset.id), G.TABLES[PR.table].felt, G.COL));
   }
   $('pGrid').onclick = (e) => { const b = e.target.closest('.dcard'); if (b) startDrill(D.byId(b.dataset.id)); };
-  function openPractice() { PR.group = myGroup(); PR.cue = PF.cue(); cueSeg($('pCue'), () => PR.cue, (i) => { PR.cue = i; }, (c) => c.name); renderTabs(); renderDrills(); show('sPractice'); }
+  function openPractice() { PR.group = myGroup(); PR.cue = PF.cue(); cueSeg($('pCue'), () => PR.cue, (i) => { PR.cue = i; }); renderTabs(); renderDrills(); show('sPractice'); }
   let curDrill = null;
   function startDrill(d) {
     curDrill = d;
@@ -1336,7 +1370,10 @@
   }
   spinBtn.onclick = () => { if (!G.canControl()) return; $('ovSpin').hidden = !$('ovSpin').hidden; G.fit(); };
   spinBig.addEventListener('pointerdown', (e) => { spinBig.setPointerCapture(e.pointerId); spinAt(e); spinBig.onpointermove = spinAt; });
-  spinBig.addEventListener('pointerup', () => { spinBig.onpointermove = null; });
+  let spinT = 0; // chọn xong (nhấc tay) thì tự đóng
+  spinBig.addEventListener('pointerup', () => { spinBig.onpointermove = null; clearTimeout(spinT); spinT = setTimeout(() => { $('ovSpin').hidden = true; }, 380); });
+  spinBig.addEventListener('pointerdown', () => clearTimeout(spinT));
+  document.addEventListener('pointerdown', (e) => { const o = $('ovSpin'); if (!o.hidden && !o.contains(e.target) && !spinBtn.contains(e.target)) o.hidden = true; }, true);
   spinBig.addEventListener('dblclick', () => { if (G.canControl()) { G.setSpin([0, 0]); G.hooks.spin([0, 0]); } });
   $('bSpinOk').onclick = () => { $('ovSpin').hidden = true; };
   // ---- thanh lực dọc: đặt tay lên cây cơ, kéo xuống lấy lực, thả để đánh ----

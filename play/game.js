@@ -980,7 +980,7 @@ onmessage=(e)=>{const {id,balls,cands,low,noise}=e.data;const sc=cands.map(c=>[s
     const topH = (top ? top.getBoundingClientRect().height : 48 * u) + sa.t + 8 * u;
     const pw = (touch ? 54 : 58) * u, cw = (touch ? 64 : 58) * u, gap = (touch ? 12 : 22) * u, bot = touch ? Math.max(sa.b, 14 * u) + 8 * u : sa.b + Math.max(26 * u, 26);
     const TW_ = 46 * u; // PC: ống bi dọc thay chỗ thanh lực
-    const sideL = touch ? Math.max(sa.l, 6 * u) + gap * 2 + (S.powSide === 'right' ? cw : pw) : Math.max(sa.l, 6 * u) + gap * 2 + TW_, sideR = touch ? Math.max(sa.r, 6 * u) + gap * 2 + (S.powSide === 'right' ? pw : cw) : Math.max(sa.r, 6 * u) + gap * 2 + cw;
+    const sideL = touch ? Math.max(sa.l, 6 * u) + gap * 2 + (S.powSide === 'right' ? cw : pw) : Math.max(sa.l, 6 * u) + gap * 2 + pw, sideR = touch ? Math.max(sa.r, 6 * u) + gap * 2 + (S.powSide === 'right' ? pw : cw) : Math.max(sa.r, 6 * u) + gap * 2 + cw + 12 * u + TW_;
     const trayH = touch ? 34 * u : 0, trayGap = touch ? 6 * u : 0; // điện thoại: ống bi nằm ngang dưới bàn
     const availW = W - sideL - sideR, availH = H - topH - bot - 8 * u - trayH - trayGap;
     // điện thoại: cắt bớt phần khung gỗ ngoài cùng để mặt bàn và bi to hơn (vẫn thấy đủ lỗ)
@@ -1001,10 +1001,10 @@ onmessage=(e)=>{const {id,balls,cands,low,noise}=e.data;const sc=cands.map(c=>[s
       const lo = Math.max(sa.l, 6 * u), hi = W - Math.max(sa.r, 6 * u), mid = (a0, a1, ww) => Math.max(a0, Math.min(a1 - ww, (a0 + a1 - ww) / 2));
       if (S.powSide === 'right') { pL = mid(x + w + 8 * u, hi, pw); cL = mid(lo, x - 8 * u, cw); } else { pL = mid(lo, x - 8 * u, pw); cL = mid(x + w + 8 * u, hi, cw); }
     }
-    if (pc) pc.style.display = touch ? '' : 'none';
+    if (pc) pc.style.display = '';
     { ['fine', 'fineCap'].forEach((k) => { const fe = document.getElementById(k); if (fe) fe.style.display = touch ? '' : 'none'; }); }
     if (touch) { const ph = h * 0.66; L(pc, pL, y + (h - ph) / 2, pw, ph); }
-    else cL = x + w + gap;
+    else { pL = x - gap - pw; cL = x + w + gap; L(pc, pL, y + h * 0.02, pw, h * 0.96); }
     if (touch) { const ct = sa.t + 6 * u, cb = y + h + trayGap + trayH; L(cc, cL, ct, cw, cb - ct); } // điện thoại: cột phải cao từ thanh trên tới đáy, con lăn dài gần hết chiều cao
     else L(cc, cL, y + 2 * u, cw, h - 2 * u);
     const sp = document.getElementById('spin'); if (sp) { sp.style.width = sp.style.height = cw + 'px'; }
@@ -1013,7 +1013,7 @@ onmessage=(e)=>{const {id,balls,cands,low,noise}=e.data;const sc=cands.map(c=>[s
     // ống bi: chỉ hiện khi còn đủ chỗ bên cạnh
     const tr = document.getElementById('tray');
     if (tr && touch) { const tl = Math.min(h, w * 0.6); tr.classList.add('horiz'); tr.style.display = ''; tr.style.left = (x + (w - tl) / 2) / u + 'px'; tr.style.top = (y + h + trayGap) / u + 'px'; tr.style.width = tl / u + 'px'; tr.style.height = trayH / u + 'px'; } // dài bằng ống dọc cũ (= chiều cao bàn), nằm giữa
-    else if (tr) { tr.classList.remove('horiz'); tr.style.width = ''; tr.style.display = ''; tr.style.left = (x - gap - TW_) / u + 'px'; tr.style.top = y / u + 'px'; tr.style.height = h / u + 'px'; }
+    else if (tr) { tr.classList.remove('horiz'); tr.style.width = ''; tr.style.display = ''; tr.style.left = (x + w + gap + cw + 12 * u) / u + 'px'; tr.style.top = y / u + 'px'; tr.style.height = h / u + 'px'; } // PC: ống bi dọc bên phải
     const sv = document.getElementById('ovSpin'); if (sv) { sv.style.left = (x + w / 2) + 'px'; sv.style.top = (y + h / 2) + 'px'; sv.style.transform = 'translate(-50%,-50%)'; }
     const fw = w * TW / VW, fh = h * TH / VH;
     if (ocv) { const od = Math.min(touch ? 1.5 : 2, devicePixelRatio || 1); OV.x = x - (fw - w) / 2; OV.y = y - (fh - h) / 2; OV.k = fw / TW; OV.d = od; const ow = Math.round(W * od), oh = Math.round(H * od); if (ocv.width !== ow || ocv.height !== oh) { ocv.width = ow; ocv.height = oh; OV.dirty = false; } }

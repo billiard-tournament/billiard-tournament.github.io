@@ -1,7 +1,7 @@
 // Cơ trong hòm: vẽ cơ theo khuôn cây cơ trong game (1920x64, đầu cơ bên trái) + hiệu ứng động. © Nguyen Khang MEDIA
 // + hiệu ứng chuyển động cho cơ Sử thi / Siêu VIP. © Nguyen Khang MEDIA
 (function () {
-  const W = 1920, H = 64, CY = 32, TAILX = 1450; // kiểu 2: đuôi cơ tan dần từ TAILX
+  const W = 1920, H = 64, CY = 32, TAILX = 1000; // kiểu 2: đuôi cơ tan dần từ TAILX
   // độ dày thân cơ theo vị trí (vuốt nhỏ dần về đầu cơ)
   const half = (x) => x < 920 ? 7.5 + (x / 920) * 6 : x < 1400 ? 13.5 + ((x - 920) / 480) * 3 : 16.5 + ((x - 1400) / 520) * 3.5;
   function silhouette(g) { g.beginPath(); g.moveTo(4, CY - half(4)); for (let x = 4; x <= W - 2; x += 16) g.lineTo(x, CY - half(x)); g.lineTo(W - 2, CY - half(W - 2)); g.quadraticCurveTo(W + 2, CY, W - 2, CY + half(W - 2)); for (let x = W - 2; x >= 4; x -= 16) g.lineTo(x, CY + half(x)); g.lineTo(4, CY + half(4)); g.quadraticCurveTo(0, CY, 4, CY - half(4)); g.closePath(); }
@@ -71,8 +71,8 @@
     g.fillStyle = sh; g.fillRect(0, 0, W, H);
     g.restore();
     if (s.vip === 1) { // Siêu VIP kiểu 2: bỏ đuôi cơ, thay bằng dải sao chổi (tan dần, không cắt phẳng)
-      g.save(); g.globalCompositeOperation = 'destination-out'; const fo = g.createLinearGradient(TAILX - 160, 0, TAILX + 40, 0); fo.addColorStop(0, 'rgba(0,0,0,0)'); fo.addColorStop(1, 'rgba(0,0,0,1)');
-      g.fillStyle = fo; g.fillRect(TAILX - 160, 0, 200, H); g.fillStyle = '#000'; g.fillRect(TAILX + 40, 0, W, H); g.restore(); }
+      g.save(); g.globalCompositeOperation = 'destination-out'; const fo = g.createLinearGradient(TAILX - 40, 0, TAILX + 40, 0); fo.addColorStop(0, 'rgba(0,0,0,0)'); fo.addColorStop(1, 'rgba(0,0,0,1)');
+      g.fillStyle = fo; g.fillRect(TAILX - 40, 0, 80, H); g.fillStyle = '#000'; g.fillRect(TAILX + 40, 0, W, H); g.restore(); }
     CACHE.set(key, c); return c;
   }
 
@@ -187,11 +187,22 @@
     const S = st(K, () => []); add(S, 50, () => { const x = 200 + R2() * 1700; return { x, y: Math.sin(x / o.f - t / o.sp) * (o.amp + x / 50), vx: 0, vy: -.6 - R2() * .9, r: 3 + R2() * 3, l: 1, dl: .02 }; });
     particles(g, S, sc, s, o.p); }; }
   // ---- kiểu 2: đuôi sao chổi bùng ra sau đuôi cơ ----
+  // ---- kiểu 2: nửa sau cây cơ là năng lượng (thay đuôi cơ thật), đúng hình dáng báng cơ ----
   function tail(o) { return (g, s, t, sc, K) => {
-    const X0 = TAILX - 200;
-    for (let k = 0; k < o.n; k++) { const pts = []; for (let x = X0; x <= X0 + o.len; x += 22) { const f = (x - X0) / o.len; let y = Math.sin(x / o.f - t / 170 + k * 1.3) * f * o.spread + (k - (o.n - 1) / 2) * f * 30; if (o.zig) y += (R2() - .5) * 26 * f; pts.push([x, y]); }
-      GL(g, s.glow, 18, sc); g.strokeStyle = fadeX(g, k % 2 ? s.a2 : s.glow, X0, X0 + o.len, .2, .45); g.lineWidth = Math.max(3, o.w - k * 2.2); g.lineCap = 'round'; poly(g, pts); GLOW(g); }
-    const S = st(K, () => []); for (let i = 0; i < 2; i++) add(S, 80, () => ({ x: TAILX - 120 + R2() * 200, y: (R2() - .5) * 30, vx: 3 + R2() * 7, vy: (R2() - .5) * 3, r: 3 + R2() * 4, l: 1, dl: .02 }));
+    const X0 = TAILX - 30, X1 = W - 6, fl = .82 + .18 * Math.sin(t / 95);
+    g.save(); g.globalCompositeOperation = 'lighter';
+    // thân năng lượng
+    g.beginPath(); for (let x = X0; x <= X1; x += 24) g.lineTo(x, -half(x) * fl - Math.sin(x / 55 - t / 70) * 2.5);
+    for (let x = X1; x >= X0; x -= 24) g.lineTo(x, half(x) * fl + Math.sin(x / 65 - t / 85) * 2.5); g.closePath();
+    g.globalAlpha = .38; g.fillStyle = fadeX(g, s.a2, X0, X1 + 20, .12, .06); GL(g, s.glow, 22, sc); g.fill(); g.globalAlpha = 1;
+    // các dải năng lượng chạy trong thân, ra tới đuôi
+    for (let k = 0; k < o.n; k++) { const pts = []; for (let x = X0; x <= X1; x += 18) { let y = Math.sin(x / (o.f * .55) - t / 110 + k * 2.2) * half(x) * .78; if (o.zig) y += (R2() - .5) * 8; pts.push([x, y]); }
+      GL(g, s.glow, 14, sc); g.globalAlpha = .75; g.strokeStyle = fadeX(g, k % 2 ? s.a2 : s.glow, X0, X1, .12, .08); g.lineWidth = Math.max(2.5, o.w * .4 - k); g.lineCap = 'round'; poly(g, pts); GLOW(g); g.globalAlpha = 1; }
+    // lõi sáng + đầu đuôi rực sáng
+    g.strokeStyle = fadeX(g, '#ffffff', X0, X1, .1, .05); g.lineWidth = 2; g.globalAlpha = .45; g.beginPath(); g.moveTo(X0, 0); g.lineTo(X1, 0); g.stroke(); g.globalAlpha = 1;
+    const r = 34 + 10 * Math.sin(t / 120), rg = g.createRadialGradient(X1, 0, 0, X1, 0, r); rg.addColorStop(0, '#ffffff'); rg.addColorStop(.35, s.glow + 'cc'); rg.addColorStop(1, s.glow + '00'); g.fillStyle = rg; g.beginPath(); g.arc(X1, 0, r, 0, 7); g.fill();
+    g.restore();
+    const S = st(K, () => []); for (let i = 0; i < 2; i++) add(S, 70, () => { const x = X0 + R2() * (X1 - X0); return { x, y: (R2() - .5) * half(x) * 1.6, vx: 1.5 + R2() * 4, vy: (R2() - .5) * 1.2, r: 2.5 + R2() * 3.5, l: 1, dl: .025 }; });
     particles(g, S, sc, s, o.p); }; }
   // ---- kiểu 3: hào quang bốc lên dọc cây cơ ----
   function aura(o) { return (g, s, t, sc, K) => {

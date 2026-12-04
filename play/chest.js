@@ -218,11 +218,16 @@
 .ck-ov.idle .ck-big{animation:ckidle 3.2s ease-in-out infinite}
 @keyframes ckidle{0%,100%{translate:0 0}50%{translate:0 -8px}}
 .ck-ov.moving .ck-big{--ms:1.12}
-.ck-ov.charging .ck-big{--ms:1.85;transition:transform 2.4s cubic-bezier(.55,0,.8,.4),filter 2.4s cubic-bezier(.55,0,.8,.4);filter:brightness(1.7) saturate(1.3) drop-shadow(0 0 34px var(--c))}
+.ck-ov.charging .ck-big{--ms:1.85;transition:transform 2.6s cubic-bezier(.55,0,.8,.4)}
+.ck-ov.charging .ck-big svg{animation:ckhop 2.6s cubic-bezier(.3,0,.3,1) forwards;transform-origin:50% 100%}
+@keyframes ckhop{0%{translate:0 0;scale:1 1}8%{translate:0 0;scale:1.08 .9}16%{translate:0 -9%;scale:.95 1.06}24%{translate:0 0;scale:1.1 .88}30%{translate:0 0;scale:1 1}
+38%{translate:0 0;scale:1.1 .88}48%{translate:0 -16%;scale:.93 1.09}58%{translate:0 0;scale:1.14 .85}64%{translate:0 0;scale:1 1}
+72%{translate:0 0;scale:1.14 .84}84%{translate:0 -24%;scale:.92 1.1}93%{translate:0 0;scale:1.18 .82}100%{translate:0 0;scale:1.05 .95}}
+.ck-ov.charging .ck-big .ck-shake{animation:ckrumble .09s linear infinite}
 .ck-ov.charging .ck-big::after{content:'';position:absolute;inset:-30%;border-radius:50%;background:radial-gradient(circle,var(--c),transparent 62%);opacity:0;animation:ckglow 2.4s ease-in forwards;z-index:-1}
-@keyframes ckglow{to{opacity:.85}}
+@keyframes ckglow{0%{opacity:0;transform:scale(.6)}100%{opacity:.9;transform:scale(1.15)}}
 .ck-ov.boom .ck-big{animation:ckpop .4s ease-out forwards}
-@keyframes ckpop{0%{transform:translate(-50%,-50%) translateY(var(--my,0px)) scale(1.85);opacity:1;filter:brightness(2.4)}100%{transform:translate(-50%,-50%) translateY(var(--my,0px)) scale(2.8);opacity:0;filter:brightness(3) blur(4px)}}
+@keyframes ckpop{0%{transform:translate(-50%,-50%) translateY(var(--my,0px)) scale(1.85);opacity:1}100%{transform:translate(-50%,-50%) translateY(var(--my,0px)) scale(2.6);opacity:0}}
 .ck-ov.gone .ck-big{opacity:0;visibility:hidden;transition:none}
 .ck-ov.reset .ck-big{transition:none}
 .ck-ov .lid{transform-box:view-box;transform-origin:30px 100px;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
@@ -265,11 +270,11 @@
 .ck-spark{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:50%;background:var(--rc);box-shadow:0 0 10px var(--rc);pointer-events:none;animation:ckspk .8s ease-out forwards}
 @keyframes ckspk{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
 .ck-sum{color:#93a3b8;font-size:15px;text-align:center}.ck-sum b{color:#ffe27a}
-.ck-blast{position:fixed;left:50%;top:var(--by,110px);width:10px;height:10px;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:965}
-.ck-blast.ring{border:6px solid #fff;box-shadow:0 0 30px var(--c),inset 0 0 20px var(--c);animation:ckring .7s ease-out forwards}
-@keyframes ckring{0%{width:20px;height:20px;opacity:1}100%{width:900px;height:900px;opacity:0;border-width:1px}}
-.ck-blast.core{background:radial-gradient(circle,#fff,var(--c) 40%,transparent 70%);animation:ckcore .55s ease-out forwards}
-@keyframes ckcore{0%{width:30px;height:30px;opacity:1}100%{width:520px;height:520px;opacity:0}}
+.ck-blast{position:fixed;left:50%;top:var(--by,110px);border-radius:50%;transform:translate(-50%,-50%) scale(.03);pointer-events:none;z-index:965;will-change:transform,opacity}
+.ck-blast.ring{width:900px;height:900px;border:5px solid #fff;box-shadow:0 0 40px var(--c),inset 0 0 30px var(--c);animation:ckring .75s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes ckring{0%{transform:translate(-50%,-50%) scale(.03);opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.ck-blast.core{width:560px;height:560px;background:radial-gradient(circle,#fff,var(--c) 40%,transparent 70%);animation:ckcore .6s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes ckcore{0%{transform:translate(-50%,-50%) scale(.06);opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
 .ck-deb{position:fixed;left:50%;top:var(--by,110px);width:var(--s);height:var(--s);border-radius:var(--r);background:var(--col);box-shadow:0 0 10px var(--col);pointer-events:none;z-index:965;animation:ckdeb var(--t) cubic-bezier(.15,.7,.35,1) forwards}
 @keyframes ckdeb{0%{transform:translate(-50%,-50%) rotate(0)}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--rot));opacity:0}}
 .ck-coinrain{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:958}
@@ -350,13 +355,13 @@
     busy = true; skip = false; stopAll(); hooks.onChange && hooks.onChange(); paintBar();
     const board = $q('.ck-board'), res = r.res;
     board.className = 'ck-board' + (n === 1 ? ' one' : ''); board.innerHTML = '';
-    const quick = $q('.ck-chk').checked, TM = quick ? 600 : 1200, TC = quick ? 1100 : 2400;
+    const quick = $q('.ck-chk').checked, TM = quick ? 500 : 1100, TC = quick ? 900 : 2600;
     // về chỗ cũ (không hiệu ứng) rồi bay mượt vào đúng giữa màn hình, phóng to chậm, nổ
     ov.className = 'ck-ov on busy reset'; ov.style.setProperty('--my', '0px'); $q('.ck-big').innerHTML = chestSvg(cur.id, 'ck-bigsvg');
     const big = $q('.ck-big'); void big.offsetWidth;
     const rr = big.getBoundingClientRect(), dy = innerHeight / 2 - (rr.top + rr.height / 2);
     requestAnimationFrame(() => { ov.className = 'ck-ov on busy moving'; ov.style.setProperty('--my', dy.toFixed(1) + 'px'); big.style.transitionDuration = TM + 'ms'; });
-    later(() => { big.style.transitionDuration = TC + 'ms'; ov.className = 'ck-ov on busy charging'; }, TM + 60);
+    later(() => { big.style.transitionDuration = TC + 'ms'; const sv = big.querySelector('svg'); if (sv) sv.style.animationDuration = TC + 'ms'; ov.className = 'ck-ov on busy charging'; }, TM + 60);
     if (cur.fx === 'gold') later(() => { if (skip) return; const pl = document.createElement('div'); pl.className = 'ck-pillar'; document.body.appendChild(pl); const cr = document.createElement('div'); cr.className = 'ck-coinrain'; for (let i = 0; i < (LITE ? 24 : 50); i++) { const c = document.createElement('i'); c.style.left = Math.random() * 100 + 'vw'; c.style.animationDuration = (1.6 + Math.random() * 1.8) + 's'; c.style.animationDelay = Math.random() * 1.2 + 's'; const sz = 12 + Math.random() * 14; c.style.width = c.style.height = sz + 'px'; cr.appendChild(c); } document.body.appendChild(cr); setTimeout(() => { pl.remove(); cr.remove(); }, 4500); }, TM + TC - 700);
     later(() => { big.style.transitionDuration = ''; ov.className = 'ck-ov on busy boom'; explode(); later(() => {
       board.innerHTML = res.map((x, i) => '<div class="ck-tc ' + (x.tier === 3 ? 'legend' : x.tier === 2 ? 'epic' : '') + '" data-i="' + i + '" style="--rc:' + RC()[x.tier] + '"><div class="ck-rays"></div><div class="ck-face ck-bk" style="border-color:' + cur.trim + '">' + cardBack(cur) + '</div><div class="ck-face ck-fr">' + faceHtml(x) + '</div></div>').join('');
