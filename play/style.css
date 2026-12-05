@@ -134,7 +134,7 @@ textarea:focus,input:focus{outline:none;border-color:var(--gold)}
 .tball.leave{animation:tleave .4s ease both}
 @keyframes tleave{to{transform:translateY(-40px);opacity:0}}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-#tblBg{position:absolute;inset:0;background:#0b0e13 center/100% 100% no-repeat;filter:brightness(1.16) saturate(1.08)}
+#tblBg{position:absolute;inset:0;background:transparent center/100% 100% no-repeat;filter:brightness(1.16) saturate(1.08)}
 #toast{position:absolute;left:50%;top:8%;transform:translate(-50%,-10px);display:flex;align-items:stretch;border-radius:6px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.6);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #toast b{width:8px;background:var(--green)}

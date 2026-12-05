@@ -493,7 +493,7 @@
   }; }
 
   const CUES = [
-    { id: 'lm-pink', name: 'Mèo Thiên Sứ', en: 'Angel Cat · Pink Fantasy', tier: 4, limited: true, st: { f: 9, a: 9, s: 9 }, color: '#ff6fb0', sprite: spritePink, back: fxPink('back'), front: fxPink('front') },
+    { id: 'lm-pink', name: 'Meow Meow', en: 'Angel Cat · Pink Fantasy', tier: 4, limited: true, st: { f: 9, a: 9, s: 9 }, color: '#ff6fb0', sprite: spritePink, back: fxPink('back'), front: fxPink('front') },
     { id: 'lm-cosmic', name: 'Mèo Vũ Trụ', en: 'Cosmic Cat · Galaxy Gold', tier: 4, limited: true, st: { f: 9, a: 9, s: 9 }, color: '#ffd34a', sprite: spriteCosmic, back: fxCosmic('back'), front: fxCosmic('front') },
   ];
   const SPR = new Map();
