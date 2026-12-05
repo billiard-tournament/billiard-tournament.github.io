@@ -607,7 +607,9 @@ body.nofx .frdeco{display:none}
 .shotclock b{position:relative;font:700 18px 'Barlow Condensed',sans-serif;color:#fff}
 .shotclock.warn .fg{stroke:#f6c64a}.shotclock.warn b{color:#f6c64a}
 .shotclock.crit .fg{stroke:#ff4040}.shotclock.crit b{color:#ff5a5a;animation:frpulse .5s ease-in-out infinite}
-#bug .gp{position:relative;overflow:hidden}
+#bug .gp{position:relative;overflow:hidden;min-width:0;flex:0 1 auto}
+#bug .gp>span:not(.dot){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#gTop>#bug{min-width:0;flex:0 1 auto}
 .tbar{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--blue);transition:width .1s linear}
 #p2 .tbar{left:auto;right:0;background:var(--red)}
 .tbar.warn{background:#f6c64a!important}.tbar.crit{background:#ff4040!important}

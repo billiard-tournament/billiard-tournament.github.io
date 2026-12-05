@@ -1078,6 +1078,9 @@ onmessage=(e)=>{const {id,balls,cands,low,noise}=e.data;const sc=cands.map(c=>[s
     else { pL = x - gap - pw; cL = x + w + gap; L(pc, pL, y + h * 0.02, pw, h * 0.96); }
     if (touch) { const ct = sa.t + 6 * u, cb = y + h + trayGap + trayH; L(cc, cL, ct, cw, cb - ct); } // điện thoại: cột phải cao từ thanh trên tới đáy, con lăn dài gần hết chiều cao
     else L(cc, cL, y + 2 * u, cw, h - 2 * u);
+    // thanh trên cùng không được đè lên cột điều khiển (nút cài đặt từng nằm đè lên chỗ chỉnh điểm đánh bi cái)
+    { const gt = document.getElementById('gTop'); if (gt) { const z = parseFloat(getComputedStyle(gt).zoom) || 1, pad = 8 * u, ccLeftSide = cL < W / 2;
+      gt.style.left = (touch && ccLeftSide ? (cL + cw + pad) / z : 0) + 'px'; gt.style.right = (touch && !ccLeftSide ? (W - cL + pad) / z : 0) + 'px'; } }
     const sp = document.getElementById('spin'); if (sp) { sp.style.width = sp.style.height = cw + 'px'; }
     // điện thoại: thanh lực dài đúng bằng con lăn chỉnh nhỏ
     if (touch) { const fe = document.getElementById('fine'), lab = document.getElementById('pwv'); if (fe && fe.offsetHeight) { const fr = fe.getBoundingClientRect(), lh = lab ? lab.offsetHeight * (parseFloat(getComputedStyle(pc).zoom) || 1) + 6 * u : 0; L(pc, pL, fr.top, pw, fr.height + lh); } }
