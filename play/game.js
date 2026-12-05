@@ -1121,7 +1121,14 @@ onmessage=(e)=>{const {id,balls,cands,low,noise}=e.data;const sc=cands.map(c=>[s
       const tb = document.getElementById('tblBg'); if (tb) tb.style.backgroundImage = 'url(' + TABLES[S.table].src + ')';
       fit(); warmLights(); S.edit = false; rack(0); if (cfg.edit) editStart(cfg.edit === true ? null : cfg.edit);
     },
-    restartRack() { if (S.edit) return; if (!S.moving && !S.waiting && (S.mode === 'local' || S.mode === 'solo')) { aiReset(); rack(S.rackNo); } },
+    restartRack() {
+      if (S.edit) return;
+      if (S.mode === 'solo') { // luyện tập: làm lại ngay, kể cả khi bi đang lăn
+        S.moving = false; S.waiting = false; S.pending = null; S.cueAnim = 0; S.power = 0; S.dragging = false; S.placing = false; S.locked = false; S.pfx = []; S.shotAt = 0;
+        hooks.power && hooks.power(0); aiReset(); rack(S.rackNo); return;
+      }
+      if (!S.moving && !S.waiting && S.mode === 'local') { aiReset(); rack(S.rackNo); }
+    },
     editStart, editToggle, editClear, editPlay, editAgain, editLayout,
     setAimSens(v) { S.aimSens = v; },
     workerSource: () => workerSrc(),
