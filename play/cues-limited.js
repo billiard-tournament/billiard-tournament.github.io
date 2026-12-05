@@ -132,6 +132,19 @@
   const POOL = new Map();
   function stepParts(arr, dt, max) { for (let i = arr.length - 1; i >= 0; i--) { const p = arr[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.g || 0) * dt; p.r += (p.vr || 0) * dt; p.l -= p.dl * dt; if (p.l <= 0) arr.splice(i, 1); } if (arr.length > max) arr.splice(0, arr.length - max); }
 
+  // mèo con: 3 bé nhỏ bay vòng quanh cây cơ, mỗi bé một quỹ đạo, luôn đứng thẳng và quay theo hướng bay
+  const MINI = [{ cx: 620, ax: 520, r: 120, turns: 1, period: 7400, off: 0 }, { cx: 1100, ax: 560, r: 140, turns: 2, period: 9200, off: 3100 }, { cx: 880, ax: 640, r: 105, turns: 1.5, period: 8300, off: 5600 }];
+  function miniCats(g, t, P, front, dt) {
+    const m = g.getTransform(), k = Math.hypot(m.a, m.b) || 1; P.mini = P.mini || [];
+    MINI.forEach((q, i) => { const O = { cx: q.cx, ax: q.ax, r: q.r, turns: q.turns, period: q.period, flyFrac: 1, perchX: q.cx, perchY: 0 };
+      const c = catState(t + q.off, 1, O), pv = catState(t + q.off - 40, 1, O), S = P.mini[i] || (P.mini[i] = {});
+      if (!front) { const cvx = c.x - pv.x, cvy = c.y - pv.y, vx = (m.a * cvx + m.c * cvy) / k, vy = (m.b * cvx + m.d * cvy) / k, want = vx > .2 ? 1 : vx < -.2 ? -1 : (S.dir || 1);
+        S.dir = S.dir == null ? want : S.dir + (want - S.dir) * Math.min(1, .09 * dt); S.bank = (S.bank || 0) + (Math.max(-.4, Math.min(.4, vy * .06)) * Math.sign(S.dir || 1) - (S.bank || 0)) * Math.min(1, .1 * dt); }
+      if ((c.z >= 0) !== front) return;
+      const dir = Math.sign(S.dir || 1) * Math.max(.18, Math.abs(S.dir || 1)), cs = 1.35 * (1 + .25 * c.z);
+      g.save(); g.globalCompositeOperation = 'lighter'; glow(g, c.x, c.y, 30 * cs, 'rgba(255,170,215,.4)', 'rgba(255,90,170,0)'); g.restore();
+      drawCat(g, c.x, c.y, cs, t + i * 777, PINK_CAT, dir, 'fly', 0, S.bank || 0); });
+  }
   function fxPink(layer) { return (g, s, t, sc, K, o) => {
     // hiệu ứng và trái tim luôn cố định ở mức 65% lực, không đổi khi kéo
     const pw = .65, eq = o && o.equipT != null ? Math.min(1, o.equipT / 1600) : 1;
@@ -169,6 +182,7 @@
       }
       heartBack(g, t, HR); orbitHearts(g, t, false); charm(g, t);
       catGlow(g, cat, cs);
+      miniCats(g, t, P, false, dt);
       if (cat.z < 0) drawCat(g, cat.x, cat.y, cs, t, PINK_CAT, dir, cat.pose, cph, bank);
       return;
     }
@@ -208,6 +222,7 @@
     heartWave(g, t, HR);
     orbitHearts(g, t, true);
     strikeFx(g, st, false);
+    miniCats(g, t, P, true, dt);
     if (cat.z >= 0) drawCat(g, cat.x, cat.y, cs, t, PINK_CAT, dir, cat.pose, cph, bank);
   }; }
   // tim tham số (đẹp, tròn trịa): t 0..2π, mũi tim ở dưới
@@ -340,7 +355,7 @@
   function shardBurst(g, b, r, n, life, size) { const f = b / life; for (let i = 0; i < n; i++) { const a = i * TAU / n + i * .37, v = r * (2 + (i * 37) % 30 / 10), e = e3(Math.min(1, b / (life * .55))), R = r * size * (1 + (i % 3) * .3), al = f < .55 ? 1 : 1 - (f - .55) / .45;
     g.save(); g.translate(Math.cos(a) * v * e, Math.sin(a) * v * e); g.rotate(Math.sin(b / 300 + i) * .5); crystalShard(g, R, b / (150 + (i % 4) * 40) + i, al); g.restore(); } }
   function pocket(id, g, x, y, age, r, style) {
-    if (id !== 'lm-pink') return; style = POCKET_LEN[style] ? style : 'tam'; if (age > POCKET_LEN[style]) return; r *= 1.5;
+    if (id === 'lm-pink') return; /* đã bỏ hiệu ứng vào lỗ theo yêu cầu */ style = POCKET_LEN[style] ? style : 'tam'; if (age > POCKET_LEN[style]) return; r *= 1.5;
     g.save(); g.translate(x, y);
     if (style === 'tam') { // trái tim pha lê hiện giữa lỗ, xoay to dần và bay lên, đập một nhịp rồi vỡ toả đều ra mọi hướng (không có tia sáng thẳng)
       const T = 750; holeGlow(g, r, age < 120 ? age / 120 : Math.max(0, 1 - (age - 120) / 1000));
@@ -541,6 +556,6 @@
     g.save(); g.translate(x, y + CY * sc); g.scale(sc, sc); s.front(g, s, t, sc, K, o); g.restore();
   }
   // hiệu ứng lúc đánh vẽ riêng trên bàn (vì cơ ẩn đi khi bi đang lăn); x,y: điểm đánh; sc: tỉ lệ cơ
-  function strike(id, g, x, y, age, sc) { if (id !== 'lm-pink' || age > 1600) return; g.save(); g.translate(x, y); g.scale(sc, sc); g.translate(-10, 0); strikeFx(g, age, false); g.restore(); }
+  function strike(id, g, x, y, age, sc) { if (id === 'lm-pink') return; /* đã bỏ theo yêu cầu */ if (age > 1600) return; g.save(); g.translate(x, y); g.scale(sc, sc); g.translate(-10, 0); strikeFx(g, age, false); g.restore(); }
   window.BTLimited = { CUES, sprite, draw, pocket, strike };
 })();
