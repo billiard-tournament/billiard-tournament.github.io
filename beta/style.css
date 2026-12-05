@@ -213,6 +213,9 @@ textarea:focus,input:focus{outline:none;border-color:var(--gold)}
 .pa.big img{width:150px;height:150px;border-radius:14px;box-shadow:0 0 0 3px var(--sky),0 14px 34px rgba(0,0,0,.6)}
 .mp:last-child .pa.big img{box-shadow:0 0 0 3px var(--red),0 14px 34px rgba(0,0,0,.6)}
 .mpn{font:700 26px 'Barlow Condensed',sans-serif;text-transform:uppercase}
+/* khung VIP có ruy băng phía dưới: đẩy tên xuống cho khỏi bị che */
+.pa.big.vipf+.mpn{margin-top:44px}.pa.big.fr:not(.vipf)+.mpn{margin-top:14px}
+@media (max-height:520px),(max-width:820px){.pa.big.vipf+.mpn{margin-top:30px}}
 .mpr{font-size:14px;color:var(--mute)}
 .mvs{width:70px;height:70px;display:flex;align-items:center;justify-content:center;font:400 44px 'Anton',sans-serif;color:var(--gold)}
 .mvs::after{content:'VS'}
@@ -867,3 +870,6 @@ body.touch{position:fixed;inset:0;overflow:hidden}
 .ovspin{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
 .ovspin .gcap{display:none!important}
 .spbig{box-shadow:0 0 0 4px rgba(30,40,56,.85),0 14px 34px rgba(0,0,0,.55)!important}
+/* khung VIP có vương miện: chừa chỗ để không đè lên tiêu đề tìm trận */
+.match-wrap:has(.pa.big.vipf) .match-title{margin-bottom:64px}
+@media (max-height:520px){.match-wrap:has(.pa.big.vipf) .match-title{margin-bottom:34px}}

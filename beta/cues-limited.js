@@ -42,23 +42,10 @@
     return c;
   }
   function spriteCosmic() {
-    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), R = rnd(23);
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
     g.save(); silhouette(g); g.clip();
-    g.fillStyle = hg(g, 0, W, [[0, '#1b1748'], [.3, '#2a1a6e'], [.55, '#0d1240'], [.8, '#3a1460'], [1, '#120a30']]); g.fillRect(0, 0, W, H);
-    // tinh vân
-    [[300, '#7a5cff'], [760, '#ff5ec8'], [1150, '#45c8ff'], [1560, '#b06cff']].forEach(([x, col]) => { const gr = g.createRadialGradient(x, CY, 0, x, CY, 160); gr.addColorStop(0, col + 'aa'); gr.addColorStop(1, col + '00'); g.fillStyle = gr; g.fillRect(x - 160, 0, 320, H); });
-    g.fillStyle = vg(g, [[0, 'rgba(255,255,255,.28)'], [.35, 'rgba(255,255,255,0)'], [1, 'rgba(0,0,0,.45)']]); g.fillRect(0, 0, W, H);
-    // sao li ti
-    for (let i = 0; i < 260; i++) { const x = R() * W, y = R() * H; g.fillStyle = 'rgba(255,255,255,' + (.4 + R() * .6) + ')'; g.fillRect(x, y, R() < .15 ? 2.4 : 1.2, R() < .15 ? 2.4 : 1.2); }
-    g.fillStyle = '#3d7fd6'; g.fillRect(0, 0, 18, H); g.fillStyle = '#fbf5e6'; g.fillRect(18, 0, 26, H);
-    const gold = vg(g, [[0, '#fff6cc'], [.45, '#f0c040'], [1, '#7a5208']]); g.fillStyle = gold;
-    [[44, 6], [360, 5], [700, 5], [912, 18], [1300, 8], [1700, 26]].forEach(([x, w]) => g.fillRect(x, 0, w, H));
-    // đế vàng có trăng khuyết
-    g.fillStyle = gold; g.fillRect(1740, 0, 180, H); g.fillStyle = 'rgba(110,70,0,.5)'; for (let x = 1750; x < 1900; x += 18) g.fillRect(x, 0, 2, H);
-    g.fillStyle = '#20185a'; g.beginPath(); g.arc(1830, CY, 14, 0, TAU); g.fill(); g.fillStyle = '#ffe58a'; g.beginPath(); g.arc(1826, CY, 10, 0, TAU); g.fill(); g.fillStyle = '#20185a'; g.beginPath(); g.arc(1831, CY - 3, 9, 0, TAU); g.fill();
-    g.fillStyle = '#0a0620'; g.fillRect(1902, 0, 18, H);
-    g.restore(); g.save(); silhouette(g); g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 2; g.stroke(); g.restore();
-    return c;
+    g.fillStyle = '#5ad8ff'; g.fillRect(0, 0, 16, H); g.fillStyle = 'rgba(235,245,255,.9)'; g.fillRect(16, 0, 10, H); // đầu cơ phát sáng
+    g.restore(); return c;
   }
 
   // ================= MÈO (linh vật riêng của game) =================
@@ -383,11 +370,13 @@
     }
     g.restore(); g.globalAlpha = 1;
   }
+  const GL_PINK = ['rgba(255,150,205,.8)', 'rgba(255,80,170,0)']; let GL = GL_PINK;
+  const GL_GAL = ['rgba(170,200,255,.8)', 'rgba(120,80,255,0)'];
   const GLOW = {};
   function glowImg(c0, c1) { const key = c0 + c1; if (GLOW[key]) return GLOW[key]; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, c0); gr.addColorStop(1, c1); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return (GLOW[key] = c); }
   function glow(g, x, y, r, c0, c1) { g.drawImage(glowImg(c0, c1), x - r, y - r, r * 2, r * 2); }
   function glint(g, x, y, r, a) {
-    g.save(); g.translate(x, y); g.globalAlpha = a; glow(g, 0, 0, r * .9, 'rgba(255,150,205,.8)', 'rgba(255,80,170,0)');
+    g.save(); g.translate(x, y); g.globalAlpha = a; glow(g, 0, 0, r * .9, GL[0], GL[1]);
     g.fillStyle = '#fff'; for (const [sx, sy] of [[1, .07], [.07, 1]]) { g.beginPath(); g.moveTo(-r * sx, 0); g.quadraticCurveTo(0, -r * sy, r * sx, 0); g.quadraticCurveTo(0, r * sy, -r * sx, 0); g.fill(); } g.restore();
   }
   // lấp lánh nở chậm dọc thân cơ (như kim cương bắt sáng); kéo lực: nhiều và to hơn
@@ -446,55 +435,101 @@
       g.strokeStyle = z > 0 ? c2 : c1; const wd = (8 + 8 * Math.abs(Math.sin(ph))) * (.35 + .65 * (tp - .5) * 2); g.globalAlpha = fade * .16; g.lineWidth = wd * 2.6; g.beginPath(); g.moveTo(x, y0); g.lineTo(x + 12, y1); g.stroke(); g.globalAlpha = fade * (.55 + .4 * Math.abs(z)); g.lineWidth = wd; g.stroke(); if (z > .3) { g.strokeStyle = '#ffffff'; g.globalAlpha = fade * z * .7; g.lineWidth = wd * .25; g.beginPath(); g.moveTo(x, y0 - wd * .25); g.lineTo(x + 12, y1 - wd * .25); g.stroke(); } }
     g.globalAlpha = 1;
   }
-  function fxCosmic(layer) { return (g, s, t, sc, K, o) => {
-    const pw = (o && o.power) || 0, sp = 1 + pw * 1.6, eq = o && o.equipT != null ? Math.min(1, o.equipT / 1300) : 1;
-    const cat = catState(t + 2500, sp, { cx: 1000, ax: 760, r: 160, turns: 2, period: 6800, flyFrac: .72, perchX: 1100, perchY: 80 });
-    if (eq < 1) { cat.x = 1830 + (cat.x - 1830) * eq; cat.y *= eq; }
+  // ================= MÈO VŨ TRỤ · GALAXY =================
+  // thân cơ là ống năng lượng trong suốt có dòng sức mạnh chảy bên trong; đuôi là thiên hà xoắn ốc
+  const GX = 1856, GAL = ['#ffffff', '#ffd6f6', '#ff6ad5', '#a35cff', '#4b6bff', '#2ad1ff'];
+  const hw2 = (x) => half(x) * 1.35; // ống năng lượng to hơn thân cơ thường một chút
+  function tubePath(g, k) { g.beginPath(); g.moveTo(26, -hw2(26) * k); for (let x = 26; x <= 1760; x += 20) g.lineTo(x, -hw2(x) * k); for (let x = 1760; x >= 26; x -= 20) g.lineTo(x, hw2(x) * k); g.closePath(); }
+  function tubeGlow(g, t) { // quầng sáng ngoài ống
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 7; i++) { const k = 1.15 + i * .36; tubePath(g, k); g.fillStyle = i < 2 ? '#7fd0ff' : i < 4 ? '#ff6ad5' : '#7a3cff'; g.globalAlpha = .045 * (.85 + .15 * Math.sin(t / 600)); g.fill(); } // quầng mềm nhiều lớp
+    g.restore(); g.globalAlpha = 1;
+  }
+  function energyShaft(g, t) {
+    g.save(); tubePath(g, 1); g.clip();
+    // lòng ống: kính trong suốt, mép đậm, giữa trong
+    const vg2 = g.createLinearGradient(0, -20, 0, 20); vg2.addColorStop(0, 'rgba(150,120,255,.55)'); vg2.addColorStop(.3, 'rgba(60,40,160,.18)'); vg2.addColorStop(.5, 'rgba(40,30,120,.08)'); vg2.addColorStop(.7, 'rgba(60,40,160,.18)'); vg2.addColorStop(1, 'rgba(120,80,255,.55)');
+    g.fillStyle = vg2; g.fillRect(0, -24, 1780, 48);
+    g.globalCompositeOperation = 'lighter';
+    // các dải năng lượng uốn lượn chảy về đầu cơ
+    const cols = ['#ff4fd8', '#4fc8ff', '#a35cff', '#ff9ef0', '#2ad1ff'];
+    for (let k = 0; k < 5; k++) { g.strokeStyle = cols[k]; g.globalAlpha = .55; g.lineCap = 'round';
+      g.beginPath(); for (let x = 26; x <= 1760; x += 14) { const hw = hw2(x), y = Math.sin(x / (90 + k * 23) + t / (380 + k * 70) + k * 1.7) * hw * .62; x === 26 ? g.moveTo(x, y) : g.lineTo(x, y); }
+      g.lineWidth = 2.4 + k * .8; g.stroke(); }
+    // xung năng lượng sáng chạy dọc ống
+    for (let i = 0; i < 3; i++) { const x = 1760 - ((t / 2200 + i / 3) % 1) * 1760; g.globalAlpha = .9; glow(g, x, 0, 46, 'rgba(255,255,255,.75)', 'rgba(120,80,255,0)'); }
+    // hạt sáng trôi trong ống
+    for (let i = 0; i < 46; i++) { const x = 1760 - ((t / (3000 + (i % 7) * 300) + i * .137) % 1) * 1740, hw = hw2(x), y = Math.sin(i * 12.9 + t / 700) * hw * .7;
+      g.globalAlpha = .6 + .4 * Math.sin(t / 200 + i); g.fillStyle = i % 3 ? '#ffffff' : GAL[2 + (i % 4)]; g.beginPath(); g.arc(x, y, 1.3 + (i % 3) * .7, 0, TAU); g.fill(); }
+    // lõi sáng trắng xanh
+    g.globalAlpha = 1; const lg = g.createLinearGradient(0, 0, 1760, 0); lg.addColorStop(0, 'rgba(220,250,255,.95)'); lg.addColorStop(.5, 'rgba(200,170,255,.8)'); lg.addColorStop(1, 'rgba(255,170,240,.9)');
+    g.strokeStyle = lg; g.lineWidth = 2.6; g.beginPath(); g.moveTo(26, 0); g.lineTo(1760, 0); g.stroke();
+    g.restore();
+    // viền kính + vệt bóng phía trên
+    g.save(); tubePath(g, 1); g.strokeStyle = 'rgba(190,225,255,.7)'; g.lineWidth = 1.4; g.stroke();
+    g.globalCompositeOperation = 'lighter'; g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2; g.beginPath(); for (let x = 60; x <= 1720; x += 20) { const y = -hw2(x) * .62; x === 60 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); g.restore();
+  }
+  function funnel(g, t) { // phễu sáng nối đuôi ống vào lõi thiên hà
+    g.save(); g.globalCompositeOperation = 'lighter'; const x0 = 1740, x1 = GX - 20, h0 = hw2(x0);
+    const lg = g.createLinearGradient(x0, 0, x1, 0); lg.addColorStop(0, 'rgba(180,150,255,.55)'); lg.addColorStop(1, 'rgba(255,240,250,.95)');
+    g.fillStyle = lg; g.beginPath(); g.moveTo(x0, -h0); g.quadraticCurveTo((x0 + x1) / 2, -h0 * .55, x1, -4); g.lineTo(x1, 4); g.quadraticCurveTo((x0 + x1) / 2, h0 * .55, x0, h0); g.closePath(); g.fill();
+    for (let i = 0; i < 8; i++) { const f = (t / 900 + i / 8) % 1, x = x0 + f * (x1 - x0); g.globalAlpha = Math.sin(f * Math.PI); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, Math.sin(i * 3 + t / 300) * h0 * (1 - f) * .6, 2, 0, TAU); g.fill(); }
+    g.restore(); g.globalAlpha = 1;
+  }
+  function galaxy(g, t, front) { // thiên hà xoắn ốc ở đuôi, nghiêng 3D, xoay chậm
+    const R = 128, rot = t / 5200;
+    g.save(); g.translate(GX, 0); g.scale(1, .78); g.globalCompositeOperation = 'lighter';
+    if (!front) { glow(g, 0, 0, R * 2.1, 'rgba(160,90,255,.45)', 'rgba(40,20,120,0)'); glow(g, 0, 0, R * 1.3, 'rgba(255,110,220,.35)', 'rgba(120,60,255,0)'); g.restore(); return; }
+    for (let arm = 0; arm < 3; arm++) for (let i = 0; i < 90; i++) { const q = i / 90, a = rot + arm * TAU / 3 + q * 4.2, r = 10 + q * R, wob = Math.sin(i * 7.7 + arm) * 7 * q;
+      const x = Math.cos(a) * (r + wob), y = Math.sin(a) * (r + wob); g.globalAlpha = (1 - q) * .85 + .15;
+      g.fillStyle = q < .2 ? GAL[0] : q < .45 ? GAL[1 + (i % 2)] : q < .7 ? GAL[3] : GAL[4 + (i % 2)]; g.beginPath(); g.arc(x, y, (1 - q) * 3.2 + 1, 0, TAU); g.fill(); }
+    g.globalAlpha = 1; glow(g, 0, 0, 42 * (1 + .08 * Math.sin(t / 500)), 'rgba(255,250,235,.95)', 'rgba(255,120,230,0)');
+    for (let i = 0; i < 6; i++) { const a = rot * 2 + i * 1.1, d = 30 + (i * 17) % 70; glint(g, Math.cos(a) * d, Math.sin(a) * d, 9 + 5 * Math.sin(t / 300 + i), .6 + .4 * Math.sin(t / 400 + i)); }
+    g.restore(); g.globalAlpha = 1;
+  }
+  function galStream(g, t, front) { // sao nhỏ xoắn quanh ống, có vệt
+    const n = 22; for (let i = 0; i < n; i++) { const f0 = (t / 6800 + i / n) % 1;
+      for (let j = 4; j >= 0; j--) { const f = f0 - j * .012; if (f < 0) continue; const x = 1690 - f * 1660, a = f * TAU * 4 + i * 2.3, z = Math.cos(a); if ((z >= 0) !== front) continue;
+        const tp = taper(x), y = Math.sin(a) * 52 * tp, fade = Math.min(1, f * 6, (1 - f) * 5), r = (j ? 3 - j * .4 : 6) * (1 + .3 * z) * tp;
+        g.globalAlpha = fade * (j ? .35 : 1) * (front ? 1 : .55);
+        if (j) { g.fillStyle = GAL[2 + (i % 4)]; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); } else { glow(g, x, y, r * 3, 'rgba(200,180,255,.85)', 'rgba(90,60,255,0)'); star(g, x, y, r * 1.3, 4, .35); g.fillStyle = '#fff'; g.fill(); } } }
+    g.globalAlpha = 1;
+  }
+  function fxCosmic(layer) { return (g, s, t, sc, K, o) => { GL = GL_GAL; try { fxCosmicBody(layer, g, s, t, sc, K, o); } finally { GL = GL_PINK; } }; }
+  function fxCosmicBody(layer, g, s, t, sc, K, o) {
+    const pw = .65, eq = o && o.equipT != null ? Math.min(1, o.equipT / 1600) : 1;
+    const O = { cx: 1000, ax: 720, r: 170, turns: 1.5, period: 11000, flyFrac: .72, perchX: 1220, perchY: 96 };
+    { const m = g.getTransform(); O.perchY = (m.d >= 0 ? 1 : -1) * 96; }
+    const cat = catState(t + 4000, 1, O), prev = catState(t + 3960, 1, O);
+    if (eq < 1) { cat.x = 1900 + (cat.x - 1900) * eq; cat.y *= eq; }
     const P = pool(K), dt = Math.min(50, t - (P.last || t)) / 16.67;
-    // 2 hành tinh nhỏ quay quanh cây cơ
-    const planets = [0, 1].map((i) => { const p = t / (5200 + i * 1700) * sp + i * .5, th = TAU * p; return { x: 520 + i * 820 + Math.sin(th * .5) * 120, y: Math.sin(th) * (54 + i * 10), z: Math.cos(th), r: i ? 11 : 14, c: i ? ['#ffd34a', '#ff8a2a'] : ['#7fd8ff', '#3a6cff'], ring: !i }; });
-    const drawPlanet = (q) => { const gr = g.createRadialGradient(q.x - q.r * .4, q.y - q.r * .4, 1, q.x, q.y, q.r); gr.addColorStop(0, '#fff'); gr.addColorStop(.3, q.c[0]); gr.addColorStop(1, q.c[1]); g.fillStyle = gr; g.beginPath(); g.arc(q.x, q.y, q.r, 0, TAU); g.fill();
-      if (q.ring) { g.strokeStyle = 'rgba(255,230,160,.8)'; g.lineWidth = 2.4; g.beginPath(); g.ellipse(q.x, q.y, q.r * 1.9, q.r * .55, -.35, 0, TAU); g.stroke(); } };
+    if (layer === 'back') {
+      const m = g.getTransform(), k = Math.hypot(m.a, m.b) || 1, cvx = cat.x - prev.x, cvy = cat.y - prev.y, vx = (m.a * cvx + m.c * cvy) / k, vy = (m.b * cvx + m.d * cvy) / k;
+      const want = cat.pose === 'sit' ? (P.dir || -1) : (vx > .3 ? 1 : vx < -.3 ? -1 : (P.dir || -1)); P.dir = P.dir == null ? want : P.dir + (want - P.dir) * Math.min(1, .07 * dt);
+      const wb = cat.pose === 'sit' ? 0 : Math.max(-.45, Math.min(.45, vy * .05)) * Math.sign(P.dir || 1); P.bank = P.bank == null ? wb : P.bank + (wb - P.bank) * Math.min(1, .08 * dt);
+    }
+    const dir = Math.sign(P.dir || -1) * Math.max(.18, Math.abs(P.dir || 1)), bank = P.bank || 0, cs = 3.3 * (1 + .2 * cat.z);
     if (layer === 'back') {
       P.last = t;
-      g.save(); g.globalCompositeOperation = 'lighter';
-      const ag = g.createLinearGradient(0, 0, W, 0); ag.addColorStop(0, 'rgba(120,90,255,' + (.15 + pw * .4) + ')'); ag.addColorStop(.5, 'rgba(255,90,200,.18)'); ag.addColorStop(1, 'rgba(255,200,80,.25)');
-      g.fillStyle = ag; g.beginPath(); g.ellipse(W / 2, 0, W / 2 + 40, 40 + pw * 40, 0, 0, TAU); g.fill();
-      // xoáy thiên hà mờ phía sau báng cơ
-      g.save(); g.translate(1450, 0); g.rotate(t / 3000 * sp); for (let a = 0; a < 3; a++) { g.rotate(TAU / 3); g.beginPath(); for (let r = 0; r < 90; r += 4) { const th = r / 22; g.lineTo(Math.cos(th) * r * 1.6, Math.sin(th) * r * .6); } g.strokeStyle = 'rgba(200,170,255,.22)'; g.lineWidth = 6; g.stroke(); } g.restore();
-      g.restore();
-      planets.filter((q) => q.z < 0).forEach(drawPlanet);
-      if (cat.z < 0) drawCat(g, cat.x, cat.y, 2.5 * (1 + .18 * cat.z), t, COSMIC_CAT, cat.dir, cat.pose, 1.3);
+      tubeGlow(g, t); galaxy(g, t, false);
+      g.save(); g.globalCompositeOperation = 'lighter'; galStream(g, t, false); g.restore();
+      g.save(); g.globalCompositeOperation = 'lighter'; glow(g, cat.x, cat.y, 34 * cs, 'rgba(170,140,255,.45)', 'rgba(90,60,255,0)'); g.restore();
+      if (cat.z < 0) drawCat(g, cat.x, cat.y, cs, t, COSMIC_CAT, dir, cat.pose, 0, bank);
       return;
     }
+    energyShaft(g, t); funnel(g, t);
     g.save(); g.globalCompositeOperation = 'lighter';
-    // chòm sao dọc thân: các điểm sáng nối nhau, nhấp nháy
-    const S = [[180, -14], [300, 10], [420, -6], [560, 12], [690, -12], [860, 6], [1020, -10], [1180, 12], [1340, -8], [1520, 10], [1660, -12]];
-    g.strokeStyle = 'rgba(200,220,255,.35)'; g.lineWidth = 1.4; g.beginPath(); S.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
-    S.forEach(([x, y], i) => { const tw = .5 + .5 * Math.sin(t / 280 + i * 1.9); g.globalAlpha = tw; star(g, x, y, 5 + 4 * tw, 4, .3); g.fillStyle = i % 3 ? '#ffffff' : '#ffd34a'; g.fill(); });
-    g.globalAlpha = 1;
-    // sao băng
-    const sh = (t / 2600) % 1; if (sh < .35) { const k = sh / .35, x = 1900 - k * 1500, y = -70 + k * 40; const lg = g.createLinearGradient(x, y, x + 160, y - 30); lg.addColorStop(0, 'rgba(255,255,255,' + (1 - k) + ')'); lg.addColorStop(1, 'rgba(255,255,255,0)'); g.strokeStyle = lg; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 160, y - 30); g.stroke(); }
-    // bụi sao vàng từ mèo
-    if (Math.random() < .7 * dt) P.b.push({ x: cat.x + 26 * cat.dir, y: cat.y + 6, vx: (Math.random() - .5) * .9, vy: (Math.random() - .5) * .6, r: Math.random() * TAU, vr: .05, l: 1, dl: .02, s: 2 + Math.random() * 3 });
-    if (Math.random() < (.15 + pw * .4) * dt) P.a.push({ x: 120 + Math.random() * 1760, y: (Math.random() - .5) * 60, vx: 0, vy: 0, r: 0, l: 1, dl: .02, s: 2 + Math.random() * 3 });
-    stepParts(P.a, dt, 40); stepParts(P.b, dt, 80);
-    P.a.forEach((p) => { g.globalAlpha = Math.sin(p.l * Math.PI); star(g, p.x, p.y, p.s * 1.6, 4, .25); g.fillStyle = '#cfe0ff'; g.fill(); });
-    P.b.forEach((p) => { g.globalAlpha = p.l; g.save(); g.translate(p.x, p.y); g.rotate(p.r); star(g, 0, 0, p.s, 5); g.fillStyle = p.l > .5 ? '#ffe58a' : '#ffb04a'; g.fill(); g.restore(); });
-    g.globalAlpha = 1;
-    // trăng ở đuôi toả sáng
-    const mg = g.createRadialGradient(1830, 0, 0, 1830, 0, 50 + pw * 20); mg.addColorStop(0, 'rgba(255,230,140,.7)'); mg.addColorStop(1, 'rgba(255,200,60,0)'); g.fillStyle = mg; g.beginPath(); g.arc(1830, 0, 50 + pw * 20, 0, TAU); g.fill();
-    // khi kéo lực: thiên hà xoáy dồn về đầu cơ
-    if (pw > .05) { g.save(); g.translate(10, 0); g.rotate(-t / 400 * sp); const R = 16 + pw * 46; for (let a = 0; a < 3; a++) { g.rotate(TAU / 3); g.beginPath(); for (let r = 0; r < R; r += 2) { const th = r / (R / 3); g.lineTo(Math.cos(th) * r, Math.sin(th) * r); } g.strokeStyle = 'rgba(255,220,140,' + (.3 + pw * .6) + ')'; g.lineWidth = 3; g.stroke(); }
-      const cg = g.createRadialGradient(0, 0, 0, 0, 0, R * .6); cg.addColorStop(0, 'rgba(255,255,255,' + (.4 + pw * .5) + ')'); cg.addColorStop(1, 'rgba(160,120,255,0)'); g.fillStyle = cg; g.beginPath(); g.arc(0, 0, R * .6, 0, TAU); g.fill(); g.restore(); }
-    g.restore();
-    planets.filter((q) => q.z >= 0).forEach(drawPlanet);
-    if (cat.z >= 0) drawCat(g, cat.x, cat.y, 2.5 * (1 + .18 * cat.z), t, COSMIC_CAT, cat.dir, cat.pose, 1.3);
-  }; }
+    galStream(g, t, true); sparkleField(g, t, pw);
+    if (Math.random() < .6 * dt) P.b.push({ x: cat.x + 30 * Math.sign(dir), y: cat.y + 14, vx: (Math.random() - .5) * .5, vy: (Math.random() - .3) * .4, r: 0, l: 1, dl: .014, s: 2.5 + Math.random() * 3.5 });
+    stepParts(P.b, dt, 110); P.b.forEach((p, i) => { g.globalAlpha = p.l; star(g, p.x, p.y, p.s, 4, .35); g.fillStyle = GAL[1 + (i % 5)]; g.fill(); });
+    g.globalAlpha = 1; g.restore();
+    galaxy(g, t, true);
+    if (cat.z >= 0) drawCat(g, cat.x, cat.y, cs, t, COSMIC_CAT, dir, cat.pose, 0, bank);
+  }
 
   const CUES = [
     { id: 'lm-pink', name: 'Meow Meow', en: 'Angel Cat · Pink Fantasy', tier: 4, limited: true, st: { f: 9, a: 9, s: 9 }, color: '#ff6fb0', sprite: spritePink, back: fxPink('back'), front: fxPink('front') },
-    { id: 'lm-cosmic', name: 'Mèo Vũ Trụ', en: 'Cosmic Cat · Galaxy Gold', tier: 4, limited: true, st: { f: 9, a: 9, s: 9 }, color: '#ffd34a', sprite: spriteCosmic, back: fxCosmic('back'), front: fxCosmic('front') },
+    { id: 'lm-cosmic', name: 'Mèo Vũ Trụ', en: 'Cosmic Cat · Galaxy Flow', tier: 4, limited: true, st: { f: 9, a: 9, s: 9 }, color: '#ffd34a', sprite: spriteCosmic, back: fxCosmic('back'), front: fxCosmic('front') },
   ];
   const SPR = new Map();
   const sprite = (s) => { let c = SPR.get(s.id); if (!c) { c = s.sprite(); SPR.set(s.id, c); } return c; };

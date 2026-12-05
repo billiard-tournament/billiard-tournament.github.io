@@ -914,6 +914,8 @@
   seg($('pTable'), G.TABLES, () => PR.table, (i) => { PR.table = i; renderDrills(); }, tableHtml);
   // chọn cơ bằng hình cây cơ thật: 1 nút hiện cơ đang chọn, bấm vào mở danh sách cơ
   let cpDone = null;
+  // trang bị cơ: lưu vào hồ sơ để mọi chế độ dùng luôn, không cần chọn lại
+  function equip(i) { if (PF.cue() !== i) PF.setCue(i); }
   function cueSeg(el, get, set) {
     const own = PF.ownedCues(); if (!own.includes(get())) set(own.includes(PF.cue()) ? PF.cue() : own[0]);
     const paint = () => { const c = G.CUES[get()]; el.classList.add('cuepk'); el.innerHTML = '<button class="cpbtn" type="button"' + (c.chest ? ' style="--rc:' + window.BTCues.TIER_COL[c.chest.tier] + '"' : '') + '><img src="' + c.src + '" alt=""><span><b>' + c.name + '</b><small>Cấp ' + (PF.cueLv(get()) + 1) + ' · bấm để đổi cơ</small></span><i>›</i></button>'; };
@@ -942,7 +944,7 @@
     [...$('pGrid').children].forEach((el) => D.preview(el.querySelector('canvas'), D.byId(el.dataset.id), G.TABLES[PR.table].felt, G.COL));
   }
   $('pGrid').onclick = (e) => { const b = e.target.closest('.dcard'); if (b) startDrill(D.byId(b.dataset.id)); };
-  function openPractice() { PR.group = myGroup(); PR.cue = PF.cue(); cueSeg($('pCue'), () => PR.cue, (i) => { PR.cue = i; }); renderTabs(); renderDrills(); show('sPractice'); }
+  function openPractice() { PR.group = myGroup(); PR.cue = PF.cue(); cueSeg($('pCue'), () => PR.cue, (i) => { PR.cue = i; equip(i); }); renderTabs(); renderDrills(); show('sPractice'); }
   let curDrill = null;
   function startDrill(d) {
     curDrill = d;
@@ -985,7 +987,7 @@
   const myName = () => PF.name();
   $('mHost').onclick = () => openRoom('host');
   $('mJoin').onclick = () => { $('joinErr').textContent = ''; $('joinStatus').textContent = ''; show('sJoin'); $('joinCode').focus(); };
-  $('mLocal').onclick = () => { $('ln0').value = store('bt-ln0') || myName(); $('ln1').value = store('bt-ln1') || ''; L.cues = [PF.cue(), PF.cue()]; cueSeg($('lc0'), () => L.cues[0], (i) => { L.cues[0] = i; }); cueSeg($('lc1'), () => L.cues[1], (i) => { L.cues[1] = i; }); show('sLocal'); };
+  $('mLocal').onclick = () => { $('ln0').value = store('bt-ln0') || myName(); $('ln1').value = store('bt-ln1') || ''; L.cues = [PF.cue(), PF.cue()]; cueSeg($('lc0'), () => L.cues[0], (i) => { L.cues[0] = i; equip(i); }); cueSeg($('lc1'), () => L.cues[1], (i) => { L.cues[1] = i; }); show('sLocal'); };
 
   const L = { race: 5, table: 0, cues: [0, 0] };
   seg($('lRace'), RACES, () => RACES.indexOf(L.race), (i) => { L.race = RACES[i]; }, (r) => 'CHẠM ' + r);
@@ -1009,7 +1011,7 @@
   $('betIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('bBetSet').click(); });
   const funds = () => { if (link) link.send({ t: 'funds', coins: PF.get().coins }); };
   function betOk() { return !R.bet || (PF.get().coins >= R.bet && R.peerCoins >= R.bet); }
-  const buildRoomCue = () => cueSeg($('oCue'), () => R.myCue, (i) => { R.myCue = i; if (link) link.send({ t: 'cue', cue: i, lv: PF.cueLv(i) }); });
+  const buildRoomCue = () => cueSeg($('oCue'), () => R.myCue, (i) => { R.myCue = i; equip(i); if (link) link.send({ t: 'cue', cue: i, lv: PF.cueLv(i) }); });
 
   function roomUI() {
     const me = role === 'host' ? 0 : 1;
