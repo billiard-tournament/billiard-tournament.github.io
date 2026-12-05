@@ -491,7 +491,25 @@
     for (let i = 0; i < 8; i++) { const f = (t / 900 + i / 8) % 1, x = x0 + f * (x1 - x0); g.globalAlpha = Math.sin(f * Math.PI); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, Math.sin(i * 3 + t / 300) * h0 * (1 - f) * .6, 2, 0, TAU); g.fill(); }
     g.restore(); g.globalAlpha = 1;
   }
-  // đuôi cơ: DÒNG CHẢY THỜI GIAN - mặt đồng hồ ánh sáng nhiều vòng xoay ngược chiều, kim chạy, hạt thời gian chảy xoáy vào tâm
+  function plume(g, t, front) { // năng lượng tuôn ra khỏi đuôi ống, toả rộng, mờ dần rồi biến mất
+    const x0 = 1746, L = 380, h0 = hw2(x0);
+    g.save(); g.globalCompositeOperation = 'lighter';
+    if (!front) { // làn khói sáng mềm: các đốm quầng to dần, nhạt dần về cuối
+      for (let i = 0; i < 14; i++) { const f = i / 13, x = x0 + f * L * .9, r = h0 * 1.6 + f * 95, a = Math.pow(1 - f, 1.4) * .5, w = Math.sin(t / 700 + i) * f * 10;
+        glow(g, x, w, r, i % 2 ? 'rgba(150,120,255,' + a.toFixed(3) + ')' : 'rgba(255,120,225,' + (a * .8).toFixed(3) + ')', 'rgba(60,40,160,0)'); }
+      g.restore(); return; }
+    // lõi sáng kéo dài ra rồi tắt dần
+    const cg = g.createLinearGradient(x0, 0, x0 + L * .7, 0); cg.addColorStop(0, 'rgba(255,240,255,.95)'); cg.addColorStop(.4, 'rgba(200,170,255,.5)'); cg.addColorStop(1, 'rgba(120,200,255,0)');
+    g.strokeStyle = cg; g.lineWidth = 3; g.beginPath(); g.moveTo(x0, 0); g.lineTo(x0 + L * .7, 0); g.stroke();
+    // hai dải năng lượng uốn lượn tách ra, mờ dần
+    for (let k = 0; k < 2; k++) { g.beginPath(); for (let i = 0; i <= 40; i++) { const f = i / 40, x = x0 + f * L * .85, y = (k ? 1 : -1) * f * h0 * 2.2 + Math.sin(f * 9 - t / 420 + k * 2) * (4 + f * 22); i ? g.lineTo(x, y) : g.moveTo(x, y); }
+      const wg = g.createLinearGradient(x0, 0, x0 + L * .85, 0); wg.addColorStop(0, k ? 'rgba(90,220,255,.85)' : 'rgba(255,110,220,.85)'); wg.addColorStop(1, 'rgba(120,100,255,0)'); g.strokeStyle = wg; g.lineWidth = 3.2; g.stroke(); }
+    // hạt năng lượng tuôn ra, toả rộng, nhỏ dần rồi tan
+    for (let i = 0; i < 80; i++) { const f = (t / (1500 + (i % 5) * 220) + i * .0127 * 7) % 1, e = Math.pow(f, .8), x = x0 + e * L, y = Math.sin(i * 7.31) * (h0 * .6 + e * 70) + Math.sin(t / 380 + i) * e * 10, a = Math.pow(1 - f, 1.6);
+      g.globalAlpha = a; g.fillStyle = i % 4 === 0 ? '#ffffff' : GAL[2 + (i % 4)]; g.beginPath(); g.arc(x, y, (3.4 - e * 2.2) + (i % 3) * .7, 0, TAU); g.fill(); if (i % 6 === 0) glow(g, x, y, 10 * (1 - e) + 4, 'rgba(220,200,255,.7)', 'rgba(120,80,255,0)'); }
+    g.globalAlpha = 1; g.restore();
+  }
+  // (cũ) đuôi cơ: DÒNG CHẢY THỜI GIAN - mặt đồng hồ ánh sáng nhiều vòng xoay ngược chiều, kim chạy, hạt thời gian chảy xoáy vào tâm
   function galaxy(g, t, front) {
     const R = 120;
     g.save(); g.translate(GX, 0); { const m = g.getTransform(), k = Math.hypot(m.a, m.b); g.setTransform(k, 0, 0, k, m.e, m.f); } // luôn thẳng đứng trên màn hình
@@ -554,20 +572,19 @@
     const dir = Math.sign(P.dir || -1) * Math.max(.18, Math.abs(P.dir || 1)), bank = P.bank || 0, cs = 3.3 * (1 + .2 * cat.z);
     if (layer === 'back') {
       P.last = t;
-      tubeGlow(g, t); galaxy(g, t, false);
+      tubeGlow(g, t); plume(g, t, false);
       g.save(); g.globalCompositeOperation = 'lighter'; galStream(g, t, false); g.restore();
       return;
     }
-    energyShaft(g, t); funnel(g, t); timeRipples(g, t);
+    energyShaft(g, t); plume(g, t, true); timeRipples(g, t);
     g.save(); g.globalCompositeOperation = 'lighter';
     galStream(g, t, true); sparkleField(g, t, pw);
     g.globalAlpha = 1; g.restore();
-    galaxy(g, t, true);
   }
 
   const CUES = [
     { id: 'lm-pink', name: 'Meow Meow', en: 'Angel Cat · Pink Fantasy', tier: 4, limited: true, st: { f: 9, a: 9, s: 9 }, color: '#ff6fb0', sprite: spritePink, back: fxPink('back'), front: fxPink('front') },
-    { id: 'lm-cosmic', name: 'Mèo Vũ Trụ', en: 'Galaxy · Dòng Chảy Thời Gian', tier: 4, limited: true, st: { f: 9, a: 9, s: 9 }, color: '#ffd34a', sprite: spriteCosmic, back: fxCosmic('back'), front: fxCosmic('front') },
+    { id: 'lm-cosmic', name: 'Dòng Chảy Thời Gian', en: 'Galaxy · Time Flow', tier: 4, limited: true, st: { f: 9, a: 9, s: 9 }, color: '#ffd34a', sprite: spriteCosmic, back: fxCosmic('back'), front: fxCosmic('front') },
   ];
   const SPR = new Map();
   const sprite = (s) => { let c = SPR.get(s.id); if (!c) { c = s.sprite(); SPR.set(s.id, c); } return c; };
