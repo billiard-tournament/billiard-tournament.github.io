@@ -553,8 +553,8 @@
       const own = PF.ownedCues().sort((a, b) => rankOf(b) - rankOf(a));
       if (bagSel == null || !own.includes(bagSel)) bagSel = PF.cue();
       const TCOL = window.BTCues.TIER_COL, TN = window.BTCues.TIERS;
-      const kindOf = (c) => c.chest ? '<span style="color:' + TCOL[c.chest.tier] + '">' + TN[c.chest.tier] + '</span> · Hòm ' + PF.CHESTS.find((h) => h.id === c.chest.theme).name : c.carbon ? 'Carbon' : c.price ? 'Gỗ' : 'Mặc định';
-      const canSell = (i) => i && PF.cue() !== i;
+      const kindOf = (c) => c.chest ? '<span style="color:' + TCOL[c.chest.tier] + '">' + TN[c.chest.tier] + '</span> · ' + (c.chest.lim ? 'Quà Admin' : 'Hòm ' + PF.CHESTS.find((h) => h.id === c.chest.theme).name) : c.carbon ? 'Carbon' : c.price ? 'Gỗ' : 'Mặc định';
+      const canSell = (i) => i && PF.cue() !== i && !PF.isLim(i);
       if (bagMulti) { [...bagMulti].forEach((i) => { if (!own.includes(i) || !canSell(i)) bagMulti.delete(i); }); }
       grid.classList.toggle('multi', !!bagMulti);
       grid.innerHTML = own.map((i) => { const c = G.CUES[i], lv = PF.cueLv(i), cp = PF.copies(i); return '<button class="bcell' + (c.chest ? ' ckc t' + c.chest.tier : '') + (bagMulti ? (bagMulti.has(i) ? ' pick' : '') + (canSell(i) ? '' : ' nosell') : i === bagSel ? ' sel' : '') + '" data-i="' + i + '"' + (c.chest ? ' style="--rc:' + TCOL[c.chest.tier] + '"' : '') + '><span class="lvb">CẤP ' + (lv + 1) + (cp ? ' · +' + cp : '') + '</span>' + (PF.cue() === i ? '<span class="eq">ĐANG DÙNG</span>' : '') + '<div class="ci"><img src="' + c.src + '" alt=""></div><b>' + c.name + '</b><small>' + kindOf(c) + '</small></button>'; }).join('');
@@ -569,10 +569,10 @@
       det.innerHTML = '<div class="bimg' + (c.chest && c.chest.tier >= 2 ? ' fxcue' : '') + '">' + (c.chest && c.chest.tier >= 2 ? '<canvas class="bagcv" data-ci="' + i + '"></canvas>' : '<img src="' + c.src + '" alt="">') + '</div><h3>' + c.name + '</h3><div class="sub">' + kindOf(c) + ' · Cấp ' + (lv + 1) + '/' + (PF.CUE_MAX_LV + 1) + '</div>' +
         '<div class="lvdots">' + Array.from({ length: PF.CUE_MAX_LV + 1 }, (_, k) => '<i class="' + (k <= lv ? 'on' : '') + '"></i>').join('') + '</div>' + statBars(i, lv, true) +
         (ckc && !max ? '<div class="cpbar"><div><b style="width:' + Math.min(100, cp / need * 100) + '%"></b></div><span>Bản trùng ' + cp + '/' + need + ' để lên cấp ' + (lv + 2) + '</span></div>' : '') +
-        '<div class="note">Lực: đánh mạnh hơn · Ngắm: vạch hướng dài hơn · Xoáy: xoáy, effe ăn hơn' + (ckc ? '. Cơ hòm lên cấp bằng bản trùng khi mở hòm ra lại cây này.' : '') + '</div>' +
+        '<div class="note">Lực: đánh mạnh hơn · Ngắm: vạch hướng dài hơn · Xoáy: xoáy, effe ăn hơn' + (PF.isLim(i) ? '. Cơ Limited chỉ có khi được Admin tặng, luôn ở cấp tối đa.' : ckc ? '. Cơ hòm lên cấp bằng bản trùng khi mở hòm ra lại cây này.' : '') + '</div>' +
         (PF.cue() === i ? '<span class="sbadge on">ĐANG DÙNG</span>' : '<button class="btn blue" data-act="use">DÙNG CƠ NÀY</button>') +
         (max ? '<span class="sbadge max">ĐÃ ĐẠT CẤP TỐI ĐA</span>' : ckc ? '<button class="btn up" data-act="up"' + (cp < need ? ' disabled' : '') + '>NÂNG LÊN CẤP ' + (lv + 2) + ' · DÙNG ' + need + ' BẢN</button>' : '<button class="btn up" data-act="up">NÂNG LÊN CẤP ' + (lv + 2) + ' · ' + coinSvg + ' ' + vn(PF.upgradeCost(i, c.price)) + '</button>') +
-        '<div class="row2">' + (i && PF.cue() !== i ? '<button class="btn ghost sell" data-act="sell">BÁN · ' + coinSvg + ' ' + vn(sp) + '</button>' : '') + (own.length > 1 ? '<button class="btn ghost sell" data-act="multi">BÁN NHIỀU</button>' : '') + '</div>';
+        '<div class="row2">' + (i && PF.cue() !== i && !PF.isLim(i) ? '<button class="btn ghost sell" data-act="sell">BÁN · ' + coinSvg + ' ' + vn(sp) + '</button>' : '') + (own.length > 1 ? '<button class="btn ghost sell" data-act="multi">BÁN NHIỀU</button>' : '') + '</div>';
       startBagFx();
     } else if (bagTab === 'av') {
       const own = PF.ALL_AVS.filter((a) => PF.ownsAv(a.k));
@@ -1182,6 +1182,7 @@
   function paintPow(p) { const k = Math.max(0, Math.min(1, p)); powK = k; $('pwf').style.height = k * 88 + '%'; $('pwCue').style.transform = 'translate(-50%,' + k * 88 + '%)'; $('pwHand').style.top = 12 + k * 76 + '%'; $('pwv').textContent = k > 0.005 ? Math.round(k * 100) + '%' : 'LỰC'; }
   // thả tay: thanh lực trượt mượt về vị trí cũ ngay lập tức
   function powBack() { cancelAnimationFrame(powRaf); const k0 = powK, t0 = performance.now(), D = 260; if (k0 <= 0) return; const go = (t) => { const x = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - x, 3); paintPow(k0 * (1 - e)); powRaf = x < 1 && !pwDrag ? requestAnimationFrame(go) : 0; }; powRaf = requestAnimationFrame(go); }
+  G.hooks.powBack = () => { if (!pwDrag) powBack(); };
   G.hooks.spin = (sp) => { $('sd').style.left = 50 + sp[0] * 37.5 + '%'; $('sd').style.top = 50 + sp[1] * 37.5 + '%'; $('spinBigDot').style.left = 50 + sp[0] * 40 + '%'; $('spinBigDot').style.top = 50 + sp[1] * 40 + '%'; };
   G.hooks.rackWon = () => { PF.soloRack(); };
   // ống bi đã rơi: thứ tự theo lúc vào lỗ, có cả bi cái khi rơi lỗ

@@ -65,7 +65,7 @@
   const SPR = new Map();
   function chestSprite(sp) { let c = SPR.get(sp.id); if (!c) { c = window.BTCues.sprite(sp); c.complete = true; c.naturalWidth = c.width; c.src = 'chest:' + sp.id; SPR.set(sp.id, c); } return c; }
   if (window.BTCues) window.BTCues.CUES.forEach((sp, j) => {
-    const TB = [[5, 5, 5], [6, 6, 6], [7, 7, 7], [8, 8, 8]][sp.tier], d = (j * 37) % 3 - 1;
+    const TB = [[5, 5, 5], [6, 6, 6], [7, 7, 7], [8, 8, 8], [9, 9, 9]][sp.tier], d = (j * 37) % 3 - 1;
     const c = { name: sp.name.toUpperCase(), price: 0, chest: sp, theme: sp.theme, tier: sp.tier, st: { f: TB[0] + (d > 0 ? 1 : 0), a: TB[1] + (d < 0 ? 1 : 0), s: TB[2] + (d === 0 ? 1 : 0) } };
     let url = null; Object.defineProperty(c, 'src', { get() { if (!url) { const k = chestSprite(sp), t = document.createElement('canvas'); t.width = 960; t.height = 32; t.getContext('2d').drawImage(k, 0, 0, 960, 32); url = t.toDataURL('image/png'); } return url; } });
     CUES.push(c);
@@ -199,7 +199,9 @@
     const cb = a.n === 0 ? a : c.n === 0 ? c : null;
     if (cb && S.shot.first == null) S.shot.first = (cb === a ? c : a).n;
   }
-  function pot(b, px, py) { b.in = true; b.fall = 1; b.px = px; b.py = py; b.vx = b.vy = b.sx = b.sy = 0; if (S.shot) S.shot.potted.push(b.n); if (!S.potLog.includes(b.n)) S.potLog.push(b.n); hooks.tray && hooks.tray(S); }
+  // cơ LIMITED: hiệu ứng riêng khi bi vào lỗ
+  function limPocket(px, py) { const c = CUES[S.shotCue], L = c && c.chest && c.chest.lim; if (!L || !window.BTLimited || !window.BTLimited.pocket) return; const pk = POCKETS.reduce((a, q) => (Math.hypot(q[0] - px, q[1] - py) < Math.hypot(a[0] - px, a[1] - py) ? q : a)); (S.pfx = S.pfx || []).push({ id: L.id, x: pk[0], y: pk[1], r: pk[2], t0: performance.now() }); }
+  function pot(b, px, py) { limPocket(px, py); b.in = true; b.fall = 1; b.px = px; b.py = py; b.vx = b.vy = b.sx = b.sy = 0; if (S.shot) S.shot.potted.push(b.n); if (!S.potLog.includes(b.n)) S.potLog.push(b.n); hooks.tray && hooks.tray(S); }
 
   // ===================== đánh & luật =====================
   const LAUNCH_SRC = String.raw`function launch(cb, p) {
@@ -222,7 +224,8 @@
     if (S.potLog.includes(0)) { S.potLog = S.potLog.filter((n) => n !== 0); hooks.tray && hooks.tray(S); }
     const cb = cueBall(); if (!cb) return;
     if (p.cx != null) { cb.x = p.cx; cb.y = p.cy; }
-    launch(cb, p);
+    S.shotAt = performance.now(); S.shotCue = S.cues[S.turn]; S.shotXY = [cb.x - Math.cos(p.aim) * R, cb.y - Math.sin(p.aim) * R];
+    launch(cb, p); hooks.powBack && hooks.powBack(); // mọi cú đánh (cả của đối thủ): thanh lực trở về như cũ
     S.aim = p.aim;
     S.shot = { first: null, potted: [], contact: false, rail: false, low: lowest(), shooter: S.turn };
     S.moving = true; S.ballInHand = false; S.kitchen = false; S.isBreak = false; S.power = 0; S.locked = false; S.acc = 0;
@@ -444,7 +447,7 @@
       if (S.power > 0.02) {
         const cb = cueBall();
         const p = Object.assign({ aim: S.aim, power: S.power, spin: S.spin.slice(), cx: cb.x, cy: cb.y }, cueStats(S.turn));
-        S.pending = p; S.cueAnim = 1;
+        S.pending = p; S.cueAnim = 1; hooks.powBack && hooks.powBack();
         if (S.mode === 'online' && hooks.send) hooks.send({ t: 'shot', ...p });
       } else { S.power = 0; hooks.power && hooks.power(0); S.locked = false; sendAim(true); }
     };
@@ -702,6 +705,8 @@
       }
       ctx.drawImage(renderBall(b), b.x - R - 1 / scale, b.y - R - 1 / scale, 2 * R + 2 / scale, 2 * R + 2 / scale);
     }
+    { const c = CUES[S.shotCue], L = c && c.chest && c.chest.lim; if (L && S.shotAt && S.shotXY && window.BTLimited.strike) window.BTLimited.strike(L.id, ctx, S.shotXY[0], S.shotXY[1], performance.now() - S.shotAt, 0.25); }
+    if (S.pfx && S.pfx.length) { const now = performance.now(); S.pfx = S.pfx.filter((f) => now - f.t0 < 2800); S.pfx.forEach((f) => window.BTLimited.pocket(f.id, ctx, f.x, f.y, now - f.t0, f.r * .8, 'tam')); }
     // con trỏ chuột: mức Cao hiện bình thường (cơ đi đúng theo chuột); mức thấp hơn ẩn con trỏ khi ngắm để không lệch với cơ
     {
       const nearCb = S.ballInHand && S.ptr && Math.hypot(S.ptr[0] - cb.x, S.ptr[1] - cb.y) < R * 2.2;
@@ -724,7 +729,7 @@
       if (C.complete && C.naturalWidth) {
         const CS = S.shadows && cueShadow(C); if (CS) { ctx.save(); ctx.translate(tx + 6, ty + 9); ctx.rotate(ang); ctx.globalAlpha = 0.35; ctx.drawImage(CS, -5 - 12, -8 - 12, 480 + 24, 16 + 24); ctx.restore(); }
         const g = octx || ctx; if (octx) { ovClear(); g.setTransform(OV.d * OV.k, 0, 0, OV.d * OV.k, OV.d * OV.x, OV.d * OV.y); OV.dirty = true; }
-        g.save(); g.translate(tx, ty); g.rotate(ang); g.drawImage(C, -5, -8, 480, 16); if (CQ.chest && CQ.chest.tier >= 2) window.BTCues.effects(g, CQ.chest, performance.now(), -5, -8, 0.25); g.restore();
+        g.save(); g.translate(tx, ty); g.rotate(ang); if (CQ.chest && CQ.chest.lim) window.BTLimited.draw(g, CQ.chest.lim, performance.now(), -5, -8, 0.25, { power: S.power }); else { g.drawImage(C, -5, -8, 480, 16); if (CQ.chest && CQ.chest.tier >= 2) window.BTCues.effects(g, CQ.chest, performance.now(), -5, -8, 0.25); } g.restore();
         cueDrawn = true;
       }
     }
@@ -1102,7 +1107,7 @@ onmessage=(e)=>{const {id,balls,cands,low,noise}=e.data;const sc=cands.map(c=>[s
     fit,
     start(cfg) {
       Object.assign(S, { mode: cfg.mode, me: cfg.me || 0, names: cfg.names, cues: cfg.cues, race: cfg.race, table: cfg.table, seed: cfg.seed, firstBreaker: cfg.firstBreaker, aimAid: cfg.aimAid !== false, pathAid: cfg.pathAid !== false, aiSkill: cfg.aiSkill || 0, cueLv: cfg.cueLv || [0, 0], drill: cfg.drill || null, aimSens: cfg.aimSens || S.aimSens || 1, nextBreaker: null });
-      S.score = [0, 0]; S.over = false; S.paused = false; aiReset();
+      S.score = [0, 0]; S.over = false; S.paused = false; S.pfx = []; S.shotAt = 0; aiReset();
       const tb = document.getElementById('tblBg'); if (tb) tb.style.backgroundImage = 'url(' + TABLES[S.table].src + ')';
       fit(); warmLights(); S.edit = false; rack(0); if (cfg.edit) editStart(cfg.edit === true ? null : cfg.edit);
     },

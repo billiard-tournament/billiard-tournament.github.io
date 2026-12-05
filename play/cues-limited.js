@@ -505,5 +505,7 @@
     g.drawImage(sprite(s), x, y, W * sc, H * sc);
     g.save(); g.translate(x, y + CY * sc); g.scale(sc, sc); s.front(g, s, t, sc, K, o); g.restore();
   }
-  window.BTLimited = { CUES, sprite, draw, pocket };
+  // hiệu ứng lúc đánh vẽ riêng trên bàn (vì cơ ẩn đi khi bi đang lăn); x,y: điểm đánh; sc: tỉ lệ cơ
+  function strike(id, g, x, y, age, sc) { if (id !== 'lm-pink' || age > 1600) return; g.save(); g.translate(x, y); g.scale(sc, sc); g.translate(-10, 0); strikeFx(g, age, false); g.restore(); }
+  window.BTLimited = { CUES, sprite, draw, pocket, strike };
 })();

@@ -42,6 +42,7 @@
   // vẽ ảnh tĩnh của cây cơ (giống ảnh cơ trong game), cache lại
   const CACHE = new Map();
   function sprite(s) {
+    if (s.lim) return window.BTLimited.sprite(s.lim);
     const key = s.id; if (CACHE.has(key)) return CACHE.get(key);
     const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), R = rnd(s.seed || 7);
     g.save(); silhouette(g); g.clip();
@@ -79,6 +80,7 @@
   // ---- hiệu ứng động (vẽ chồng lên cơ) ----
   const parts = new Map();
   function effects(g, s, t, x0, y0, sc) {
+    if (s.lim) return;
     if (s.tier < 2) return;
     const L = W * sc, cy = y0 + CY * sc;
     // Sử thi + Siêu VIP: vệt sáng chạy dọc thân cơ
@@ -281,7 +283,10 @@
       shaft: tier >= 3 ? 'color' : i % 3 === 1 ? 'carbon' : 'wood', shaftC: p[0], shaftC2: '#2a2a33',
       base: p[0], base2: p[1], a1: p[2], a2: p[3], ring: tier >= 2 ? p[3] : '#c9ced8', wrap: tier >= 3 ? p[1] : '#141414', butt: p[0] });
   }));
+  // cơ LIMITED: chỉ admin tặng, không có trong hòm/cửa hàng (vẽ bằng BTLimited)
+  const LIM_READY = ['lm-pink'];
+  if (window.BTLimited) window.BTLimited.CUES.filter((L) => LIM_READY.includes(L.id)).forEach((L) => CUES.push({ id: L.id, theme: 'limited', tier: 4, name: L.name, lim: L, glow: L.color }));
   // vẽ cơ (ảnh tĩnh + hiệu ứng) vào ctx tại (x,y) với tỉ lệ sc
-  function draw(g, s, t, x, y, sc) { g.drawImage(sprite(s), x, y, W * sc, H * sc); effects(g, s, t, x, y, sc); }
-  window.BTCues = { CUES, THEMES, sprite, effects, draw, W, H, TIERS: ['THƯỜNG', 'HIẾM', 'SỬ THI', 'SIÊU VIP'], TIER_COL: ['#9aa6b5', '#3d8bff', '#a35cff', '#f5b72a'] };
+  function draw(g, s, t, x, y, sc, o) { if (s.lim) { window.BTLimited.draw(g, s.lim, t, x, y, sc, o || {}); return; } g.drawImage(sprite(s), x, y, W * sc, H * sc); effects(g, s, t, x, y, sc); }
+  window.BTCues = { CUES, THEMES, sprite, effects, draw, W, H, TIERS: ['THƯỜNG', 'HIẾM', 'SỬ THI', 'SIÊU VIP', 'LIMITED'], TIER_COL: ['#9aa6b5', '#3d8bff', '#a35cff', '#f5b72a', '#ff6fb1'] };
 })();

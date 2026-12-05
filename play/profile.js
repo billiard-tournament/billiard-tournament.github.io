@@ -383,9 +383,10 @@
   // nâng cấp: cơ hòm dùng bản trùng (cần lv+1 bản), cơ cửa hàng dùng xu; tối đa cấp 8 (lv 7)
   const CUE_MAX = 7;
   const isChestCue = (i) => i >= SN();
-  function needCopies(i) { const lv = (P.cueLv && P.cueLv[i]) || 0; return lv >= CUE_MAX ? 0 : lv + 1; }
+  const isLim = (i) => { const c = GC()[i]; return !!(c && c.chest && c.chest.lim); }; // cơ LIMITED: admin tặng, cấp tối đa, không bán
+  function needCopies(i) { if (isLim(i)) return 0; const lv = (P.cueLv && P.cueLv[i]) || 0; return lv >= CUE_MAX ? 0 : lv + 1; }
   function sellPrice(i) {
-    const c = GC()[i]; if (!c || !i) return 0; const lv = (P.cueLv && P.cueLv[i]) || 0;
+    const c = GC()[i]; if (!c || !i || isLim(i)) return 0; const lv = (P.cueLv && P.cueLv[i]) || 0;
     if (c.chest) return SELLB[c.chest.tier] * (lv + 1) + SELLB[c.chest.tier] * (P.copies[i] || 0);
     let spent = 0; for (let k = 0; k < lv; k++) spent += upCost(k, c.price);
     return Math.round((c.price + spent) * 0.5 / 100) * 100;
@@ -393,6 +394,7 @@
   function sellCue(i) {
     if (!P.own.cues.includes(i)) return { ok: false, error: 'Bạn chưa có cơ này.' };
     if (!i) return { ok: false, error: 'Không bán được cơ mặc định.' };
+    if (isLim(i)) return { ok: false, error: 'Cơ Limited không bán được.' };
     if (P.cue === i) return { ok: false, error: 'Không bán được cơ đang dùng.' };
     const v = sellPrice(i); P.own.cues = P.own.cues.filter((x) => x !== i); delete P.copies[i]; if (P.cueLv) delete P.cueLv[i]; P.coins += v; save(); return { ok: true, coins: v };
   }
@@ -411,7 +413,7 @@
       else if (it.k === 'cue' || it.k === 'shopcue') {
         const ci = it.k === 'cue' ? SN() + window.BTCues.CUES.findIndex((x) => x.id === it.id) : it.i | 0;
         if (ci < 0 || ci >= GC().length || (it.k === 'cue' && ci < SN())) return;
-        if (!P.own.cues.includes(ci)) P.own.cues.push(ci); else if (isChestCue(ci)) P.copies[ci] = (P.copies[ci] || 0) + 1;
+        if (!P.own.cues.includes(ci)) P.own.cues.push(ci); else if (isChestCue(ci) && !isLim(ci)) P.copies[ci] = (P.copies[ci] || 0) + 1;
         got.push(it);
       }
     });
@@ -486,9 +488,9 @@
     },
     // nâng cấp cơ: 8 cấp (lv 0..7). Cơ hòm: dùng bản trùng (lv+1 bản). Cơ cửa hàng: dùng xu.
     CUE_MAX_LV: 7,
-    cueLv: (i) => (P.cueLv && P.cueLv[i]) || 0,
+    cueLv: (i) => (isLim(i) ? CUE_MAX : (P.cueLv && P.cueLv[i]) || 0),
     copies: (i) => P.copies[i] || 0,
-    needCopies, isChestCue, sellPrice, sellCue,
+    needCopies, isChestCue, isLim, sellPrice, sellCue,
     upgradeCost(i, price) { const lv = (P.cueLv && P.cueLv[i]) || 0; if (lv >= CUE_MAX || isChestCue(i)) return 0; return upCost(lv, price); },
     upgradeCue(i, price) {
       if (!P.own.cues.includes(i)) return { ok: false, error: 'Bạn chưa có cơ này.' };
