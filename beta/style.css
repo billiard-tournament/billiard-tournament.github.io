@@ -886,3 +886,14 @@ body.touch{position:fixed;inset:0;overflow:hidden}
 /* luyện tập: bỏ tên người chơi và tỉ số, chỉ giữ tên bài tập */
 #bug.solo #p1,#bug.solo #s1,#bug.solo #s2,#bug.solo .race{display:none}
 #bug.solo #p2{justify-content:center;padding:0 22px}#bug.solo #p2 .dot{display:none}
+
+/* Mobile: chỉnh thế bi ngoài mặt bàn, không đè canvas hoặc bị clip. */
+body.touch #sGame > #edBar{position:absolute;left:50%;bottom:auto;transform:translateX(-50%);z-index:6;padding:4px 8px;border-radius:10px;width:max-content;white-space:normal}
+body.touch #sGame > #edBar .edhint{font-size:11px;line-height:1.15;margin:0 0 3px;text-align:center}
+body.touch #sGame > #edBar .edrow{gap:6px;flex-wrap:wrap}
+body.touch #sGame > #edBar #edPal{gap:4px;flex:none}
+body.touch #sGame > #edBar #edPal button{width:clamp(24px,3.8vw,34px);height:clamp(24px,3.8vw,34px);flex:none}
+body.touch #sGame > #edBar #edPal button i{inset:22%;display:grid;place-items:center;font-size:10px;line-height:1}
+body.touch #sGame > #edBar .btn.sm{height:32px;padding:0 10px;font-size:12px;white-space:nowrap}
+body.touch #sGame > #bEdit{position:absolute;z-index:6;margin:0;padding:0 7px;font-size:13px;line-height:1;white-space:nowrap}
+body.touch #sGame.editing #tray{display:none!important}
