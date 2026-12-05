@@ -123,17 +123,17 @@
     const C = 9000, u = (t % C) / C, fly = O.flyFrac;
     if (u < fly) { const p = (t * sp / O.period) % 1, x = O.cx - O.ax * Math.cos(TAU * p), th = TAU * O.turns * p; return { x, y: O.r * Math.sin(th) - 6, z: Math.cos(th), pose: 'fly', dir: Math.sin(TAU * p) >= 0 ? -1 : 1 }; }
     // đáp: chuyển mượt từ vị trí bay về chỗ ngồi
-    const k = (u - fly) / (1 - fly), land = Math.min(1, k / .18), lift = Math.max(0, (k - .82) / .18), e = (v) => v * v * (3 - 2 * v);
-    const pEnd = ((t - (u - fly) * C) * sp / O.period) % 1, xs = O.cx - O.ax * Math.cos(TAU * pEnd), ys = O.r * Math.sin(TAU * O.turns * pEnd) - 6;
+    const k = (u - fly) / (1 - fly), land = Math.min(1, k / .34), lift = Math.max(0, (k - .66) / .34), e = (v) => v * v * (3 - 2 * v);
+    const pEnd = (t * sp / O.period) % 1, xs = O.cx - O.ax * Math.cos(TAU * pEnd), ys = O.r * Math.sin(TAU * O.turns * pEnd) - 6;
     const sx = O.perchX, sy = -O.perchY, w = e(land) * (1 - e(lift));
-    return { x: xs + (sx - xs) * w, y: ys + (sy - ys) * w, z: w > .5 ? 1 : Math.cos(TAU * O.turns * pEnd), pose: w > .9 ? 'sit' : 'fly', dir: -1 };
+    return { x: xs + (sx - xs) * w, y: ys + (sy - ys) * w, z: Math.cos(TAU * O.turns * pEnd) * (1 - w) + w, pose: w > .9 ? 'sit' : 'fly', dir: -1 };
   }
   function pool(K) { const P = POOL.get(K) || { a: [], b: [], last: 0 }; POOL.set(K, P); return P; }
   const POOL = new Map();
   function stepParts(arr, dt, max) { for (let i = arr.length - 1; i >= 0; i--) { const p = arr[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.g || 0) * dt; p.r += (p.vr || 0) * dt; p.l -= p.dl * dt; if (p.l <= 0) arr.splice(i, 1); } if (arr.length > max) arr.splice(0, arr.length - max); }
 
   // mèo con: 3 bé nhỏ bay vòng quanh cây cơ, mỗi bé một quỹ đạo, luôn đứng thẳng và quay theo hướng bay
-  const MINI = [{ cx: 620, ax: 520, r: 120, turns: 1, period: 7400, off: 0 }, { cx: 1100, ax: 560, r: 140, turns: 2, period: 9200, off: 3100 }, { cx: 880, ax: 640, r: 105, turns: 1.5, period: 8300, off: 5600 }];
+  const MINI = [{ cx: 620, ax: 520, r: 120, turns: 1, period: 7400, off: 0 }, { cx: 1100, ax: 560, r: 140, turns: 2, period: 9200, off: 3100 }, { cx: 880, ax: 640, r: 105, turns: 1, period: 8300, off: 5600 }];
   function miniCats(g, t, P, front, dt) {
     const m = g.getTransform(), k = Math.hypot(m.a, m.b) || 1; P.mini = P.mini || [];
     MINI.forEach((q, i) => { const O = { cx: q.cx, ax: q.ax, r: q.r, turns: q.turns, period: q.period, flyFrac: 1, perchX: q.cx, perchY: 0 };
@@ -151,7 +151,7 @@
     // mèo bay độc lập, KHÔNG đổi theo lực kéo
     const LITE = false; // bản gọn trên bàn: tắt theo yêu cầu, giữ hiệu ứng đầy đủ như trước
     const st = o && o.strikeT != null ? o.strikeT : 1e9; // thời gian từ lúc đánh (ms)
-    const O = LITE ? { cx: 1380, ax: 330, r: 150, turns: 1, period: 11000, flyFrac: .72, perchX: 1380, perchY: 96 } : { cx: 1000, ax: 720, r: 170, turns: 1.5, period: 11000, flyFrac: .72, perchX: 1220, perchY: 96 };
+    const O = LITE ? { cx: 1380, ax: 330, r: 150, turns: 1, period: 11000, flyFrac: .72, perchX: 1380, perchY: 96 } : { cx: 1000, ax: 720, r: 170, turns: 2, period: 11000, flyFrac: .6, perchX: 1220, perchY: 96 };
     { const m = g.getTransform(); O.perchY = (m.d >= 0 ? 1 : -1) * (LITE ? 130 : 96); } // phía 'trên' của cây cơ theo màn hình
     const cat = catState(t, 1, O), prev = catState(t - 40, 1, O);
     if (eq < 1) { cat.x = 1900 + (cat.x - 1900) * eq; cat.y *= eq; }
@@ -513,7 +513,7 @@
   function fxCosmic(layer) { return (g, s, t, sc, K, o) => { GL = GL_GAL; try { fxCosmicBody(layer, g, s, t, sc, K, o); } finally { GL = GL_PINK; } }; }
   function fxCosmicBody(layer, g, s, t, sc, K, o) {
     const pw = .65, eq = o && o.equipT != null ? Math.min(1, o.equipT / 1600) : 1;
-    const O = { cx: 1000, ax: 720, r: 170, turns: 1.5, period: 11000, flyFrac: .72, perchX: 1220, perchY: 96 };
+    const O = { cx: 1000, ax: 720, r: 170, turns: 2, period: 11000, flyFrac: .6, perchX: 1220, perchY: 96 };
     { const m = g.getTransform(); O.perchY = (m.d >= 0 ? 1 : -1) * 96; }
     const cat = catState(t + 4000, 1, O), prev = catState(t + 3960, 1, O);
     if (eq < 1) { cat.x = 1900 + (cat.x - 1900) * eq; cat.y *= eq; }
