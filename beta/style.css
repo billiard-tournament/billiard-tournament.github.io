@@ -112,14 +112,13 @@ textarea:focus,input:focus{outline:none;border-color:var(--gold)}
 .netdot.bad{background:var(--red);box-shadow:0 0 10px var(--red)}
 #stageRow{display:flex;gap:10px;align-items:stretch}
 #stage{position:relative;flex:none}
-#edBar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:6;background:rgba(10,14,22,.92);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:5px 8px;box-shadow:0 10px 24px rgba(0,0,0,.55);white-space:nowrap}
-#edBar .edhint{font-size:10px;color:#b9c6d6;text-align:center;margin-bottom:3px}
-#edBar .edrow{display:flex;align-items:center;gap:6px;justify-content:center}
+#edBar{position:absolute;left:50%;top:0;bottom:auto;transform:translateX(-50%);z-index:6;background:transparent;border:0;border-radius:0;padding:0;box-shadow:none;width:max-content;max-width:calc(100% - 16px);white-space:normal}
+#edBar .edrow{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap}#edBar .edactions{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
 #edBar .btn.sm{padding:5px 10px;font-size:11px;min-height:0;letter-spacing:.04em}
-#edPal{display:flex;gap:4px}
+#edPal{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:100%}
 #edPal button{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.85);padding:0;cursor:pointer;position:relative;box-shadow:inset -4px -5px 8px rgba(0,0,0,.35),inset 3px 3px 6px rgba(255,255,255,.35);transition:transform .12s,opacity .12s}
 #edPal button i{position:absolute;inset:5px;border-radius:50%;background:#fff;color:#111;font:800 8px/11px system-ui,sans-serif;font-style:normal;text-align:center}
-#edPal button.off{opacity:.32;border-style:dashed;transform:scale(.88)}
+#edPal button.off{opacity:.38;border-style:solid;transform:scale(.9)}
 #edPal button:active{transform:scale(.92)}
 #sGame.editing #powCol,#sGame.editing #ctlCol{visibility:hidden}
 #tray{position:relative;width:46px;flex:none;border-radius:23px;background:linear-gradient(90deg,#14171c,#2a2f37 45%,#14171c);box-shadow:inset 0 0 0 2px #3a4048,inset 0 6px 14px rgba(0,0,0,.7),0 10px 24px rgba(0,0,0,.5);overflow:hidden}
@@ -875,12 +874,11 @@ body.touch{position:fixed;inset:0;overflow:hidden}
 @media (max-height:520px){.match-wrap:has(.pa.big.vipf) .match-title{margin-bottom:34px}}
 /* PC: thanh đặt bi tự do to, dễ bấm hơn */
 @media (hover:hover) and (pointer:fine) and (min-width:1000px){
-#edBar{padding:10px 16px;border-radius:16px;bottom:16px}
-#edBar .edhint{font-size:14px;margin-bottom:8px}
+#edBar{padding:0}
 #edBar .edrow{gap:12px}
 #edPal{gap:8px}
-#edPal button{width:40px;height:40px}
-#edPal button i{inset:9px;font-size:12px;line-height:22px}
+#edPal button{width:36px;height:36px}
+#edPal button i{inset:8px;font-size:11px;line-height:20px}
 #edBar .btn.sm{padding:10px 18px;font-size:15px}
 }
 /* luyện tập: bỏ tên người chơi và tỉ số, chỉ giữ tên bài tập */
@@ -888,12 +886,26 @@ body.touch{position:fixed;inset:0;overflow:hidden}
 #bug.solo #p2{justify-content:center;padding:0 22px}#bug.solo #p2 .dot{display:none}
 
 /* Mobile: chỉnh thế bi ngoài mặt bàn, không đè canvas hoặc bị clip. */
-body.touch #sGame > #edBar{position:absolute;left:50%;bottom:auto;transform:translateX(-50%);z-index:6;padding:4px 8px;border-radius:10px;width:max-content;white-space:normal}
-body.touch #sGame > #edBar .edhint{font-size:11px;line-height:1.15;margin:0 0 3px;text-align:center}
+body.touch #sGame > #edBar{padding:0}
 body.touch #sGame > #edBar .edrow{gap:6px;flex-wrap:wrap}
-body.touch #sGame > #edBar #edPal{gap:4px;flex:none}
+body.touch #sGame > #edBar #edPal{gap:4px}
 body.touch #sGame > #edBar #edPal button{width:clamp(24px,3.8vw,34px);height:clamp(24px,3.8vw,34px);flex:none}
 body.touch #sGame > #edBar #edPal button i{inset:22%;display:grid;place-items:center;font-size:10px;line-height:1}
 body.touch #sGame > #edBar .btn.sm{height:32px;padding:0 10px;font-size:12px;white-space:nowrap}
 body.touch #sGame > #bEdit{position:absolute;z-index:6;margin:0;padding:0 7px;font-size:13px;line-height:1;white-space:nowrap}
-body.touch #sGame.editing #tray{display:none!important}
+#sGame.editing #tray{display:none!important}
+
+/* 2.1.29: thông báo trên bàn, danh hiệu và hồ sơ đối thủ */
+#toast,#lockTip{display:none!important}.prof{height:auto;min-height:64px;padding-top:5px;padding-bottom:5px}.pm{gap:2px}.ptline{font-size:12px;font-weight:700;color:#9a6b13;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mpt{color:#f6c64a;font-size:14px;font-weight:600}.mpt:empty{display:none}.profile-link{cursor:pointer}.profile-link:focus-visible{outline:2px solid #f6c64a;outline-offset:2px}.opp-dialog{max-height:92vh;overflow:auto}.opp-id{display:flex;align-items:center;gap:28px;padding:12px 20px}.opp-id h2{margin:0;font:700 28px 'Barlow Condensed',sans-serif}.opp-id small{color:var(--mute)}.opp-id .ppic{width:90px;height:90px;flex:none}.opp-id img{width:100%;height:100%;object-fit:cover}.opp-cups{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.opp-cups span{padding:5px 9px;border:1px solid #b88a36;border-radius:5px;color:#f6c64a}#ovOpponent{z-index:40}#oppBody .pstrow{margin:12px 0;grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-height:520px){.opp-dialog{padding:12px;gap:8px}.opp-id{padding:4px 10px}.opp-id .ppic{width:60px;height:60px}#oppBody .pstrow{margin:6px 0}}
+
+/* Final: no transient banners on the playing surface. */
+body.ingame #miniToast{display:none!important}#oppBody .pmodes{margin:10px 0}#oppBody .opp-id h2{overflow-wrap:anywhere}.ptline{max-width:100%}
+
+/* Editor: thanh bi nằm dưới bàn trên cả PC và mobile; không vẽ khung hướng dẫn. */
+#sGame.editing #cv{outline:none}#edBar .btn.sm{white-space:nowrap}#edPal button{flex:none}
+
+/* Ba bàn gốc: giữ ảnh thu nhỏ thay cho ô màu, không có lớp viền mới. */
+#pTable,#lTable,#oTable{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0}
+#pTable .opt,#lTable .opt,#oTable .opt{flex-direction:column;gap:4px;padding:5px 7px;min-width:0}
+.table-original-thumb{display:block;width:100px;max-width:100%;aspect-ratio:1000/540;background-size:100% 100%;background-repeat:no-repeat;background-position:center}
+#pTable .opt b,#lTable .opt b,#oTable .opt b{font:700 14px/1.1 'Barlow Condensed',sans-serif;white-space:nowrap}

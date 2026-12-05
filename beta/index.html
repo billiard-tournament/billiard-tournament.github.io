@@ -115,7 +115,7 @@
       <div class="pa"><img id="avMe" src="assets/av-blue.webp" alt=""><span class="rk" id="avRank">—</span></div>
       <div class="pm">
         <span class="pn" id="pfName">NGƯỜI CHƠI</span>
-        <span class="pr" id="pfRank">Hạng —</span>
+        <span class="ptline" id="pfTitleLine"></span><span class="pr" id="pfRank">Hạng —</span>
         <div class="pbar"><div id="pfBar"></div></div>
       </div>
     </button>
@@ -143,9 +143,9 @@
   <div class="match-wrap">
     <div class="match-title" id="matchTitle">ĐANG TÌM TRẬN…</div>
     <div class="match-vs">
-      <div class="mp"><div class="pa big"><img id="mAvMe" src="assets/av-blue.webp" alt=""></div><div class="mpn" id="mNameMe">BẠN</div><div class="mpr" id="mRankMe">Hạng —</div></div>
+      <div class="mp"><div class="pa big"><img id="mAvMe" src="assets/av-blue.webp" alt=""></div><div class="mpn" id="mNameMe">BẠN</div><div class="mpt" id="mTitleMe"></div><div class="mpr" id="mRankMe">Hạng —</div></div>
       <div class="mvs" id="mVs"><div class="spin"></div></div>
-      <div class="mp"><div class="pa big"><img id="mAvFoe" src="assets/av-wait.webp" alt=""></div><div class="mpn" id="mNameFoe">…</div><div class="mpr" id="mRankFoe"> </div></div>
+      <div class="mp"><div class="pa big"><img id="mAvFoe" src="assets/av-wait.webp" alt=""></div><div class="mpn" id="mNameFoe">…</div><div class="mpt" id="mTitleFoe"></div><div class="mpr" id="mRankFoe"> </div></div>
     </div>
     <div class="note center" id="matchNote">Đang ghép đối thủ phù hợp</div>
     <button class="btn big" id="bMatchCancel">HUỶ</button>
@@ -320,10 +320,9 @@
     <canvas id="cv" aria-label="Bàn bida. Ngắm bằng chuột hoặc vuốt trên bàn, kéo thanh lực để đánh."></canvas>
     <div id="toast" role="status"><b></b><div><strong></strong><span></span></div></div>
     <div id="lockTip" hidden></div>
-    <div id="edBar" hidden>
-      <div class="edhint">Bấm số để thêm/bỏ bi · kéo bi để đặt · kéo ra khỏi bàn để bỏ</div>
-      <div class="edrow"><div id="edPal"></div><button class="btn sm ghost" id="edClear">XOÁ HẾT</button><button class="btn sm" id="edGo">BẮT ĐẦU ĐÁNH</button></div>
-    </div>
+  </div>
+  <div id="edBar" role="group" aria-label="Đặt bi tự do" hidden>
+    <div class="edrow"><div id="edPal" role="group" aria-label="Chọn bi"></div><div class="edactions"><button class="btn sm ghost" id="edClear">XOÁ HẾT</button><button class="btn sm" id="edGo" title="Đặt ít nhất một bi mục tiêu để bắt đầu">BẮT ĐẦU ĐÁNH</button></div></div>
   </div>
   <div id="tray" aria-label="Ống bi đã rơi"><div class="tray-glass"></div><div class="tray-balls" id="trayBalls"></div></div>
   <div id="powCol" aria-label="Thanh lực: kéo xuống để lấy lực, thả để đánh">
@@ -397,6 +396,7 @@
     <button class="btn gold big" id="bChampOk" style="width:260px">NHẬN THƯỞNG</button>
   </div>
 </div>
+<div class="ov" id="ovOpponent" hidden><div class="dlg opp-dialog" role="dialog" aria-modal="true" aria-label="Hồ sơ người chơi"><div class="dlg-head"><span class="h2">HỒ SƠ NGƯỜI CHƠI</span><button class="btn sm" id="oppClose">ĐÓNG</button></div><div id="oppBody"></div></div></div>
 <!-- PHỦ: MẤT KẾT NỐI -->
 <div class="ov" id="ovNet" hidden>
   <div class="dlg center">
