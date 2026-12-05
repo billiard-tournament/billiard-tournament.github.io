@@ -355,7 +355,7 @@
   function shardBurst(g, b, r, n, life, size) { const f = b / life; for (let i = 0; i < n; i++) { const a = i * TAU / n + i * .37, v = r * (2 + (i * 37) % 30 / 10), e = e3(Math.min(1, b / (life * .55))), R = r * size * (1 + (i % 3) * .3), al = f < .55 ? 1 : 1 - (f - .55) / .45;
     g.save(); g.translate(Math.cos(a) * v * e, Math.sin(a) * v * e); g.rotate(Math.sin(b / 300 + i) * .5); crystalShard(g, R, b / (150 + (i % 4) * 40) + i, al); g.restore(); } }
   function pocket(id, g, x, y, age, r, style) {
-    if (id === 'lm-pink') return; /* đã bỏ hiệu ứng vào lỗ theo yêu cầu */ style = POCKET_LEN[style] ? style : 'tam'; if (age > POCKET_LEN[style]) return; r *= 1.5;
+    return; /* đã bỏ hiệu ứng vào lỗ theo yêu cầu */ style = POCKET_LEN[style] ? style : 'tam'; if (age > POCKET_LEN[style]) return; r *= 1.5;
     g.save(); g.translate(x, y);
     if (style === 'tam') { // trái tim pha lê hiện giữa lỗ, xoay to dần và bay lên, đập một nhịp rồi vỡ toả đều ra mọi hướng (không có tia sáng thẳng)
       const T = 750; holeGlow(g, r, age < 120 ? age / 120 : Math.max(0, 1 - (age - 120) / 1000));
@@ -452,7 +452,7 @@
   }
   // ================= MÈO VŨ TRỤ · GALAXY =================
   // thân cơ là ống năng lượng trong suốt có dòng sức mạnh chảy bên trong; đuôi là thiên hà xoắn ốc
-  const GX = 1856, GAL = ['#ffffff', '#ffd6f6', '#ff6ad5', '#a35cff', '#4b6bff', '#2ad1ff'];
+  const GX = 1862, GAL = ['#ffffff', '#ffd6f6', '#ff6ad5', '#a35cff', '#4b6bff', '#2ad1ff'];
   const hw2 = (x) => half(x) * 1.35; // ống năng lượng to hơn thân cơ thường một chút
   function tubePath(g, k) { g.beginPath(); g.moveTo(26, -hw2(26) * k); for (let x = 26; x <= 1760; x += 20) g.lineTo(x, -hw2(x) * k); for (let x = 1760; x >= 26; x -= 20) g.lineTo(x, hw2(x) * k); g.closePath(); }
   function tubeGlow(g, t) { // quầng sáng ngoài ống
@@ -491,15 +491,43 @@
     for (let i = 0; i < 8; i++) { const f = (t / 900 + i / 8) % 1, x = x0 + f * (x1 - x0); g.globalAlpha = Math.sin(f * Math.PI); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, Math.sin(i * 3 + t / 300) * h0 * (1 - f) * .6, 2, 0, TAU); g.fill(); }
     g.restore(); g.globalAlpha = 1;
   }
-  function galaxy(g, t, front) { // thiên hà xoắn ốc ở đuôi, nghiêng 3D, xoay chậm
-    const R = 128, rot = t / 5200;
-    g.save(); g.translate(GX, 0); g.scale(1, .78); g.globalCompositeOperation = 'lighter';
-    if (!front) { glow(g, 0, 0, R * 2.1, 'rgba(160,90,255,.45)', 'rgba(40,20,120,0)'); glow(g, 0, 0, R * 1.3, 'rgba(255,110,220,.35)', 'rgba(120,60,255,0)'); g.restore(); return; }
-    for (let arm = 0; arm < 3; arm++) for (let i = 0; i < 90; i++) { const q = i / 90, a = rot + arm * TAU / 3 + q * 4.2, r = 10 + q * R, wob = Math.sin(i * 7.7 + arm) * 7 * q;
-      const x = Math.cos(a) * (r + wob), y = Math.sin(a) * (r + wob); g.globalAlpha = (1 - q) * .85 + .15;
-      g.fillStyle = q < .2 ? GAL[0] : q < .45 ? GAL[1 + (i % 2)] : q < .7 ? GAL[3] : GAL[4 + (i % 2)]; g.beginPath(); g.arc(x, y, (1 - q) * 3.2 + 1, 0, TAU); g.fill(); }
-    g.globalAlpha = 1; glow(g, 0, 0, 42 * (1 + .08 * Math.sin(t / 500)), 'rgba(255,250,235,.95)', 'rgba(255,120,230,0)');
-    for (let i = 0; i < 6; i++) { const a = rot * 2 + i * 1.1, d = 30 + (i * 17) % 70; glint(g, Math.cos(a) * d, Math.sin(a) * d, 9 + 5 * Math.sin(t / 300 + i), .6 + .4 * Math.sin(t / 400 + i)); }
+  // đuôi cơ: DÒNG CHẢY THỜI GIAN - mặt đồng hồ ánh sáng nhiều vòng xoay ngược chiều, kim chạy, hạt thời gian chảy xoáy vào tâm
+  function galaxy(g, t, front) {
+    const R = 120;
+    g.save(); g.translate(GX, 0); { const m = g.getTransform(), k = Math.hypot(m.a, m.b); g.setTransform(k, 0, 0, k, m.e, m.f); } // luôn thẳng đứng trên màn hình
+    g.globalCompositeOperation = 'lighter';
+    if (!front) { glow(g, 0, 0, R * 2.2, 'rgba(120,90,255,.42)', 'rgba(30,20,120,0)'); glow(g, 0, 0, R * 1.4, 'rgba(90,220,255,.3)', 'rgba(60,80,255,0)'); g.restore(); return; }
+    // vòng ngoài: mặt số 60 vạch, xoay chậm theo chiều kim
+    g.save(); g.rotate(t / 24000);
+    for (let i = 0; i < 60; i++) { const a = i * TAU / 60, L = i % 5 ? 7 : 16, w = i % 5 ? 1.6 : 3.4; g.strokeStyle = i % 5 ? 'rgba(170,220,255,.75)' : '#ffe9a8'; g.lineWidth = w; g.beginPath(); g.moveTo(Math.cos(a) * (R - L), Math.sin(a) * (R - L)); g.lineTo(Math.cos(a) * R, Math.sin(a) * R); g.stroke(); }
+    g.strokeStyle = 'rgba(150,200,255,.6)'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, R + 6, 0, TAU); g.stroke();
+    for (let i = 0; i < 12; i++) { const a = i * TAU / 12; g.save(); g.translate(Math.cos(a) * (R + 14), Math.sin(a) * (R + 14)); g.rotate(a); g.fillStyle = i % 3 ? '#bfa6ff' : '#ffe9a8'; g.beginPath(); g.moveTo(-4, 0); g.lineTo(0, -6); g.lineTo(4, 0); g.lineTo(0, 6); g.closePath(); g.fill(); g.restore(); }
+    g.restore();
+    // vòng giữa: các cung sáng xoay ngược chiều
+    g.save(); g.rotate(-t / 5200);
+    for (let i = 0; i < 6; i++) { const a0 = i * TAU / 6; g.strokeStyle = i % 2 ? 'rgba(255,110,220,.85)' : 'rgba(90,220,255,.85)'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.arc(0, 0, R * .72, a0, a0 + .7); g.stroke(); }
+    g.restore();
+    // vòng trong: 4 quả cầu sáng chạy nhanh
+    g.strokeStyle = 'rgba(200,180,255,.5)'; g.lineWidth = 1.4; g.beginPath(); g.arc(0, 0, R * .48, 0, TAU); g.stroke();
+    for (let i = 0; i < 4; i++) { const a = t / 900 + i * TAU / 4; glow(g, Math.cos(a) * R * .48, Math.sin(a) * R * .48, 14, 'rgba(255,255,255,.95)', 'rgba(120,180,255,0)'); }
+    // hạt thời gian chảy xoáy từ vành vào tâm
+    for (let i = 0; i < 56; i++) { const f = (t / 2600 + i / 56) % 1, rr = R * (1 - f) * .98, a = i * 2.39 + f * 5.5 + t / 3000;
+      g.globalAlpha = Math.sin(f * Math.PI); g.fillStyle = i % 3 === 0 ? '#ffe9a8' : i % 3 === 1 ? '#8fe6ff' : '#ff9ef0'; g.beginPath(); g.arc(Math.cos(a) * rr, Math.sin(a) * rr, 1.4 + (1 - f) * 1.8, 0, TAU); g.fill(); }
+    g.globalAlpha = 1;
+    // kim đồng hồ: kim giờ, kim phút, kim giây quét nhanh có vệt
+    const hand = (a, L, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(-Math.cos(a) * L * .15, -Math.sin(a) * L * .15); g.lineTo(Math.cos(a) * L, Math.sin(a) * L); g.stroke(); };
+    hand(t / 40000 * TAU - Math.PI / 2, R * .45, 6, 'rgba(255,240,200,.95)'); hand(t / 8000 * TAU - Math.PI / 2, R * .68, 4, 'rgba(220,240,255,.95)');
+    const sa = t / 3000 * TAU - Math.PI / 2; for (let j = 0; j < 8; j++) { g.globalAlpha = (1 - j / 8) * .5; hand(sa - j * .06, R * .86, 2, '#ff8fe6'); } g.globalAlpha = 1; hand(sa, R * .86, 2.2, '#ffffff');
+    // lõi
+    glow(g, 0, 0, 30 * (1 + .1 * Math.sin(t / 400)), 'rgba(255,255,255,.95)', 'rgba(140,120,255,0)'); g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, 4.5, 0, TAU); g.fill();
+    g.restore(); g.globalAlpha = 1;
+  }
+  // gợn thời gian: vòng mặt số sáng trôi dọc thân cơ từ đuôi lên đầu
+  function timeRipples(g, t) {
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) { const f = (t / 3600 + i / 3) % 1, x = 1720 - f * 1680, tp = taper(x), ry = (40 + 14 * Math.sin(f * Math.PI)) * tp, rx = ry * .32, al = Math.sin(f * Math.PI) * .9;
+      g.globalAlpha = al; g.strokeStyle = 'rgba(150,210,255,.9)'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, 0, rx, ry, 0, 0, TAU); g.stroke();
+      for (let k = 0; k < 12; k++) { const a = k * TAU / 12 + t / 1500; if (Math.cos(a) < 0) continue; g.fillStyle = k % 3 ? '#cfe9ff' : '#ffe9a8'; g.beginPath(); g.arc(x + Math.cos(a) * rx, Math.sin(a) * ry, k % 3 ? 1.6 : 2.6, 0, TAU); g.fill(); } }
     g.restore(); g.globalAlpha = 1;
   }
   function galStream(g, t, front) { // sao nhỏ xoắn quanh ống, có vệt
@@ -528,27 +556,24 @@
       P.last = t;
       tubeGlow(g, t); galaxy(g, t, false);
       g.save(); g.globalCompositeOperation = 'lighter'; galStream(g, t, false); g.restore();
-      g.save(); g.globalCompositeOperation = 'lighter'; glow(g, cat.x, cat.y, 34 * cs, 'rgba(170,140,255,.45)', 'rgba(90,60,255,0)'); g.restore();
-      if (cat.z < 0) drawCat(g, cat.x, cat.y, cs, t, COSMIC_CAT, dir, cat.pose, 0, bank);
       return;
     }
-    energyShaft(g, t); funnel(g, t);
+    energyShaft(g, t); funnel(g, t); timeRipples(g, t);
     g.save(); g.globalCompositeOperation = 'lighter';
     galStream(g, t, true); sparkleField(g, t, pw);
-    if (Math.random() < .6 * dt) P.b.push({ x: cat.x + 30 * Math.sign(dir), y: cat.y + 14, vx: (Math.random() - .5) * .5, vy: (Math.random() - .3) * .4, r: 0, l: 1, dl: .014, s: 2.5 + Math.random() * 3.5 });
-    stepParts(P.b, dt, 110); P.b.forEach((p, i) => { g.globalAlpha = p.l; star(g, p.x, p.y, p.s, 4, .35); g.fillStyle = GAL[1 + (i % 5)]; g.fill(); });
     g.globalAlpha = 1; g.restore();
     galaxy(g, t, true);
-    if (cat.z >= 0) drawCat(g, cat.x, cat.y, cs, t, COSMIC_CAT, dir, cat.pose, 0, bank);
   }
 
   const CUES = [
     { id: 'lm-pink', name: 'Meow Meow', en: 'Angel Cat · Pink Fantasy', tier: 4, limited: true, st: { f: 9, a: 9, s: 9 }, color: '#ff6fb0', sprite: spritePink, back: fxPink('back'), front: fxPink('front') },
-    { id: 'lm-cosmic', name: 'Mèo Vũ Trụ', en: 'Cosmic Cat · Galaxy Flow', tier: 4, limited: true, st: { f: 9, a: 9, s: 9 }, color: '#ffd34a', sprite: spriteCosmic, back: fxCosmic('back'), front: fxCosmic('front') },
+    { id: 'lm-cosmic', name: 'Mèo Vũ Trụ', en: 'Galaxy · Dòng Chảy Thời Gian', tier: 4, limited: true, st: { f: 9, a: 9, s: 9 }, color: '#ffd34a', sprite: spriteCosmic, back: fxCosmic('back'), front: fxCosmic('front') },
   ];
   const SPR = new Map();
   const sprite = (s) => { let c = SPR.get(s.id); if (!c) { c = s.sprite(); SPR.set(s.id, c); } return c; };
   // vẽ: lớp sau -> thân cơ -> lớp trước. o: { power 0..1, equipT ms từ lúc trang bị }
+  const THUMB = {};
+  function thumb(s) { if (s.id !== 'lm-cosmic') return sprite(s); if (THUMB[s.id]) return THUMB[s.id]; const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.translate(0, CY); GL = GL_GAL; try { energyShaft(g, 1234); } finally { GL = GL_PINK; } return (THUMB[s.id] = c); }
   function draw(g, s, t, x, y, sc, o) {
     const K = s.id + '|' + Math.round(x) + '|' + Math.round(y);
     g.save(); g.translate(x, y + CY * sc); g.scale(sc, sc); s.back(g, s, t, sc, K, o); g.restore();
@@ -556,6 +581,6 @@
     g.save(); g.translate(x, y + CY * sc); g.scale(sc, sc); s.front(g, s, t, sc, K, o); g.restore();
   }
   // hiệu ứng lúc đánh vẽ riêng trên bàn (vì cơ ẩn đi khi bi đang lăn); x,y: điểm đánh; sc: tỉ lệ cơ
-  function strike(id, g, x, y, age, sc) { if (id === 'lm-pink') return; /* đã bỏ theo yêu cầu */ if (age > 1600) return; g.save(); g.translate(x, y); g.scale(sc, sc); g.translate(-10, 0); strikeFx(g, age, false); g.restore(); }
-  window.BTLimited = { CUES, sprite, draw, pocket, strike };
+  function strike(id, g, x, y, age, sc) { return; /* đã bỏ theo yêu cầu */ if (age > 1600) return; g.save(); g.translate(x, y); g.scale(sc, sc); g.translate(-10, 0); strikeFx(g, age, false); g.restore(); }
+  window.BTLimited = { CUES, sprite, thumb, draw, pocket, strike };
 })();
