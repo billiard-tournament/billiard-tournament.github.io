@@ -96,7 +96,7 @@
     shot: null, over: false, paused: false, acc: 0, potLog: [],
   };
   const hooks = { send: null, toast: null, hud: null, rackWon: null, matchOver: null };
-  let cv, ctx, scale = 1, dpr = 1, ocv = null, octx = null; const OV = { x: 0, y: 0, k: 1, d: 1, dirty: false };
+  let cv, ctx, scale = 1, dpr = 1, ocv = null, octx = null, fcv = null, fctx = null, fDirty = false; const OV = { x: 0, y: 0, k: 1, d: 1, dirty: false };
   const imgs = {};
   const img = (src) => { if (!imgs[src]) { const i = new Image(); i.src = src; imgs[src] = i; } return imgs[src]; };
 
@@ -663,7 +663,7 @@
   let cueDrawn = false;
   function ovClear() { if (octx && OV.dirty) { octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, ocv.width, ocv.height); OV.dirty = false; } }
   function draw(dt) {
-    cueDrawn = false;
+    cueDrawn = false; ovClear();
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     const cb = cueBall(); if (!cb) return;
@@ -707,8 +707,6 @@
       }
       ctx.drawImage(renderBall(b), b.x - R - 1 / scale, b.y - R - 1 / scale, 2 * R + 2 / scale, 2 * R + 2 / scale);
     }
-    { const c = CUES[S.shotCue], L = c && c.chest && c.chest.lim; if (L && S.shotAt && S.shotXY && window.BTLimited.strike) window.BTLimited.strike(L.id, ctx, S.shotXY[0], S.shotXY[1], performance.now() - S.shotAt, 0.25); }
-    if (S.pfx && S.pfx.length) { const now = performance.now(); S.pfx = S.pfx.filter((f) => now - f.t0 < 2800); S.pfx.forEach((f) => window.BTLimited.pocket(f.id, ctx, f.x, f.y, now - f.t0, f.r * .8, 'tam')); }
     // con trỏ chuột: mức Cao hiện bình thường (cơ đi đúng theo chuột); mức thấp hơn ẩn con trỏ khi ngắm để không lệch với cơ
     {
       const nearCb = S.ballInHand && S.ptr && Math.hypot(S.ptr[0] - cb.x, S.ptr[1] - cb.y) < R * 2.2;
@@ -730,12 +728,17 @@
       const ang = S.aim + Math.PI, tipD = R + 5 + pull, tx = cb.x - Math.cos(S.aim) * tipD, ty = cb.y - Math.sin(S.aim) * tipD;
       if (C.complete && C.naturalWidth) {
         const CS = S.shadows && cueShadow(C); if (CS) { ctx.save(); ctx.translate(tx + 6, ty + 9); ctx.rotate(ang); ctx.globalAlpha = 0.35; ctx.drawImage(CS, -5 - 12, -8 - 12, 480 + 24, 16 + 24); ctx.restore(); }
-        const g = octx || ctx; if (octx) { ovClear(); g.setTransform(OV.d * OV.k, 0, 0, OV.d * OV.k, OV.d * OV.x, OV.d * OV.y); OV.dirty = true; }
+        const g = octx || ctx; if (octx) { g.setTransform(OV.d * OV.k, 0, 0, OV.d * OV.k, OV.d * OV.x, OV.d * OV.y); OV.dirty = true; }
         g.save(); g.translate(tx, ty); g.rotate(ang); if (CQ.chest && CQ.chest.lim) window.BTLimited.draw(g, CQ.chest.lim, performance.now(), -5, -8, 0.25, { power: S.power }); else { g.drawImage(C, -5, -8, 480, 16); if (CQ.chest && CQ.chest.tier >= 2) window.BTCues.effects(g, CQ.chest, performance.now(), -5, -8, 0.25); } g.restore();
         cueDrawn = true;
       }
     }
-    if (!cueDrawn) ovClear();
+    // hiệu ứng cơ LIMITED (lúc đánh, bi vào lỗ) vẽ trên lớp phủ toàn màn hình nên không bị giới hạn trong mặt bàn
+    { const c = CUES[S.shotCue], L = c && c.chest && c.chest.lim, live = S.pfx && S.pfx.length, now = performance.now(), hit = L && S.shotAt && S.shotXY && now - S.shotAt < 1700;
+      if (fctx && fDirty) { fctx.setTransform(1, 0, 0, 1, 0, 0); fctx.clearRect(0, 0, fcv.width, fcv.height); fDirty = false; }
+      if ((hit || live) && window.BTLimited) { const g = fctx || octx || ctx; if (g !== ctx) { g.setTransform(OV.d * OV.k, 0, 0, OV.d * OV.k, OV.d * OV.x, OV.d * OV.y); if (g === fctx) fDirty = true; else OV.dirty = true; }
+        if (hit && window.BTLimited.strike) window.BTLimited.strike(L.id, g, S.shotXY[0], S.shotXY[1], now - S.shotAt, 0.25);
+        if (live) { S.pfx = S.pfx.filter((f) => now - f.t0 < 2800); S.pfx.forEach((f) => window.BTLimited.pocket(f.id, g, f.x, f.y, now - f.t0, f.r * .8, 'tam')); } } }
     // con trỏ riêng vẽ sau cùng (nằm trên cơ và bi)
     if (ownCursor && S.vp) {
         const k = 1 / (scale / dpr), x = S.vp[0], y = S.vp[1]; // 1 điểm ảnh màn hình theo đơn vị bàn
@@ -1090,7 +1093,7 @@ onmessage=(e)=>{const {id,balls,cands,low,noise}=e.data;const sc=cands.map(c=>[s
     else if (tr) { tr.classList.remove('horiz'); tr.style.width = ''; tr.style.display = ''; tr.style.left = (x + w + gap + cw + 12 * u) / u + 'px'; tr.style.top = y / u + 'px'; tr.style.height = h / u + 'px'; } // PC: ống bi dọc bên phải
     const sv = document.getElementById('ovSpin'); if (sv) { sv.style.left = (x + w / 2) + 'px'; sv.style.top = (y + h / 2) + 'px'; sv.style.transform = 'translate(-50%,-50%)'; }
     const fw = w * TW / VW, fh = h * TH / VH;
-    if (ocv) { const od = Math.min(touch ? 1.5 : 2, devicePixelRatio || 1); OV.x = x - (fw - w) / 2; OV.y = y - (fh - h) / 2; OV.k = fw / TW; OV.d = od; const ow = Math.round(W * od), oh = Math.round(H * od); if (ocv.width !== ow || ocv.height !== oh) { ocv.width = ow; ocv.height = oh; OV.dirty = false; } }
+    if (ocv) { const od = Math.min(touch ? 1.5 : 2, devicePixelRatio || 1); OV.x = x - (fw - w) / 2; OV.y = y - (fh - h) / 2; OV.k = fw / TW; OV.d = od; const ow = Math.round(W * od), oh = Math.round(H * od); if (ocv.width !== ow || ocv.height !== oh) { ocv.width = ow; ocv.height = oh; OV.dirty = false; } if (fcv && (fcv.width !== ow || fcv.height !== oh)) { fcv.width = ow; fcv.height = oh; fDirty = false; } }
     w = fw; h = fh;
     const key = Math.round(w) + 'x' + Math.round(h) + ':' + S.gfx + ':' + (devicePixelRatio || 1); if (key === lastFit) return; lastFit = key;
     const maxDpr = S.gfx === 'low' ? 1 : S.gfx === 'mid' ? 1.5 : touch ? 2 : 2.5;
@@ -1104,7 +1107,9 @@ onmessage=(e)=>{const {id,balls,cands,low,noise}=e.data;const sc=cands.map(c=>[s
     statsOf(ci, lv) { const c = CUES[ci] || CUES[0]; lv = lv || 0; return { f: Math.min(10, c.st.f + lv), a: Math.min(10, c.st.a + lv), s: Math.min(10, c.st.s + lv) }; },
     init(canvas) {
       cv = canvas; ctx = cv.getContext('2d'); makeGlyphs();
-      if (!ocv && cv.parentElement && cv.parentElement.parentElement) { ocv = document.createElement('canvas'); ocv.id = 'cueLayer'; ocv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2'; cv.parentElement.parentElement.appendChild(ocv); octx = ocv.getContext('2d'); }
+      if (!ocv && cv.parentElement && cv.parentElement.parentElement) { ocv = document.createElement('canvas'); ocv.id = 'cueLayer'; ocv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2'; cv.parentElement.parentElement.appendChild(ocv); octx = ocv.getContext('2d');
+        // lớp hiệu ứng cơ LIMITED: nằm trên cả thanh điểm số để hiệu ứng không bị che hay cắt
+        fcv = document.createElement('canvas'); fcv.id = 'fxLayer'; fcv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:7'; cv.parentElement.parentElement.appendChild(fcv); fctx = fcv.getContext('2d'); }
       TABLES.forEach((t) => img(t.src)); CUES.forEach((c) => { if (!c.chest) img(c.src); });
       bindInput(); addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 120)); if (window.visualViewport) visualViewport.addEventListener('resize', fit);
       if (!running) { running = true; requestAnimationFrame(frame); }
