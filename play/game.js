@@ -92,7 +92,7 @@
     mode: 'local', me: 0, names: ['Người chơi 1', 'Người chơi 2'], cues: [0, 0], race: 5, table: 0,
     aimAid: true, pathAid: true, seed: 1, firstBreaker: 0, aiSkill: 0, nextBreaker: null, drill: null, aimSens: 1, gfxMode: 'auto', gfxAuto: (function () { try { return localStorage.getItem('bt-gfxauto'); } catch (e) { return null; } })(), powSide: 'left', fineSpd: 1, touch: false, vibrate: true, gfxHigh: true, gfx: 'high', fpsCap: 0, shadows: true, mouseLock: false, vc: null, cueLv: [null, null],
     score: [0, 0], rackNo: 0, turn: 0, balls: [], moving: false, waiting: false, ballInHand: true, kitchen: true, isBreak: true,
-    aim: 0, power: 0, spin: [0, 0], dragging: false, placing: false, locked: false, cueAnim: 0, pending: null,
+    aim: 0, power: 0, spin: [0, 0], dragging: false, placing: false, locked: false, cueAnim: 0, pending: null, edit: false, edDrag: null,
     shot: null, over: false, paused: false, acc: 0, potLog: [],
   };
   const hooks = { send: null, toast: null, hud: null, rackWon: null, matchOver: null };
@@ -110,7 +110,7 @@
   const onTable = () => S.balls.filter((b) => !b.in);
   const lowest = () => { const l = onTable().filter((b) => b.n > 0).map((b) => b.n); return l.length ? Math.min(...l) : 0; };
   const myTurn = () => S.mode === 'local' || S.mode === 'solo' || S.turn === S.me;
-  const canControl = () => !S.rackEnd && !S.moving && !S.waiting && !S.over && !S.paused && !S.pending && S.cueAnim <= 0 && myTurn() && S.balls.length;
+  const canControl = () => !S.edit && !S.rackEnd && !S.moving && !S.waiting && !S.over && !S.paused && !S.pending && S.cueAnim <= 0 && myTurn() && S.balls.length;
 
   // ===================== xếp bi =====================
   function rack(no) {
@@ -273,6 +273,7 @@
       S.moving = false; S.waiting = false; S.shot = null;
       const cleared = (nine && !foul) || (!foul && !onTable().some((q) => q.n > 0));
       if (cleared) {
+        if (S.drill && S.drill.custom) { if (hooks.toast) hooks.toast('DỌN XONG BÀN!', 'Xếp lại thế bi của bạn', 'var(--gold)'); hud(); setTimeout(() => { if (!S.over && S.drill && S.drill.custom && !S.edit) rack(S.rackNo); }, 1400); return; }
         if (S.drill) { if (hooks.toast) hooks.toast('HOÀN THÀNH!', 'Bài tập xong', 'var(--gold)'); hud(); setTimeout(() => hooks.drillDone && hooks.drillDone(S.drill), 900); return; }
         hooks.rackWon && hooks.rackWon(); if (hooks.toast) hooks.toast('DỌN XONG BÀN!', 'Xếp bàn mới', 'var(--gold)'); hud(); setTimeout(() => { if (!S.over) rack(S.rackNo + 1); }, 1400); return;
       }
@@ -385,6 +386,7 @@
   function bindInput() {
     document.addEventListener('pointerlockchange', () => { S.vc = isLocked() ? vc : null; hooks.lock && hooks.lock(isLocked()); if (!isLocked() && S.dragging) { S.dragging = false; press = null; S.power = 0; hooks.power && hooks.power(0); S.locked = false; } });
     cv.addEventListener('pointerdown', (e) => {
+      if (S.edit) { editDown(e); return; }
       if (!canControl()) { askLock(e); return; }
       if (askLock(e)) return; // cú bấm đầu tiên chỉ để khoá chuột
       const locked = isLocked(), [x, y] = locked ? vc : ptr(e, true); const cb = cueBall();
@@ -397,6 +399,7 @@
       S.locked = true; press = toTable(e); S.dragging = true; S.power = 0; hooks.power && hooks.power(0);
     });
     cv.addEventListener('pointermove', (e) => {
+      if (S.edit) { editMove(e); return; }
       const cb = cueBall(); if (!cb) return;
       if (isLocked()) {
         const r = cv.getBoundingClientRect(), mx = e.movementX * TW / r.width, my = e.movementY * TH / r.height;
@@ -429,6 +432,7 @@
       }
     });
     const release = (e) => {
+      if (S.edit) { editUp(e); return; }
       if (touchAim) { // chạm nhanh không vuốt: chĩa cơ thẳng tới chỗ chạm
         const ta = touchAim; touchAim = null;
         if (!ta.moved && performance.now() - ta.t < 350 && canControl() && e && e.clientX != null) { const cb = cueBall(), [tx, ty] = toTable(e); if (cb && Math.hypot(tx - cb.x, ty - cb.y) > R * 1.5) { S.aim = Math.atan2(ty - cb.y, tx - cb.x); sendAim(true); } }
@@ -458,6 +462,65 @@
       if (e.key === 'ArrowRight') { S.aim += st; e.preventDefault(); sendAim(); }
       if (e.key === 'Escape') { S.dragging = false; press = null; S.power = 0; hooks.power && hooks.power(0); S.locked = false; sendAim(true); }
     });
+  }
+  // ===================== ĐẶT BI TỰ DO (luyện tập) =====================
+  // Kéo bi để di chuyển, kéo ra khỏi mặt bàn để bỏ bi (trừ bi trắng). Bấm số ở thanh dưới để thêm/bỏ bi.
+  const ED_MIN = [CUSH + R, CUSH + R], ED_MAX = [TW - CUSH - R, TH - CUSH - R];
+  const edFree = (b, x, y) => !S.balls.some((o) => o !== b && !o.in && Math.hypot(o.x - x, o.y - y) < 2 * R + 0.5);
+  function edSpot(x0, y0) { // chỗ trống gần (x0,y0) nhất
+    for (let rr = 0; rr < 400; rr += 6) for (let k = 0; k < Math.max(1, rr / 3); k++) { const a = k / Math.max(1, rr / 3) * Math.PI * 2, x = x0 + Math.cos(a) * rr, y = y0 + Math.sin(a) * rr;
+      if (x >= ED_MIN[0] && x <= ED_MAX[0] && y >= ED_MIN[1] && y <= ED_MAX[1] && edFree(null, x, y)) return [x, y]; }
+    return null;
+  }
+  function edNotify() { hooks.edit && hooks.edit(S.edit, S.balls.filter((b) => !b.in).map((b) => b.n)); hooks.tray && hooks.tray(S); hud(); }
+  function editStart(layout) {
+    const r = rng(7); layout = layout && layout.cue ? layout : { cue: [HEAD_X - 60, 270], balls: [[1, FOOT[0], FOOT[1]]] };
+    S.drill = null; S.edit = true; S.edDrag = null; S.rackEnd = false; S.moving = false; S.waiting = false; S.pending = null; S.cueAnim = 0; S.power = 0; S.dragging = false; S.placing = false; S.locked = false;
+    S.balls = [mkBall(0, layout.cue[0], layout.cue[1], r)]; layout.balls.forEach(([n, x, y]) => { if (n >= 1 && n <= 9 && !S.balls.some((b) => b.n === n)) S.balls.push(mkBall(n, x, y, r)); });
+    S.ballInHand = false; S.kitchen = false; S.isBreak = false; S.turn = 0; S.potLog = []; ballCache.clear(); edNotify();
+  }
+  function editLayout() { const cb = cueBall(); return { cue: [cb.x, cb.y], balls: S.balls.filter((b) => b.n > 0 && !b.in).sort((a, b) => a.n - b.n).map((b) => [b.n, Math.round(b.x * 10) / 10, Math.round(b.y * 10) / 10]) }; }
+  function editToggle(n) {
+    if (!S.edit || !(n >= 1 && n <= 9)) return;
+    const i = S.balls.findIndex((b) => b.n === n);
+    if (i >= 0) S.balls.splice(i, 1);
+    else { const p = edSpot(FOOT[0] - 40 + (n % 3) * 30, FOOT[1] - 30 + Math.floor((n - 1) / 3) * 30); if (p) S.balls.push(mkBall(n, p[0], p[1], rng(n))); }
+    ballCache.clear(); edNotify();
+  }
+  function editClear() { if (!S.edit) return; S.balls = S.balls.filter((b) => b.n === 0); edNotify(); }
+  function editPlay() {
+    if (!S.edit) return false; const L = editLayout(); if (!L.balls.length) return false;
+    S.edit = false; S.edDrag = null; S.drill = { custom: true, id: 'custom', name: 'Đặt bi tự do', cue: L.cue, balls: L.balls };
+    rack(0); edNotify(); return L;
+  }
+  function editAgain() { if (S.moving || S.waiting) return false; const L = S.drill && S.drill.custom ? { cue: S.drill.cue, balls: S.drill.balls } : null; editStart(L); return true; }
+  function editDown(e) {
+    const [x, y] = toTable(e); let best = null, bd = R * 2.2;
+    for (const b of S.balls) { if (b.in) continue; const d = Math.hypot(b.x - x, b.y - y); if (d < bd) { bd = d; best = b; } }
+    if (!best) return; cv.setPointerCapture(e.pointerId); S.edDrag = { b: best, dx: best.x - x, dy: best.y - y, out: false };
+  }
+  function editMove(e) {
+    const d = S.edDrag, [x, y] = toTable(e); S.ptr = [x, y]; if (!d) return;
+    const nx = x + d.dx, ny = y + d.dy;
+    d.out = d.b.n > 0 && (nx < CUSH - R || nx > TW - CUSH + R || ny < CUSH - R || ny > TH - CUSH + R); // kéo ra khỏi mặt bàn: sẽ bỏ bi
+    const cx = Math.max(ED_MIN[0], Math.min(ED_MAX[0], nx)), cy = Math.max(ED_MIN[1], Math.min(ED_MAX[1], ny));
+    if (edFree(d.b, cx, cy)) { d.b.x = cx; d.b.y = cy; d.b.dirty = true; }
+    else { // trượt dọc theo bi đang chắn thay vì đứng im
+      for (const [tx, ty] of [[cx, d.b.y], [d.b.x, cy]]) if (edFree(d.b, tx, ty)) { d.b.x = tx; d.b.y = ty; d.b.dirty = true; break; }
+    }
+  }
+  function editUp() {
+    const d = S.edDrag; S.edDrag = null; if (!d) return;
+    if (d.out) { const i = S.balls.indexOf(d.b); if (i >= 0) S.balls.splice(i, 1); ballCache.clear(); }
+    edNotify();
+  }
+  function editDraw() {
+    const d = S.edDrag;
+    ctx.save(); ctx.setLineDash([6, 6]); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.strokeRect(CUSH, CUSH, TW - 2 * CUSH, TH - 2 * CUSH); ctx.restore();
+    if (d) { ctx.strokeStyle = d.out ? 'rgba(255,90,90,.95)' : 'rgba(95,224,143,.95)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(d.b.x, d.b.y, R + 6, 0, 7); ctx.stroke();
+      if (d.out) { ctx.fillStyle = 'rgba(255,90,90,.9)'; ctx.font = 'bold 14px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Thả ra để bỏ bi', d.b.x, d.b.y - R - 12); } }
+    const want = d ? 'grabbing' : (S.ptr && S.balls.some((b) => !b.in && Math.hypot(b.x - S.ptr[0], b.y - S.ptr[1]) < R * 2.2)) ? 'grab' : '';
+    if (cv.style.cursor !== want) cv.style.cursor = want;
   }
   function placeCue(x, y) {
     const cb = cueBall(), maxX = S.kitchen ? HEAD_X : TW - CUSH - R;
@@ -599,7 +662,8 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     const cb = cueBall(); if (!cb) return;
-    const idle = !S.moving && !S.waiting && !S.over;
+    const idle = !S.moving && !S.waiting && !S.over && !S.edit;
+    if (S.edit) editDraw();
     if (S.ballInHand && S.kitchen && idle) { ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.setLineDash([6, 6]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(HEAD_X, CUSH); ctx.lineTo(HEAD_X, TH - CUSH); ctx.stroke(); ctx.setLineDash([]); }
     if (S.shadows) for (const b of S.balls) {
       if (b.in && b.fall <= 0) continue;
@@ -1040,9 +1104,10 @@ onmessage=(e)=>{const {id,balls,cands,low,noise}=e.data;const sc=cands.map(c=>[s
       Object.assign(S, { mode: cfg.mode, me: cfg.me || 0, names: cfg.names, cues: cfg.cues, race: cfg.race, table: cfg.table, seed: cfg.seed, firstBreaker: cfg.firstBreaker, aimAid: cfg.aimAid !== false, pathAid: cfg.pathAid !== false, aiSkill: cfg.aiSkill || 0, cueLv: cfg.cueLv || [0, 0], drill: cfg.drill || null, aimSens: cfg.aimSens || S.aimSens || 1, nextBreaker: null });
       S.score = [0, 0]; S.over = false; S.paused = false; aiReset();
       const tb = document.getElementById('tblBg'); if (tb) tb.style.backgroundImage = 'url(' + TABLES[S.table].src + ')';
-      fit(); warmLights(); rack(0);
+      fit(); warmLights(); S.edit = false; rack(0); if (cfg.edit) editStart(cfg.edit === true ? null : cfg.edit);
     },
-    restartRack() { if (!S.moving && !S.waiting && (S.mode === 'local' || S.mode === 'solo')) { aiReset(); rack(S.rackNo); } },
+    restartRack() { if (S.edit) return; if (!S.moving && !S.waiting && (S.mode === 'local' || S.mode === 'solo')) { aiReset(); rack(S.rackNo); } },
+    editStart, editToggle, editClear, editPlay, editAgain, editLayout,
     setAimSens(v) { S.aimSens = v; },
     workerSource: () => workerSrc(),
     setMouseLock(on) { S.mouseLock = false; on = false; if (!on && document.pointerLockElement) document.exitPointerLock(); },

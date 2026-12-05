@@ -112,6 +112,16 @@ textarea:focus,input:focus{outline:none;border-color:var(--gold)}
 .netdot.bad{background:var(--red);box-shadow:0 0 10px var(--red)}
 #stageRow{display:flex;gap:10px;align-items:stretch}
 #stage{position:relative;flex:none}
+#edBar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:6;background:rgba(10,14,22,.92);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:5px 8px;box-shadow:0 10px 24px rgba(0,0,0,.55);white-space:nowrap}
+#edBar .edhint{font-size:10px;color:#b9c6d6;text-align:center;margin-bottom:3px}
+#edBar .edrow{display:flex;align-items:center;gap:6px;justify-content:center}
+#edBar .btn.sm{padding:5px 10px;font-size:11px;min-height:0;letter-spacing:.04em}
+#edPal{display:flex;gap:4px}
+#edPal button{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.85);padding:0;cursor:pointer;position:relative;box-shadow:inset -4px -5px 8px rgba(0,0,0,.35),inset 3px 3px 6px rgba(255,255,255,.35);transition:transform .12s,opacity .12s}
+#edPal button i{position:absolute;inset:5px;border-radius:50%;background:#fff;color:#111;font:800 8px/11px system-ui,sans-serif;font-style:normal;text-align:center}
+#edPal button.off{opacity:.32;border-style:dashed;transform:scale(.88)}
+#edPal button:active{transform:scale(.92)}
+#sGame.editing #powCol,#sGame.editing #ctlCol{visibility:hidden}
 #tray{position:relative;width:46px;flex:none;border-radius:23px;background:linear-gradient(90deg,#14171c,#2a2f37 45%,#14171c);box-shadow:inset 0 0 0 2px #3a4048,inset 0 6px 14px rgba(0,0,0,.7),0 10px 24px rgba(0,0,0,.5);overflow:hidden}
 #tray .tray-glass{position:absolute;inset:0;border-radius:23px;background:linear-gradient(90deg,rgba(255,255,255,0) 20%,rgba(255,255,255,.1) 32%,rgba(255,255,255,0) 44%);pointer-events:none;z-index:2}
 .tray-balls{position:absolute;left:5px;right:5px;bottom:6px;top:6px;display:flex;flex-direction:column-reverse;gap:3px}
@@ -644,7 +654,7 @@ img.cup,img.frdeco{display:block;user-select:none;-webkit-user-drag:none}
 #fineRl{position:absolute;inset:4px;border-radius:calc(10px*var(--u));background:repeating-linear-gradient(180deg,#2a3549 0 7px,#5a6b88 7px 9px,#1b2331 9px 14px)}
 #fine:after{content:'';position:absolute;inset:4px;border-radius:calc(10px*var(--u));background:linear-gradient(180deg,rgba(0,0,0,.85),transparent 28%,transparent 72%,rgba(0,0,0,.85)),linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.08) 50%,rgba(0,0,0,.35));pointer-events:none}
 #fine.on{border-color:var(--sky)}
-#ctlCol #bReset{zoom:var(--u);margin-top:6px;padding:0 10px;min-width:0}
+#ctlCol #bReset,#ctlCol #bEdit{zoom:var(--u);margin-top:6px;padding:0 10px;min-width:0}
 .ovspin{position:absolute;z-index:8;display:flex;flex-direction:column;align-items:center;gap:calc(12px*var(--u));padding:calc(18px*var(--u));border-radius:calc(18px*var(--u));background:rgba(12,16,24,.94);border:1px solid #2a3547;box-shadow:0 24px 60px rgba(0,0,0,.6)}
 .ovspin .btn{zoom:var(--u)}
 .spbig{position:relative;width:calc(220px*var(--u));height:calc(220px*var(--u));border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff,#e4e8ee 55%,#9aa3b2);box-shadow:0 0 0 4px #1e2838,0 10px 30px rgba(0,0,0,.6);touch-action:none;cursor:crosshair}
@@ -652,7 +662,7 @@ img.cup,img.frdeco{display:block;user-select:none;-webkit-user-drag:none}
 .spbig i{position:absolute;width:14%;height:14%;border-radius:50%;background:var(--red);transform:translate(-50%,-50%);left:50%;top:50%;z-index:1;box-shadow:0 0 0 3px rgba(255,255,255,.7),0 0 12px rgba(226,59,59,.7)}
 body.nofx #pwHand{transition:none}
 #powCol #pwv{width:auto;font:700 calc(12px*var(--u))/1.1 'Barlow Condensed',sans-serif;letter-spacing:.14em;color:var(--mute)}
-#ctlCol #bReset{white-space:nowrap;font-size:13px;height:30px;letter-spacing:.08em}
+#ctlCol #bReset,#ctlCol #bEdit{white-space:nowrap;font-size:13px;height:30px;letter-spacing:.08em}
 #pwBar #pwf{width:auto}
 
 /* ===== 2.0: co giãn toàn app theo một tỉ lệ chung (--z do ui.js tính từ màn hình) ===== */

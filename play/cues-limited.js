@@ -34,11 +34,11 @@
     // quấn tay: ruy băng hồng
     g.fillStyle = '#ff9cc8'; g.fillRect(1480, 0, 230, H); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 3;
     for (let x = 1480; x < 1710; x += 20) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 14, H); g.stroke(); }
-    // đuôi: pha lê hồng + tim lớn
-    g.fillStyle = vg(g, [[0, '#ffe0ee'], [.5, '#ff5aa5'], [1, '#9a1458']]); g.fillRect(1740, 0, 180, H);
-    heartPath(g, 1832, CY + 2, 17); g.fillStyle = hg(g, 1810, 1850, [[0, '#fff0f6'], [.4, '#ff6fb0'], [1, '#b0125c']]); g.fill();
-    g.fillStyle = '#1a0a12'; g.fillRect(1902, 0, 18, H);
+    // khâu vàng hồng nối vào trái tim ở đuôi
+    g.fillStyle = vg(g, [[0, '#fff1e6'], [.45, '#f2b8a0'], [1, '#9a5a48']]); g.fillRect(1710, 0, 44, H);
+    g.fillStyle = 'rgba(255,255,255,.8)'; for (let y = 8; y < H; y += 12) { g.beginPath(); g.arc(1732, y, 3, 0, TAU); g.fill(); }
     g.restore(); g.save(); silhouette(g); g.strokeStyle = 'rgba(120,20,70,.45)'; g.lineWidth = 2; g.stroke(); g.restore();
+    g.clearRect(1754, 0, W, H); // phần đuôi cơ thay bằng trái tim (vẽ ở lớp hiệu ứng)
     return c;
   }
   function spriteCosmic() {
@@ -63,8 +63,8 @@
 
   // ================= MÈO (linh vật riêng của game) =================
   // P: bảng màu và phụ kiện. dir = 1 nhìn sang phải, -1 nhìn sang trái. pose: 'fly' | 'sit'
-  function drawCat(g, x, y, s, t, P, dir, pose, ph) {
-    g.save(); g.translate(x, y); g.scale(s * dir, s);
+  function drawCat(g, x, y, s, t, P, dir, pose, ph, bank) {
+    g.save(); g.translate(x, y); { const m = g.getTransform(), k = Math.hypot(m.a, m.b); g.setTransform(k, 0, 0, k, m.e, m.f); } if (bank) g.rotate(bank); g.scale(s * dir, s);
     const flap = Math.sin(t / 95 + ph) * (pose === 'sit' ? .15 : .55), bob = pose === 'sit' ? 0 : Math.sin(t / 260 + ph) * 3;
     g.translate(0, bob);
     // cánh (sau thân)
@@ -84,6 +84,7 @@
     const bg = g.createRadialGradient(-2, 8, 2, 0, 14, 20); bg.addColorStop(0, P.fur0); bg.addColorStop(1, P.fur1);
     g.fillStyle = bg; g.beginPath(); g.ellipse(0, 15, 15, pose === 'sit' ? 14 : 12, 0, 0, TAU); g.fill();
     g.fillStyle = P.belly; g.beginPath(); g.ellipse(3, 17, 8, 8, 0, 0, TAU); g.fill();
+    { const sh = g.createRadialGradient(6, 22, 2, 0, 15, 17); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, P.shade || 'rgba(120,40,90,.35)'); g.fillStyle = sh; g.beginPath(); g.ellipse(0, 15, 15, pose === 'sit' ? 14 : 12, 0, 0, TAU); g.fill(); }
     P.pattern && P.pattern(g, t, 'body');
     // chân
     g.fillStyle = P.fur0; [[-6, 26], [8, 26]].forEach(([a, b], i) => { g.beginPath(); g.ellipse(a, b + (pose === 'fly' ? Math.sin(t / 200 + i) * 1.5 : 0), 5, 3.6, 0, 0, TAU); g.fill(); });
@@ -95,6 +96,8 @@
       g.fillStyle = P.ear; g.beginPath(); g.moveTo(-3.5, 2); g.quadraticCurveTo(-1, -9, 1.5, -9); g.quadraticCurveTo(4, -6, 4.5, 2); g.closePath(); g.fill(); g.restore(); }
     const hgr = g.createRadialGradient(-6, -8, 2, 0, 0, 24); hgr.addColorStop(0, P.fur0); hgr.addColorStop(1, P.fur1);
     g.fillStyle = hgr; g.beginPath(); g.ellipse(0, 0, 21, 17.5, 0, 0, TAU); g.fill();
+    { const sh = g.createRadialGradient(-7, -8, 4, 0, 0, 22); sh.addColorStop(0, 'rgba(255,255,255,.55)'); sh.addColorStop(.45, 'rgba(255,255,255,0)'); sh.addColorStop(1, P.shade || 'rgba(120,40,90,.32)'); g.fillStyle = sh; g.beginPath(); g.ellipse(0, 0, 21, 17.5, 0, 0, TAU); g.fill();
+      g.strokeStyle = P.rim || 'rgba(255,255,255,.7)'; g.lineWidth = 1.4; g.beginPath(); g.ellipse(0, 0, 20.4, 17, 0, Math.PI * 1.05, Math.PI * 1.7); g.stroke(); }
     P.pattern && P.pattern(g, t, 'head');
     // mắt to long lanh, chớp mắt
     const blink = (t + ph * 1000) % 3600 < 140 ? .15 : 1;
@@ -143,49 +146,304 @@
   function stepParts(arr, dt, max) { for (let i = arr.length - 1; i >= 0; i--) { const p = arr[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.g || 0) * dt; p.r += (p.vr || 0) * dt; p.l -= p.dl * dt; if (p.l <= 0) arr.splice(i, 1); } if (arr.length > max) arr.splice(0, arr.length - max); }
 
   function fxPink(layer) { return (g, s, t, sc, K, o) => {
-    const pw = (o && o.power) || 0, sp = 1 + pw * 1.6, eq = o && o.equipT != null ? Math.min(1, o.equipT / 1300) : 1;
-    const cat = catState(t, sp, { cx: 1020, ax: 740, r: 150, turns: 2, period: 6200, flyFrac: .7, perchX: 1240, perchY: 80 });
-    if (eq < 1) { cat.x = 1830 + (cat.x - 1830) * eq; cat.y *= eq; }
+    // hiệu ứng và trái tim luôn cố định ở mức 65% lực, không đổi khi kéo
+    const pw = .65, eq = o && o.equipT != null ? Math.min(1, o.equipT / 1600) : 1;
+    // mèo bay độc lập, KHÔNG đổi theo lực kéo
+    const LITE = false; // bản gọn trên bàn: tắt theo yêu cầu, giữ hiệu ứng đầy đủ như trước
+    const st = o && o.strikeT != null ? o.strikeT : 1e9; // thời gian từ lúc đánh (ms)
+    const O = LITE ? { cx: 1380, ax: 330, r: 150, turns: 1, period: 11000, flyFrac: .72, perchX: 1380, perchY: 96 } : { cx: 1000, ax: 720, r: 170, turns: 1.5, period: 11000, flyFrac: .72, perchX: 1220, perchY: 96 };
+    { const m = g.getTransform(); O.perchY = (m.d >= 0 ? 1 : -1) * (LITE ? 130 : 96); } // phía 'trên' của cây cơ theo màn hình
+    const cat = catState(t, 1, O), prev = catState(t - 40, 1, O);
+    if (eq < 1) { cat.x = 1900 + (cat.x - 1900) * eq; cat.y *= eq; }
     const P = pool(K), dt = Math.min(50, t - (P.last || t)) / 16.67;
+    // chuyển hướng và nghiêng mượt (xoay ngang như mô hình 3D, nghiêng theo hướng bay)
+    if (layer === 'back') {
+      const m = g.getTransform(), k = Math.hypot(m.a, m.b) || 1, cvx = cat.x - prev.x, cvy = cat.y - prev.y;
+      const vx = (m.a * cvx + m.c * cvy) / k, vy = (m.b * cvx + m.d * cvy) / k; // vận tốc trên màn hình
+      const want = cat.pose === 'sit' ? (P.dir || -1) : (vx > .3 ? 1 : vx < -.3 ? -1 : (P.dir || -1));
+      P.dir = P.dir == null ? want : P.dir + (want - P.dir) * Math.min(1, .07 * dt);
+      const wb = cat.pose === 'sit' ? 0 : Math.max(-.45, Math.min(.45, vy * .05)) * Math.sign(P.dir || 1);
+      P.bank = P.bank == null ? wb : P.bank + (wb - P.bank) * Math.min(1, .08 * dt);
+    }
+    const dir = Math.sign(P.dir || -1) * Math.max(.18, Math.abs(P.dir || 1)), bank = P.bank || 0, cs = 3.3 * (LITE ? 1.7 : 1) * (1 + .2 * cat.z), cph = Math.min(st, 1200) / 22; // đánh: mèo vỗ cánh nhanh
+    if (st < 700) cat.y -= Math.sin(st / 700 * Math.PI) * (LITE ? 70 : 40); // đánh: mèo nhún lên mừng
+    const beat = Math.pow(Math.max(0, Math.sin(t / 520)), 8), HR = 92 * (1 + pw * .4) * (1 + beat * .06); HX = 1736 + HR * .9; // tim ở đuôi to dần theo lực, mũi tim cắm vào khâu đuôi cơ
     if (layer === 'back') {
       P.last = t;
+      if (LITE) { ribbon(g, t, 1.1, false, '#c8206f', '#ff4fa0', 0, pw); ribbon(g, t, 1.1, false, '#d9307f', '#ff6fb1', Math.PI, pw); heartStream(g, t, pw, false, .45); }
+      else {
       g.save(); g.globalCompositeOperation = 'lighter';
-      const ag = g.createLinearGradient(0, 0, W, 0); ag.addColorStop(0, 'rgba(255,120,190,' + (.12 + pw * .4) + ')'); ag.addColorStop(.5, 'rgba(255,170,220,' + (.2 + pw * .3) + ')'); ag.addColorStop(1, 'rgba(255,90,170,.25)');
-      g.fillStyle = ag; g.beginPath(); g.ellipse(W / 2, 0, W / 2 + 30, 34 + pw * 34, 0, 0, TAU); g.fill();
-      // ruy băng lụa hồng quấn quanh cây cơ (phần phía sau)
-      ribbon(g, t, sp, false, '#ff8cc6', '#ffd6ea');
+      const ag = g.createLinearGradient(0, 0, W, 0); ag.addColorStop(0, 'rgba(255,120,190,.1)'); ag.addColorStop(.5, 'rgba(255,170,220,.16)'); ag.addColorStop(1, 'rgba(255,90,170,.2)');
+      g.fillStyle = ag; g.beginPath(); g.ellipse(W / 2, 0, W / 2, 34, 0, 0, TAU); g.fill();
+      ribbon(g, t, 1 + pw * .15, false, '#ff5aa8', '#ffa3d0', 0, pw); ribbon(g, t, 1 + pw * .15, false, '#ff7ab8', '#ffc2df', Math.PI, pw);
+      heartStream(g, t, pw, false);
+      crystalHearts(g, t, pw, false);
       g.restore();
-      if (cat.z < 0) drawCat(g, cat.x, cat.y, 2.5 * (1 + .18 * cat.z), t, PINK_CAT, cat.dir, cat.pose, 0);
+      }
+      heartBack(g, t, HR); orbitHearts(g, t, false); charm(g, t);
+      catGlow(g, cat, cs);
+      if (cat.z < 0) drawCat(g, cat.x, cat.y, cs, t, PINK_CAT, dir, cat.pose, cph, bank);
       return;
     }
+    if (LITE) { // trên bàn: ruy băng hồng đậm, dòng ngọc thưa, sao chổi tim, ít lấp lánh
+      ribbon(g, t, 1.1, true, '#c8206f', '#ff4fa0', 0, pw); ribbon(g, t, 1.1, true, '#d9307f', '#ff6fb1', Math.PI, pw);
+      g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5; ribbon(g, t, 1.1, true, '#ff7ab8', '#ffc2df', 0, pw); g.restore();
+      g.save(); g.globalCompositeOperation = 'lighter'; heartStream(g, t, pw, true, .45); heartComet(g, t, pw); sparkleField(g, t, .1); g.restore();
+      bigHeart(g, t, HR, pw); strikeFx(g, st, true);
+      if (cat.z >= 0) drawCat(g, cat.x, cat.y, cs, t, PINK_CAT, dir, cat.pose, cph, bank);
+      return;
+    }
+    // nền hồng đậm phủ thường bên dưới để lớp cộng sáng vẫn ánh hồng trên bàn xanh
+    ribbon(g, t, 1 + pw * .15, true, '#d9307f', '#ff4fa0', 0, pw); ribbon(g, t, 1 + pw * .15, true, '#e8408f', '#ff6fb1', Math.PI, pw);
     g.save(); g.globalCompositeOperation = 'lighter';
-    ribbon(g, t, sp, true, '#ff8cc6', '#ffd6ea');
-    // tim bong bóng bay lên dọc thân cơ
-    if (Math.random() < (.18 + pw * .5) * dt) P.a.push({ x: 120 + Math.random() * 1760, y: (Math.random() - .5) * 20, vx: (Math.random() - .5) * .3, vy: -.5 - Math.random() * .6, r: 0, l: 1, dl: .012, s: 3 + Math.random() * 4 });
-    // tim + bụi sao rơi từ đuôi mèo
-    if (Math.random() < .55 * dt) P.b.push({ x: cat.x + 26 * cat.dir, y: cat.y + 6, vx: (Math.random() - .5) * .8, vy: (Math.random() - .5) * .6, r: 0, l: 1, dl: .022, s: 2 + Math.random() * 3, h: Math.random() < .4 });
-    stepParts(P.a, dt, 50); stepParts(P.b, dt, 70);
-    P.a.forEach((p) => { g.globalAlpha = p.l * .8; heartPath(g, p.x, p.y, p.s * (1.2 - p.l * .2)); g.fillStyle = '#ff6fb0'; g.fill(); });
+    chargeCore(g, t, pw);
+    ribbon(g, t, 1 + pw * .15, true, '#ff5aa8', '#ffa3d0', 0, pw); ribbon(g, t, 1 + pw * .15, true, '#ff7ab8', '#ffc2df', Math.PI, pw);
+    bodySweep(g, t);
+    heartStream(g, t, pw, true);
+    chargeRings(g, t, pw);
+    sparkleField(g, t, pw);
+    crystalHearts(g, t, pw, true);
+    heartComet(g, t, pw);
+    // tim bong bóng bay chậm lên dọc thân cơ (dày hơn khi kéo lực)
+    if (Math.random() < (.32 + pw * .6) * dt) P.a.push({ x: 120 + Math.random() * 1760, y: (Math.random() - .5) * 24, vx: (Math.random() - .5) * .2, vy: -.25 - Math.random() * .35, r: 0, l: 1, dl: .008, s: 3.5 + Math.random() * 5, w: Math.random() * TAU });
+    if (Math.random() < .6 * dt) P.b.push({ x: cat.x + 30 * Math.sign(dir), y: cat.y + 14, vx: (Math.random() - .5) * .5, vy: (Math.random() - .3) * .4, r: 0, l: 1, dl: .014, s: 2.5 + Math.random() * 3.5, h: Math.random() < .45 });
+    stepParts(P.a, dt, 90); stepParts(P.b, dt, 110);
+    P.a.forEach((p) => { g.globalAlpha = Math.min(1, p.l * 1.4) * .85; heartPath(g, p.x + Math.sin(t / 700 + p.w) * 6, p.y, p.s * (1.25 - p.l * .25)); g.fillStyle = '#ff6fb0'; g.fill(); });
     P.b.forEach((p) => { g.globalAlpha = p.l; if (p.h) { heartPath(g, p.x, p.y, p.s); g.fillStyle = '#ff9ccb'; g.fill(); } else { star(g, p.x, p.y, p.s, 4, .35); g.fillStyle = '#fff'; g.fill(); } });
     g.globalAlpha = 1;
-    // tim pha lê ở đuôi đập theo nhịp
-    const beat = 1 + Math.pow(Math.max(0, Math.sin(t / 260)), 6) * .35 + pw * .3, rg = g.createRadialGradient(1832, 0, 0, 1832, 0, 46 * beat); rg.addColorStop(0, 'rgba(255,160,210,.9)'); rg.addColorStop(1, 'rgba(255,60,150,0)'); g.fillStyle = rg; g.beginPath(); g.arc(1832, 0, 46 * beat, 0, TAU); g.fill();
-    // lấp lánh dọc thân
-    for (let i = 0; i < 9; i++) { const x = 140 + i * 205 + Math.sin(i * 7.3) * 60, tw = Math.max(0, Math.sin(t / 330 + i * 2.1)); if (tw < .2) continue; g.globalAlpha = tw; star(g, x, Math.sin(i * 3.1) * 10, 8 * tw, 4, .25); g.fillStyle = '#fff'; g.fill(); }
+    // lấp lánh dọc thân (chậm, dày)
+    for (let i = 0; i < 16; i++) { const x = 100 + i * 112 + Math.sin(i * 7.3) * 40, tw = Math.max(0, Math.sin(t / 700 + i * 2.1)); if (tw < .15) continue; g.globalAlpha = tw; star(g, x, Math.sin(i * 3.1) * 14, 9 * tw, 4, .22); g.fillStyle = '#fff'; g.fill(); }
     g.globalAlpha = 1;
-    // năng lượng dồn về đầu cơ khi kéo lực: trái tim phép thuật
-    if (pw > .05) { const r = 14 + pw * 34; const tg = g.createRadialGradient(10, 0, 0, 10, 0, r * 1.6); tg.addColorStop(0, 'rgba(255,255,255,' + (.3 + pw * .6) + ')'); tg.addColorStop(1, 'rgba(255,80,170,0)'); g.fillStyle = tg; g.beginPath(); g.arc(10, 0, r * 1.6, 0, TAU); g.fill();
-      if (pw > .6) { heartPath(g, 10, 0, r * .7); g.strokeStyle = 'rgba(255,200,230,' + (pw - .6) * 2.5 + ')'; g.lineWidth = 3; g.stroke(); } }
-    if (pw > .4) { for (let i = 0; i < 6; i++) { const a = t / 260 * sp + i * TAU / 6, x = 1400 - ((t / 6 + i * 300) % 1300); g.globalAlpha = (pw - .4) * 1.6; heartPath(g, x, Math.sin(a) * 30, 6); g.fillStyle = '#ff8cc6'; g.fill(); } g.globalAlpha = 1; }
+    // kéo lực: năng lượng hồng dồn về đầu cơ, tim xoay chậm quanh thân
+    petals(g, t, P, dt);
     g.restore();
-    if (cat.z >= 0) drawCat(g, cat.x, cat.y, 2.5 * (1 + .18 * cat.z), t, PINK_CAT, cat.dir, cat.pose, 0);
+    bigHeart(g, t, HR, pw);
+    heartWave(g, t, HR);
+    orbitHearts(g, t, true);
+    strikeFx(g, st, false);
+    if (cat.z >= 0) drawCat(g, cat.x, cat.y, cs, t, PINK_CAT, dir, cat.pose, cph, bank);
   }; }
-  function ribbon(g, t, sp, front, c1, c2) {
-    // ruy băng xoắn: vẽ phần trước hoặc sau trục cơ theo độ sâu
-    const amp = 30, k = TAU / 520;
-    for (let x = 60; x < 1880; x += 14) { const ph = x * k - t / 600 * sp, z = Math.cos(ph); if ((z >= 0) !== front) continue;
-      const y0 = Math.sin(ph) * amp, y1 = Math.sin(ph + 14 * k) * amp, fade = Math.min(1, (x - 60) / 200, (1880 - x) / 200);
-      g.strokeStyle = z > 0 ? c2 : c1; g.globalAlpha = fade * (.45 + .4 * Math.abs(z)); g.lineWidth = 7; g.beginPath(); g.moveTo(x, y0); g.lineTo(x + 14, y1); g.stroke(); }
+  // tim tham số (đẹp, tròn trịa): t 0..2π, mũi tim ở dưới
+  function heartPt(a, r) { return [r * 16 * Math.pow(Math.sin(a), 3) / 17, -r * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 17]; }
+  function heartShape(g, r) { g.beginPath(); for (let i = 0; i <= 64; i++) { const [x, y] = heartPt(i / 64 * TAU, r); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath(); }
+  let HX = 1838;
+  function bigHeart(g, t, R, pw) {
+    g.save(); g.translate(HX, 0); g.rotate(Math.PI / 2); // mũi tim nối vào đuôi cơ, hai thuỳ tim hướng ra ngoài
+    // thân pha lê
+    heartShape(g, R); const gr = g.createRadialGradient(-R * .3, -R * .35, R * .1, 0, 0, R * 1.2); gr.addColorStop(0, '#fff3f9'); gr.addColorStop(.3, '#ff9cc9'); gr.addColorStop(.7, '#ec3d8c'); gr.addColorStop(1, '#8a0f4a'); g.fillStyle = gr; g.fill();
+    // mặt cắt kim cương
+    g.save(); heartShape(g, R); g.clip(); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1.4;
+    for (let i = 0; i < 14; i++) { const [x, y] = heartPt(i / 14 * TAU, R); g.beginPath(); g.moveTo(0, -R * .05); g.lineTo(x, y); g.stroke(); }
+    heartShape(g, R * .55); g.strokeStyle = 'rgba(255,255,255,.5)'; g.stroke();
+    const sw = ((t / 2200) % 1) * R * 4 - R * 2; const lg = g.createLinearGradient(sw - 30, -R, sw + 30, R); lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(.5, 'rgba(255,255,255,.55)'); lg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = lg; g.fillRect(-R * 2, -R * 2, R * 4, R * 4); // ánh sáng quét
+    g.restore();
+    // viền vàng hồng + ngọc trai
+    heartShape(g, R); g.strokeStyle = '#f6c7a6'; g.lineWidth = 5; g.stroke(); g.strokeStyle = '#9a5a48'; g.lineWidth = 1.2; heartShape(g, R + 3); g.stroke();
+    for (let i = 0; i < 26; i++) { const [x, y] = heartPt(i / 26 * TAU, R + 5); const pg = g.createRadialGradient(x - 1.2, y - 1.2, .3, x, y, 3.6); pg.addColorStop(0, '#fff'); pg.addColorStop(1, '#f2c9d8'); g.fillStyle = pg; g.beginPath(); g.arc(x, y, 3.4, 0, TAU); g.fill(); }
+    // tim nhỏ phát sáng bên trong, đập theo nhịp
+    const pulse = 1 + Math.pow(Math.max(0, Math.sin(t / 520)), 8) * .25; heartShape(g, R * .32 * pulse); g.fillStyle = 'rgba(255,240,248,.85)'; g.fill();
+    g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.ellipse(-R * .42, -R * .3, R * .2, R * .1, -.7, 0, TAU); g.fill();
+    g.restore();
+    // chụp vàng hồng nối khâu đuôi cơ với mũi tim (liền một khối)
+    { const x0 = 1716, x1 = HX - R * .62, hh = 22; const cg = g.createLinearGradient(0, -hh, 0, hh); cg.addColorStop(0, '#fff1e6'); cg.addColorStop(.45, '#f2b8a0'); cg.addColorStop(1, '#8a4a38');
+      g.fillStyle = cg; g.beginPath(); g.moveTo(x0, -half(x0) - 3); g.lineTo(x1, -hh * .45); g.quadraticCurveTo(x1 + 10, 0, x1, hh * .45); g.lineTo(x0, half(x0) + 3); g.closePath(); g.fill();
+      g.strokeStyle = '#7a4030'; g.lineWidth = 1.2; g.stroke(); g.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 4; i++) { const x = x0 + 8 + i * (x1 - x0 - 12) / 3; g.beginPath(); g.arc(x, 0, 2.6, 0, TAU); g.fill(); } }
+    // lấp lánh quanh tim
+    g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { const a = t / 1400 + i * 1.3, tw = Math.max(0, Math.sin(t / 500 + i * 2)); g.globalAlpha = tw; star(g, HX + Math.cos(a) * R * 1.25, Math.sin(a) * R * 1.1, 10 * tw, 4, .2); g.fillStyle = '#fff'; g.fill(); } g.restore();
+  }
+  // tia sáng xoay chậm + quầng sáng sau trái tim
+  function heartBack(g, t, R) {
+    g.save(); g.globalCompositeOperation = 'lighter'; g.translate(HX, 0);
+    const bl = g.createRadialGradient(0, 0, R * .2, 0, 0, R * 2.6); bl.addColorStop(0, 'rgba(255,170,215,.6)'); bl.addColorStop(.45, 'rgba(255,90,170,.18)'); bl.addColorStop(1, 'rgba(255,60,150,0)'); g.fillStyle = bl; g.beginPath(); g.arc(0, 0, R * 2.6, 0, TAU); g.fill();
+    g.restore();
+  }
+  // sóng sáng toả ra từ trái tim theo nhịp, kèm sao bắn ra
+  function heartWave(g, t, R) {
+    const k = (t % 2600) / 2600; if (k > .6) return; const f = k / .6, e = 1 - Math.pow(1 - f, 3);
+    g.save(); g.globalCompositeOperation = 'lighter'; g.translate(HX, 0); g.rotate(Math.PI / 2);
+    for (const [w, a] of [[18, .12], [8, .3], [3, .8]]) { g.globalAlpha = (1 - f) * a; heartShape(g, R * (1.02 + e * .55)); g.strokeStyle = '#ffd6ea'; g.lineWidth = w * (1 - f * .5); g.stroke(); }
+    g.restore();
+  }
+  // dòng ngọc trái tim bay xoắn ốc từ đuôi lên đầu cơ, có vệt sáng phía sau; kéo lực: nhiều hơn, nhanh hơn, sáng trắng hơn
+  function heartStream(g, t, pw, front, dens) {
+    const n = Math.round((12 + pw * 20) * (dens || 1)), spd = 6400 / (1 + pw * .3), amp = 44 * (1 + pw * .35);
+    for (let i = 0; i < n; i++) {
+      const f0 = ((t / spd + i / n) % 1);
+      for (let j = 5; j >= 0; j--) { // vệt đuôi
+        const f = f0 - j * .012; if (f < 0) continue; const x = 1690 - f * 1660, a = f * TAU * 4 + i * 2.3, z = Math.cos(a); if ((z >= 0) !== front) continue;
+        const tp = taper(x), y = Math.sin(a) * amp * tp, fade = Math.min(1, f * 6, (1 - f) * 5), r = (j ? 3.2 - j * .4 : 6.5) * (1 + .3 * z) * (1 + pw * .5) * tp;
+        g.globalAlpha = fade * (j ? .35 - j * .05 : 1) * (front ? 1 : .55);
+        if (j) { g.fillStyle = '#ff8cc6'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
+        else { glow(g, x, y, r * 3, 'rgba(255,230,245,.9)', 'rgba(255,100,180,0)');
+          heartPath(g, x, y, r); g.fillStyle = pw > .6 ? '#ffd0e8' : '#ff9ccb'; g.fill(); }
+      }
+    }
+    g.globalAlpha = 1;
+  }
+  // vòng năng lượng hình tim chạy từ đuôi về đầu cơ khi kéo lực (càng mạnh càng dày)
+  function chargeRings(g, t, pw) {
+    if (pw < .1) return; const n = 1 + Math.round(pw * 4), per = 3400 - pw * 600, k = Math.min(1, pw * 1.6);
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < n; i++) { const f = ((t / per + i / n) % 1), x = 1680 - f * 1640, al = Math.min(1, f * 5, (1 - f) * 4) * k, ry = (30 + pw * 22) * taper(x), rx = ry * .3;
+      for (const [w, a] of [[16, .18], [6, .45], [2.2, 1]]) { g.globalAlpha = al * a; g.strokeStyle = w < 3 ? '#ffd6ea' : '#ff6fb1'; g.lineWidth = w; g.beginPath(); g.ellipse(x, 0, rx, ry, 0, 0, TAU); g.stroke(); }
+      for (let j = 0; j < 4; j++) { const a = j * TAU / 4 + t / 500; if (Math.cos(a) < 0) continue; g.globalAlpha = al; heartPath(g, x + Math.cos(a) * rx, Math.sin(a) * ry, 4.5); g.fillStyle = '#fff'; g.fill(); } }
+    g.restore();
+  }
+  // lõi năng lượng sáng dần trong thân cơ khi kéo lực
+  function chargeCore(g, t, pw) {
+    if (pw < .05) return; const lg = g.createLinearGradient(0, 0, 1750, 0); lg.addColorStop(0, 'rgba(255,190,225,' + pw + ')'); lg.addColorStop(.6, 'rgba(255,170,220,' + pw * .8 + ')'); lg.addColorStop(1, 'rgba(255,90,170,' + pw * .5 + ')');
+    g.strokeStyle = lg; g.lineWidth = 3 + pw * 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(30, 0); g.lineTo(1740, 0); g.stroke();
+    // lực trên 75%: tim nhỏ từ xung quanh hút về đầu cơ
+    if (pw > .75) { const k = (pw - .75) * 4; for (let i = 0; i < 10; i++) { const f = ((t / 1600 + i / 10) % 1), a = i * TAU / 10 + t / 2400, d = 120 * (1 - f); g.globalAlpha = k * f; heartPath(g, 12 + Math.cos(a) * d, Math.sin(a) * d * .6, 5 + 3 * f); g.fillStyle = '#fff'; g.fill(); } g.globalAlpha = 1; }
+  }
+  // vệt sáng chạy dọc thân cơ
+  function heartComet(g, t, pw) {
+    const per = 4200 - pw * 1600, run = 2600, n = 2;
+    for (let c = 0; c < n; c++) { const tt = (t + c * per / 2) % per;
+      if (tt < run) { const f = tt / run, e = f * f * (3 - 2 * f);
+        const pos = (q) => { const x = 1700 - q * 1680, a = q * TAU * 3 + c * Math.PI; return [x, Math.sin(a) * 52 * taper(x), Math.cos(a)]; };
+        for (let j = 40; j >= 1; j--) { const q = e - j * .006; if (q < 0) continue; const [x, y, z] = pos(q), k = 1 - j / 40;
+          g.globalAlpha = k * .55; g.fillStyle = j % 3 ? '#ff8cc6' : '#ffd6ea'; g.beginPath(); g.arc(x, y + Math.sin(j * 1.7 + t / 200) * j * .25, (2 + 5 * k) * (1 + .3 * z), 0, TAU); g.fill();
+          if (j % 7 === 0) glint(g, x, y + Math.cos(j) * j * .5, 8 * k + 4, k); }
+        const [x, y, z] = pos(e), r = 13 * (1 + .25 * z) * (1 + pw * .4) * taper(x);
+        g.globalAlpha = 1; glow(g, x, y, r * 4, 'rgba(255,150,205,.85)', 'rgba(255,60,150,0)');
+        heartPath(g, x, y, r); g.fillStyle = '#ffe0ef'; g.fill(); glint(g, x, y, r * 2.2, .9); }
+      else { const f = (tt - run) / 900; if (f < 1) { const e = 1 - Math.pow(1 - f, 3); // nở bông tim ở đầu cơ
+        for (let i = 0; i < 12; i++) { const a = i * TAU / 12 + c, d = 20 + e * 110; g.globalAlpha = 1 - f; heartPath(g, 20 + Math.cos(a) * d * .8, Math.sin(a) * d, 7 * (1 - f * .5)); g.fillStyle = i % 2 ? '#ff6fb1' : '#ffc2df'; g.fill(); }
+        g.globalAlpha = (1 - f) * .8; glint(g, 20, 0, 40 * (1 - f) + 10, 1 - f); } } }
+    g.globalAlpha = 1;
+  }
+  // lúc đánh: đầu cơ vỡ ra các mảnh pha lê hình tim xoay lấp lánh + một vòng sóng hồng nhẹ
+  function crystalShard(g, r, spin, al) {
+    const sx = Math.cos(spin); g.scale(Math.abs(sx) * .85 + .15, 1); // xoay 3D quanh trục đứng
+    const front = sx >= 0, hg = g.createLinearGradient(-r, -r, r, r);
+    hg.addColorStop(0, front ? '#ffffff' : '#ffd6ea'); hg.addColorStop(.35, front ? '#ffc2df' : '#ff9ccb'); hg.addColorStop(.7, '#ff6fb1'); hg.addColorStop(1, '#c8206f');
+    g.globalAlpha = al; heartShape(g, r); g.fillStyle = hg; g.fill();
+    // mặt cắt pha lê
+    g.globalAlpha = al * .55; g.strokeStyle = '#ffffff'; g.lineWidth = Math.max(1, r * .06); g.beginPath();
+    g.moveTo(0, -r * .35); g.lineTo(-r * .5, -r * .55); g.moveTo(0, -r * .35); g.lineTo(r * .5, -r * .55); g.moveTo(0, -r * .35); g.lineTo(0, r * .9); g.moveTo(0, -r * .35); g.lineTo(-r * .62, r * .1); g.moveTo(0, -r * .35); g.lineTo(r * .62, r * .1); g.stroke();
+    g.globalAlpha = al; heartShape(g, r); g.strokeStyle = 'rgba(255,240,248,.95)'; g.lineWidth = Math.max(1, r * .08); g.stroke();
+    // vệt sáng lướt qua mặt pha lê
+    const k = (Math.sin(spin * 2) + 1) / 2; g.globalAlpha = al * k * .8; g.fillStyle = '#fff'; g.beginPath(); g.ellipse(-r * .3, -r * .45, r * .22, r * .1, -.6, 0, TAU); g.fill();
+  }
+  function strikeFx(g, st, lite) {
+    if (st > 1600) return;
+    g.save(); g.translate(10, 0); { const m = g.getTransform(), k = Math.hypot(m.a, m.b); g.setTransform(k, 0, 0, k, m.e, m.f); } // thẳng đứng trên màn hình
+    // chớp sáng ngắn
+    if (st < 220) { const k = 1 - st / 220; g.globalCompositeOperation = 'lighter'; glow(g, 0, 0, 90 + 120 * (1 - k), 'rgba(255,215,235,' + k.toFixed(2) + ')', 'rgba(255,80,170,0)'); glint(g, 0, 0, 110 * k + 20, k); g.globalCompositeOperation = 'source-over'; }
+    // mảnh pha lê tim: bung nhanh, chậm dần, xoay, rơi nhẹ rồi tan
+    const n = lite ? 12 : 18, f = st / 1600;
+    for (let i = 0; i < n; i++) { const a = i * 2.399 + .2, v = 150 + (i * 61) % 190, e = e3(Math.min(1, st / 900)), x = Math.cos(a) * v * e, y = Math.sin(a) * v * e * .8 + f * f * 120,
+        r = (16 + (i % 4) * 7) * (i % 5 === 0 ? 1.5 : 1), spin = st / (180 + (i % 5) * 40) + i, al = Math.min(1, st / 60) * (f < .6 ? 1 : 1 - (f - .6) / .4);
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * .5; glow(g, x, y, r * 2.4, 'rgba(255,160,210,.8)', 'rgba(255,60,150,0)'); g.globalCompositeOperation = 'source-over';
+      g.save(); g.translate(x, y); g.rotate(Math.sin(st / 400 + i) * .5); crystalShard(g, r, spin, al); g.restore();
+      if (Math.sin(spin * 2 + 1) > .92) glint(g, x - r * .3, y - r * .4, r * 1.4, al); }
+    // bụi pha lê li ti
+    for (let i = 0; i < 26; i++) { const a = i * 1.37, d = 30 + e3(st / 1100) * (90 + (i * 41) % 230), x = Math.cos(a) * d, y = Math.sin(a) * d * .8 + f * f * 80, al = Math.max(0, 1 - st / 1400) * (.4 + .6 * Math.abs(Math.sin(st / 90 + i)));
+      g.globalAlpha = al; g.fillStyle = i % 3 ? '#ffffff' : '#ffb3d9'; g.beginPath(); g.arc(x, y, 2 + (i % 3), 0, TAU); g.fill(); }
+    g.globalAlpha = 1; g.restore();
+  }
+  function e3(q) { q = Math.min(1, Math.max(0, q)); return 1 - Math.pow(1 - q, 3); }
+  // hiệu ứng bi vào lỗ (gọi từ game; x,y: tâm lỗ; age: ms; r: bán kính lỗ px; style: 'tam' | 'xoay' | 'hoa')
+  const POCKET_LEN = { tam: 2300, xoay: 2400, hoa: 2600 };
+  function flashAt(g, x, y, R, k) { g.globalCompositeOperation = 'lighter'; glow(g, x, y, R, 'rgba(255,225,240,' + k.toFixed(2) + ')', 'rgba(255,80,170,0)'); glint(g, x, y, R * .7 * k + R * .2, k); g.globalCompositeOperation = 'source-over'; }
+  function holeGlow(g, r, k) { g.globalCompositeOperation = 'lighter'; glow(g, 0, 0, r * 3.2, 'rgba(255,150,205,' + (k * .9).toFixed(2) + ')', 'rgba(255,60,150,0)'); g.globalCompositeOperation = 'source-over'; }
+  function dust(g, b, r, n, spread, life) { const f = b / life; for (let i = 0; i < n; i++) { const a = i * 1.37, d = r * (.5 + e3(b / (life * .6)) * (spread + (i * 41) % 25 / 10)), dx = Math.cos(a) * d, dy = Math.sin(a) * d, al = Math.max(0, 1 - f) * (.4 + .6 * Math.abs(Math.sin(b / 80 + i)));
+    if (i % 4 === 0) glint(g, dx, dy, r * .5, al); else { g.globalAlpha = al; g.fillStyle = i % 3 ? '#ffffff' : '#ffb3d9'; g.beginPath(); g.arc(dx, dy, r * (.07 + (i % 3) * .03), 0, TAU); g.fill(); } } g.globalAlpha = 1; }
+  function shardBurst(g, b, r, n, life, size) { const f = b / life; for (let i = 0; i < n; i++) { const a = i * TAU / n + i * .37, v = r * (2 + (i * 37) % 30 / 10), e = e3(Math.min(1, b / (life * .55))), R = r * size * (1 + (i % 3) * .3), al = f < .55 ? 1 : 1 - (f - .55) / .45;
+    g.save(); g.translate(Math.cos(a) * v * e, Math.sin(a) * v * e); g.rotate(Math.sin(b / 300 + i) * .5); crystalShard(g, R, b / (150 + (i % 4) * 40) + i, al); g.restore(); } }
+  function pocket(id, g, x, y, age, r, style) {
+    if (id !== 'lm-pink') return; style = POCKET_LEN[style] ? style : 'tam'; if (age > POCKET_LEN[style]) return; r *= 1.5;
+    g.save(); g.translate(x, y);
+    if (style === 'tam') { // trái tim pha lê hiện giữa lỗ, xoay to dần và bay lên, đập một nhịp rồi vỡ toả đều ra mọi hướng (không có tia sáng thẳng)
+      const T = 750; holeGlow(g, r, age < 120 ? age / 120 : Math.max(0, 1 - (age - 120) / 1000));
+      if (age < T + 120) { const e = e3(Math.min(1, age / T)), beat = age > T ? 1 + Math.sin((age - T) / 120 * Math.PI) * .2 : 1, R = r * 1.4 * (.2 + .8 * e) * beat;
+        const hy = -r * 2.3 * e + Math.sin(age / 260) * r * .08; g.save(); g.translate(Math.sin(age / 330) * r * .15, hy);
+        g.globalCompositeOperation = 'lighter'; glow(g, 0, 0, R * 2.6, 'rgba(255,170,215,.75)', 'rgba(255,60,150,0)'); g.globalCompositeOperation = 'source-over';
+        crystalShard(g, R, age / 140, 1); glint(g, -R * .3, -R * .4, R * 1.2, .5 + .5 * Math.sin(age / 70)); g.restore();
+        // vệt lấp lánh rơi lại phía sau khi tim bay lên
+        for (let j = 0; j < 8; j++) { const q = Math.max(0, e - j * .07); g.globalAlpha = (1 - j / 8) * .7; glint(g, Math.sin(j * 2.1) * r * .3, -r * 2.3 * q + r * .3, r * (.35 - j * .03), (1 - j / 8) * .8); } g.globalAlpha = 1; }
+      const b = age - T - 120; if (b >= 0) { g.save(); g.translate(0, -r * 2.3); if (b < 200) flashAt(g, 0, 0, r * 4, 1 - b / 200); shardBurst(g, b, r, 16, 1430, .34); dust(g, b, r, 24, 1.8, 1430); g.restore(); }
+    } else if (style === 'xoay') { // các mảnh pha lê tim xoáy tròn hút vào lỗ, lỗ sáng dần, rồi bung ra một bông tim lấp lánh
+      const T = 950; holeGlow(g, r, Math.min(1, age / T) * (age > T ? Math.max(0, 1 - (age - T) / 900) : 1));
+      if (age < T) { const q = age / T; for (let i = 0; i < 12; i++) { const ph = (q + i / 12) % 1, rad = r * 3.6 * (1 - ph * q), ang = i * TAU / 12 + q * 5 + ph * 2.5, R = r * .34 * (1 - ph * q * .6);
+          g.save(); g.translate(Math.cos(ang) * rad, Math.sin(ang) * rad * .8); g.rotate(ang + Math.PI / 2); crystalShard(g, R, age / 120 + i, Math.min(1, age / 200) * (1 - ph * q * .5)); g.restore(); }
+        dust(g, (1 - q) * 600 + 200, r, 14, 2.6, 1400); }
+      const b = age - T; if (b >= 0) { if (b < 220) flashAt(g, 0, 0, r * 4.5, 1 - b / 220);
+        const f = b / 1450, e = e3(Math.min(1, b / 800)); for (let i = 0; i < 18; i++) { const a = i * TAU / 18 + Math.sin(i) * .2, d = r * (.6 + e * (2.4 + (i % 3) * .5)); g.globalAlpha = Math.max(0, 1 - f); heartPath(g, Math.cos(a) * d, Math.sin(a) * d, r * (.3 + (i % 2) * .12) * (1 - f * .4)); g.fillStyle = i % 2 ? '#ff6fb1' : '#ffc2df'; g.fill(); }
+        g.globalAlpha = 1; dust(g, b, r, 20, 2.2, 1450); }
+    } else { // 'hoa': 8 cánh pha lê hình tim nở ra quanh lỗ như bông hoa, xoay chậm, rồi các cánh bay tung ra
+      const T = 900, H = 1250; holeGlow(g, r, age < 150 ? age / 150 : Math.max(0, 1 - (age - 150) / 1400));
+      const open = e3(Math.min(1, age / T)), spin = age / 2200, fly = age > H ? e3((age - H) / 1000) : 0, al = age > H ? Math.max(0, 1 - (age - H) / 1350) : Math.min(1, age / 150);
+      g.globalCompositeOperation = 'lighter'; glow(g, 0, 0, r * 3 * open, 'rgba(255,170,215,' + (.6 * al).toFixed(2) + ')', 'rgba(255,60,150,0)'); g.globalCompositeOperation = 'source-over';
+      for (let L = 0; L < 2; L++) for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + spin + (L ? TAU / 16 : 0), d = r * (L ? .9 : 1.5) * open + fly * r * 3.4, R = r * (L ? .5 : .75) * open;
+        g.save(); g.rotate(a); g.translate(d, 0); g.rotate(-Math.PI / 2 + Math.sin(age / 400 + i) * .1 * fly); g.scale(.75, 1.1); crystalShard(g, R, age / 600 + i * .4, al * (L ? .9 : 1)); g.restore(); }
+      if (age < H + 300) { const k = Math.min(1, age / 300); g.globalCompositeOperation = 'lighter'; glow(g, 0, 0, r * 1.2, 'rgba(255,240,248,' + (k * .9).toFixed(2) + ')', 'rgba(255,120,190,0)'); g.globalCompositeOperation = 'source-over'; }
+      if (age > H) { const b = age - H; if (b < 200) flashAt(g, 0, 0, r * 3.5, 1 - b / 200); dust(g, b, r, 22, 2.6, 1350); }
+    }
+    g.restore(); g.globalAlpha = 1;
+  }
+  const GLOW = {};
+  function glowImg(c0, c1) { const key = c0 + c1; if (GLOW[key]) return GLOW[key]; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, c0); gr.addColorStop(1, c1); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return (GLOW[key] = c); }
+  function glow(g, x, y, r, c0, c1) { g.drawImage(glowImg(c0, c1), x - r, y - r, r * 2, r * 2); }
+  function glint(g, x, y, r, a) {
+    g.save(); g.translate(x, y); g.globalAlpha = a; glow(g, 0, 0, r * .9, 'rgba(255,150,205,.8)', 'rgba(255,80,170,0)');
+    g.fillStyle = '#fff'; for (const [sx, sy] of [[1, .07], [.07, 1]]) { g.beginPath(); g.moveTo(-r * sx, 0); g.quadraticCurveTo(0, -r * sy, r * sx, 0); g.quadraticCurveTo(0, r * sy, -r * sx, 0); g.fill(); } g.restore();
+  }
+  // lấp lánh nở chậm dọc thân cơ (như kim cương bắt sáng); kéo lực: nhiều và to hơn
+  function sparkleField(g, t, pw) {
+    const n = Math.round(6 + pw * 22);
+    for (let i = 0; i < n; i++) { const per = 2600 + (i * 389) % 1400, ph = (t + i * 977) % per / per, cyc = Math.floor((t + i * 977) / per);
+      const x = 60 + ((i * 7919 + cyc * 3571) % 1640), y = (((i * 131 + cyc * 57) % 100) / 100 - .5) * (70 + pw * 70);
+      glint(g, x, y, (10 + (i % 4) * 4) * (1 + pw * .9), Math.sin(ph * Math.PI)); }
+  }
+  // tim pha lê lớn bay vòng chậm quanh thân cơ, hiện dần khi kéo lực
+  function crystalHearts(g, t, pw, front) {
+    if (pw < .2) return; const k = Math.min(1, (pw - .2) * 2), n = 5;
+    for (let i = 0; i < n; i++) { const a = t / 3000 + i * TAU / n, z = Math.sin(a); if ((z >= 0) !== front) continue;
+      const x = 250 + i * 300 + Math.sin(t / 2600 + i) * 60, y = Math.cos(a) * (70 + pw * 30), r = (13 + 5 * z) * (.8 + pw * .5);
+      g.globalAlpha = k * (front ? 1 : .5); glow(g, x, y, r * 3, 'rgba(255,190,225,.7)', 'rgba(255,90,170,0)');
+      const hg = g.createLinearGradient(x - r, y - r, x + r, y + r); hg.addColorStop(0, '#ffffff'); hg.addColorStop(.4, '#ffb3d9'); hg.addColorStop(1, '#e8508f'); heartPath(g, x, y, r); g.fillStyle = hg; g.fill(); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 1.5; g.stroke();
+      glint(g, x - r * .35, y - r * .3, r * .7, .5 + .5 * Math.sin(t / 500 + i)); }
+    g.globalAlpha = 1;
+  }
+  function bodySweep(g, t) {
+    const x = ((t / 3200) % 1) * 2100 - 200, lg = g.createLinearGradient(x - 120, 0, x + 120, 0); lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(.5, 'rgba(255,240,250,.85)'); lg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = lg; g.beginPath(); for (let xx = Math.max(10, x - 120); xx <= Math.min(1750, x + 120); xx += 12) g.lineTo(xx, -half(xx)); for (let xx = Math.min(1750, x + 120); xx >= Math.max(10, x - 120); xx -= 12) g.lineTo(xx, half(xx)); g.closePath(); g.fill();
+  }
+  // hào quang mềm quanh mèo
+  function catGlow(g, cat, cs) { g.save(); g.globalCompositeOperation = 'lighter'; const r = 34 * cs, gr = g.createRadialGradient(cat.x, cat.y, 0, cat.x, cat.y, r); gr.addColorStop(0, 'rgba(255,200,230,.45)'); gr.addColorStop(1, 'rgba(255,120,190,0)'); g.fillStyle = gr; g.beginPath(); g.arc(cat.x, cat.y, r, 0, TAU); g.fill(); g.restore(); }
+  // vòng tim nhỏ bay quanh trái tim lớn (trước/sau)
+  function orbitHearts(g, t, front) {
+    for (let i = 0; i < 7; i++) { const a = t / 2400 + i * TAU / 7, z = Math.sin(a); if ((z >= 0) !== front) continue;
+      const x = HX + Math.cos(a) * 150, y = z * 34 + Math.cos(a * 2) * 6; g.globalAlpha = .55 + .45 * Math.abs(z); g.save(); g.translate(x, y); heartShape(g, 9 + 3 * z); g.fillStyle = front ? '#ffc2df' : '#d94b8f'; g.fill(); g.restore(); }
+    g.globalAlpha = 1;
+  }
+  // móc treo đung đưa: dây xích + mặt khoá trái tim
+  function charm(g, t) {
+    const ox = 1736, oy = 20, ang = Math.sin(t / 900) * .32 + Math.sin(t / 370) * .05;
+    g.save(); g.translate(ox, oy); { const m = g.getTransform(), k = Math.hypot(m.a, m.b); g.setTransform(k, 0, 0, k, m.e, m.f); } g.rotate(ang); // dây treo luôn rủ xuống theo màn hình
+    for (let i = 0; i < 7; i++) { g.strokeStyle = i % 2 ? '#f6c7a6' : '#ffe2c8'; g.lineWidth = 2; g.beginPath(); g.ellipse(0, 7 + i * 9, 3.2, 5, 0, 0, TAU); g.stroke(); }
+    g.translate(0, 82); g.rotate(-ang * .4);
+    heartShape(g, 16); const gr = g.createLinearGradient(-16, -16, 16, 16); gr.addColorStop(0, '#fff2e0'); gr.addColorStop(.5, '#f2b8a0'); gr.addColorStop(1, '#9a5a48'); g.fillStyle = gr; g.fill(); g.strokeStyle = '#7a4030'; g.lineWidth = 1.2; g.stroke();
+    heartShape(g, 10); g.fillStyle = '#ff6fb0'; g.fill();
+    g.fillStyle = '#5a1030'; g.beginPath(); g.arc(0, -2, 2.4, 0, TAU); g.fill(); g.fillRect(-1, -1, 2, 5); // ổ khoá
+    g.restore();
+  }
+  // cánh hoa rơi chậm quanh cây cơ
+  function petals(g, t, P, dt) {
+    P.c = P.c || []; if (Math.random() < .12 * dt) P.c.push({ x: 150 + Math.random() * 1600, y: -60 - Math.random() * 30, vx: .15 + Math.random() * .25, vy: .18 + Math.random() * .2, r: Math.random() * TAU, vr: .02 + Math.random() * .03, l: 1, dl: .004 });
+    stepParts(P.c, dt, 26);
+    P.c.forEach((p) => { g.save(); g.translate(p.x + Math.sin(t / 600 + p.r) * 10, p.y); g.rotate(p.r); g.globalAlpha = Math.min(1, p.l * 2) * .9; g.fillStyle = '#ffc3dc';
+      g.beginPath(); g.moveTo(0, -6); g.quadraticCurveTo(6, -4, 4, 4); g.quadraticCurveTo(0, 7, -4, 4); g.quadraticCurveTo(-6, -4, 0, -6); g.fill(); g.restore(); });
+  }
+  const taper = (x) => .5 + .5 * Math.min(1, Math.max(0, x - 40) / 1300); // thon dần về phía đầu cơ
+  function ribbon(g, t, sp, front, c1, c2, off, pw) {
+    // ruy băng lụa xoắn: phần trước/sau theo độ sâu; kéo lực thì quấn chặt và nhanh hơn
+    const amp = 36 * (1 + (pw || 0) * .3), k = TAU / 640;
+    for (let x = 60; x < 1700; x += 12) { const ph = x * k - t / 1700 * sp + (off || 0), z = Math.cos(ph); if ((z >= 0) !== front) continue;
+      const tp = taper(x), y0 = Math.sin(ph) * amp * tp, y1 = Math.sin(ph + 12 * k) * amp * taper(x + 12), fade = Math.min(1, (x - 60) / 200, (1700 - x) / 160);
+      g.strokeStyle = z > 0 ? c2 : c1; const wd = (8 + 8 * Math.abs(Math.sin(ph))) * (.35 + .65 * (tp - .5) * 2); g.globalAlpha = fade * .16; g.lineWidth = wd * 2.6; g.beginPath(); g.moveTo(x, y0); g.lineTo(x + 12, y1); g.stroke(); g.globalAlpha = fade * (.55 + .4 * Math.abs(z)); g.lineWidth = wd; g.stroke(); if (z > .3) { g.strokeStyle = '#ffffff'; g.globalAlpha = fade * z * .7; g.lineWidth = wd * .25; g.beginPath(); g.moveTo(x, y0 - wd * .25); g.lineTo(x + 12, y1 - wd * .25); g.stroke(); } }
     g.globalAlpha = 1;
   }
   function fxCosmic(layer) { return (g, s, t, sc, K, o) => {
@@ -247,5 +505,5 @@
     g.drawImage(sprite(s), x, y, W * sc, H * sc);
     g.save(); g.translate(x, y + CY * sc); g.scale(sc, sc); s.front(g, s, t, sc, K, o); g.restore();
   }
-  window.BTLimited = { CUES, sprite, draw };
+  window.BTLimited = { CUES, sprite, draw, pocket };
 })();

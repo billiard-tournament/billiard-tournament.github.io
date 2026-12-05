@@ -952,6 +952,23 @@
     curDrill = null;
     startGame({ kind: 'solo', mode: 'solo', me: 0, names: [PF.name(), 'Bàn tự do'], cues: [PR.cue, PR.cue], cueLv: [PF.cueLv(PR.cue), PF.cueLv(PR.cue)], race: 99, table: PR.table, seed: (Math.random() * 1e9) | 0, firstBreaker: 0, aimAid: SET.aim, pathAid: SET.path });
   };
+  // đặt bi tự do: tự đặt bất kỳ bi nào (1 bi cũng được) ở bất cứ đâu trên bàn rồi tập
+  const edSaved = () => { try { return JSON.parse(localStorage.getItem('bt-edit') || 'null'); } catch (e) { return null; } };
+  $('bPracEdit').onclick = () => {
+    curDrill = null;
+    startGame({ kind: 'solo', mode: 'solo', me: 0, names: [PF.name(), 'Đặt bi tự do'], cues: [PR.cue, PR.cue], cueLv: [PF.cueLv(PR.cue), PF.cueLv(PR.cue)], race: 99, table: PR.table, seed: (Math.random() * 1e9) | 0, firstBreaker: 0, aimAid: SET.aim, pathAid: SET.path, edit: edSaved() || true });
+  };
+  $('edPal').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => '<button type="button" data-n="' + n + '" aria-label="Bi ' + n + '" style="background:' + (n === 9 ? 'linear-gradient(#f4f0e6 0 24%,#f0b400 24% 76%,#f4f0e6 76%)' : G.COL[n]) + '"><i>' + n + '</i></button>').join('');
+  $('edPal').onclick = (e) => { const b = e.target.closest('[data-n]'); if (b) G.editToggle(+b.dataset.n); };
+  $('edClear').onclick = () => G.editClear();
+  $('edGo').onclick = () => { const L = G.editPlay(); if (!L) { toast('CHƯA CÓ BI', 'Đặt ít nhất 1 bi lên bàn', 'var(--red)'); return; } try { localStorage.setItem('bt-edit', JSON.stringify(L)); } catch (e) {} toast('BẮT ĐẦU!', 'Vào hết bi theo thứ tự · phạm lỗi thì xếp lại thế bi', 'var(--sky)'); };
+  $('bEdit').onclick = () => G.editAgain();
+  G.hooks.edit = (on, list) => {
+    $('edBar').hidden = !on; $('sGame').classList.toggle('editing', on);
+    if (on) [...$('edPal').children].forEach((b) => b.classList.toggle('off', !list.includes(+b.dataset.n)));
+    const custom = !!(G.S.drill && G.S.drill.custom); $('bEdit').hidden = on || !custom;
+    if (!on) $('bReset').textContent = G.S.drill ? 'LÀM LẠI' : 'XẾP LẠI';
+  };
   G.hooks.drillDone = (d) => {
     const first = PF.drillDone(d.id);
     $('drName').textContent = d.name;
@@ -1123,6 +1140,7 @@
     const online = G.S.mode === 'online';
     $('bReset').hidden = !(G.S.mode === 'local' || G.S.mode === 'solo'); $('netDot').hidden = !online;
     $('bReset').textContent = G.S.drill ? 'LÀM LẠI' : 'XẾP LẠI';
+    if (!G.S.edit) { $('edBar').hidden = true; $('sGame').classList.remove('editing'); $('bEdit').hidden = true; }
     $('oAim').checked = G.S.aimAid;
   }
   function startGame(cfg) {
@@ -1134,7 +1152,8 @@
     $('shotClock').hidden = cfg.mode === 'solo';
     show('sGame'); G.start(cfg); setupGameUI();
     const br = cfg.names[cfg.firstBreaker] || 'Bạn';
-    if (cfg.drill) toast(cfg.drill.name.toUpperCase(), 'Vào hết bi theo thứ tự', 'var(--sky)');
+    if (cfg.edit) toast('ĐẶT BI TỰ DO', 'Đặt bi ở đâu cũng được rồi bấm Bắt đầu đánh', 'var(--sky)');
+    else if (cfg.drill) toast(cfg.drill.name.toUpperCase(), 'Vào hết bi theo thứ tự', 'var(--sky)');
     else toast(br.toUpperCase() + ' PHÁ BI', cfg.mode === 'solo' ? 'Luyện tập' : 'Chạm ' + cfg.race, 'var(--sky)');
   }
   // qua máy chủ: gửi hướng ngắm thưa hơn (10 lần/giây) nhưng luôn gửi giá trị cuối cùng

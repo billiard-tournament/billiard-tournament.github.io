@@ -288,7 +288,7 @@
 <!-- LUYỆN TẬP -->
 <section class="scr scr-room" id="sPractice" hidden>
   <header class="top"><button class="back" data-go="sLobby">‹ Quay lại</button><span class="h1">LUYỆN TẬP</span><span class="flex"></span>
-    <button class="btn" id="bPracFree">BÀN TỰ DO · XẾP 9 BI</button></header>
+    <button class="btn ghost" id="bPracEdit">ĐẶT BI TỰ DO</button><button class="btn" id="bPracFree">BÀN TỰ DO · XẾP 9 BI</button></header>
   <div class="ptabs" id="pTabs" role="tablist"></div>
   <div class="pghead"><div><b id="pgTitle"></b><span id="pgRanks"></span></div><span class="flex"></span><span class="pgdone" id="pgDone"></span></div>
   <div class="pgrid" id="pGrid"></div>
@@ -320,6 +320,10 @@
     <canvas id="cv" aria-label="Bàn bida. Ngắm bằng chuột hoặc vuốt trên bàn, kéo thanh lực để đánh."></canvas>
     <div id="toast" role="status"><b></b><div><strong></strong><span></span></div></div>
     <div id="lockTip" hidden></div>
+    <div id="edBar" hidden>
+      <div class="edhint">Bấm số để thêm/bỏ bi · kéo bi để đặt · kéo ra khỏi bàn để bỏ</div>
+      <div class="edrow"><div id="edPal"></div><button class="btn sm ghost" id="edClear">XOÁ HẾT</button><button class="btn sm" id="edGo">BẮT ĐẦU ĐÁNH</button></div>
+    </div>
   </div>
   <div id="tray" aria-label="Ống bi đã rơi"><div class="tray-glass"></div><div class="tray-balls" id="trayBalls"></div></div>
   <div id="powCol" aria-label="Thanh lực: kéo xuống để lấy lực, thả để đánh">
@@ -332,6 +336,7 @@
     <div id="fine" aria-label="Con lăn chỉnh hướng nhỏ: vuốt lên xuống"><div id="fineRl"></div></div>
     <span class="gcap" id="fineCap">CHỈNH NHỎ</span>
     <button class="btn sm" id="bReset">XẾP LẠI</button>
+    <button class="btn sm ghost" id="bEdit" hidden>ĐẶT BI</button>
     <input type="checkbox" id="oAim" checked hidden>
   </div>
   <div class="ovspin" id="ovSpin" hidden><div class="spbig" id="spinBig"><i id="spinBigDot"></i></div><span class="gcap">CHẠM HOẶC KÉO ĐỂ CHỌN ĐIỂM ĐÁNH · NHẤC TAY LÀ XONG</span><button class="btn sm" id="bSpinOk" hidden>XONG</button></div>
