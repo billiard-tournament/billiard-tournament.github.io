@@ -625,8 +625,8 @@
       const bx = m0 * dx + m3 * dy + m6 * nz, by = m1 * dx + m4 * dy + m7 * nz, bz = m2 * dx + m5 * dy + m8 * nz;
       let c0 = base[0], c1 = base[1], c2 = base[2];
       if (b.n === 9 && !(bx < 0.5 && bx > -0.5)) { c0 = iv[0]; c1 = iv[1]; c2 = iv[2]; }
-      // bi cái: 6 chấm đỏ trên 3 trục (luôn thấy ít nhất 1 chấm, lăn theo bi)
-      if (b.n === 0 && (Math.abs(bx) > .975 || Math.abs(by) > .975 || Math.abs(bz) > .975)) { const e = Math.max(Math.abs(bx), Math.abs(by), Math.abs(bz)), k = Math.min(1, (e - .975) / .006); c0 = c0 * (1 - k) + .82 * k; c1 = c1 * (1 - k) + .08 * k; c2 = c2 * (1 - k) + .1 * k; }
+      // bi cái: 1 chấm đỏ (lăn theo bi)
+      if (b.n === 0 && bz > .968) { const k = Math.min(1, (bz - .968) / .006); c0 = c0 * (1 - k) + .82 * k; c1 = c1 * (1 - k) + .08 * k; c2 = c2 * (1 - k) + .1 * k; }
       if (b.n > 0 && bz > COS31) {
         c0 = iv[0]; c1 = iv[1]; c2 = iv[2];
         const gx = Math.min(63, Math.max(0, ((bx / SIN31) * 0.5 + 0.5) * 63 | 0)), gy = Math.min(63, Math.max(0, ((by / SIN31) * 0.5 + 0.5) * 63 | 0));
