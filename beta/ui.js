@@ -1141,6 +1141,7 @@
   function setupGameUI() {
     const online = G.S.mode === 'online';
     $('bReset').hidden = !(G.S.mode === 'local' || G.S.mode === 'solo'); $('netDot').hidden = !online;
+    $('bug').classList.toggle('solo', G.S.mode === 'solo'); // luyện tập: chỉ hiện tên bài tập / chế độ
     $('bReset').textContent = G.S.drill ? 'LÀM LẠI' : 'XẾP LẠI';
     if (!G.S.edit) { $('edBar').hidden = true; $('sGame').classList.remove('editing'); $('bEdit').hidden = true; }
     $('oAim').checked = G.S.aimAid;
