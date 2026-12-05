@@ -151,7 +151,7 @@
     // mèo bay độc lập, KHÔNG đổi theo lực kéo
     const LITE = false; // bản gọn trên bàn: tắt theo yêu cầu, giữ hiệu ứng đầy đủ như trước
     const st = o && o.strikeT != null ? o.strikeT : 1e9; // thời gian từ lúc đánh (ms)
-    const O = LITE ? { cx: 1380, ax: 330, r: 150, turns: 1, period: 11000, flyFrac: .72, perchX: 1380, perchY: 96 } : { cx: 1000, ax: 720, r: 170, turns: 2, period: 11000, flyFrac: .6, perchX: 1220, perchY: 96 };
+    const O = LITE ? { cx: 1380, ax: 330, r: 150, turns: 1, period: 11000, flyFrac: .72, perchX: 1380, perchY: 96 } : { cx: 1000, ax: 720, r: 170, turns: 2, period: 11000, flyFrac: 1, perchX: 1220, perchY: 96 };
     { const m = g.getTransform(); O.perchY = (m.d >= 0 ? 1 : -1) * (LITE ? 130 : 96); } // phía 'trên' của cây cơ theo màn hình
     const cat = catState(t, 1, O), prev = catState(t - 40, 1, O);
     if (eq < 1) { cat.x = 1900 + (cat.x - 1900) * eq; cat.y *= eq; }
@@ -513,7 +513,7 @@
   function fxCosmic(layer) { return (g, s, t, sc, K, o) => { GL = GL_GAL; try { fxCosmicBody(layer, g, s, t, sc, K, o); } finally { GL = GL_PINK; } }; }
   function fxCosmicBody(layer, g, s, t, sc, K, o) {
     const pw = .65, eq = o && o.equipT != null ? Math.min(1, o.equipT / 1600) : 1;
-    const O = { cx: 1000, ax: 720, r: 170, turns: 2, period: 11000, flyFrac: .6, perchX: 1220, perchY: 96 };
+    const O = { cx: 1000, ax: 720, r: 170, turns: 2, period: 11000, flyFrac: 1, perchX: 1220, perchY: 96 };
     { const m = g.getTransform(); O.perchY = (m.d >= 0 ? 1 : -1) * 96; }
     const cat = catState(t + 4000, 1, O), prev = catState(t + 3960, 1, O);
     if (eq < 1) { cat.x = 1900 + (cat.x - 1900) * eq; cat.y *= eq; }
