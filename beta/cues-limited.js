@@ -477,7 +477,7 @@
     g.fillStyle = vg2; g.fillRect(0, -24, 1780, 48);
     // nền màu đậm (vẽ thường) để trên bàn xanh vẫn giữ tông tím hồng, không bị ngả trắng
     const deep = ['#c0208f', '#2a58d8', '#6a2ad8', '#d040b0', '#1a8ad0'];
-    for (let k = 0; k < 5; k++) { g.strokeStyle = deep[k]; g.globalAlpha = .8; g.lineCap = 'round'; g.beginPath(); for (let x = 26; x <= 1760; x += 14) { const hw = hw2(x), y = Math.sin(x / (90 + k * 23) + t / (380 + k * 70) + k * 1.7) * hw * .62; x === 26 ? g.moveTo(x, y) : g.lineTo(x, y); } g.lineWidth = 4 + k; g.stroke(); }
+    for (let k = 0; k < 5; k++) { g.strokeStyle = deep[k]; g.globalAlpha = .8; g.lineCap = 'round'; g.beginPath(); for (let x = 26; x <= 1760; x += 14) { const hw = hw2(x), y = Math.sin(x / (90 + k * 23) - t / (380 + k * 70) + k * 1.7) * hw * .62; x === 26 ? g.moveTo(x, y) : g.lineTo(x, y); } g.lineWidth = 4 + k; g.stroke(); }
     g.globalAlpha = 1;
     // cát thời gian vàng chảy dọc thân về phía đuôi
     for (let i = 0; i < 110; i++) { const f = (t / (4200 + (i % 6) * 300) + i * .0091 * 11) % 1, x = 40 + f * 1720, hw = hw2(x), y = Math.sin(i * 5.17 + f * 6) * hw * .58;
@@ -487,12 +487,12 @@
     // các dải năng lượng uốn lượn chảy về đầu cơ
     const cols = ['#ff4fd8', '#4fc8ff', '#a35cff', '#ff9ef0', '#2ad1ff'];
     for (let k = 0; k < 5; k++) { g.strokeStyle = cols[k]; g.globalAlpha = .32; g.lineCap = 'round';
-      g.beginPath(); for (let x = 26; x <= 1760; x += 14) { const hw = hw2(x), y = Math.sin(x / (90 + k * 23) + t / (380 + k * 70) + k * 1.7) * hw * .62; x === 26 ? g.moveTo(x, y) : g.lineTo(x, y); }
+      g.beginPath(); for (let x = 26; x <= 1760; x += 14) { const hw = hw2(x), y = Math.sin(x / (90 + k * 23) - t / (380 + k * 70) + k * 1.7) * hw * .62; x === 26 ? g.moveTo(x, y) : g.lineTo(x, y); }
       g.lineWidth = 2.4 + k * .8; g.stroke(); }
     // xung năng lượng sáng chạy dọc ống
-    for (let i = 0; i < 3; i++) { const x = 1760 - ((t / 2200 + i / 3) % 1) * 1760; g.globalAlpha = .9; glow(g, x, 0, 46, 'rgba(255,255,255,.75)', 'rgba(120,80,255,0)'); }
+    for (let i = 0; i < 3; i++) { const x = ((t / 2200 + i / 3) % 1) * 1760; g.globalAlpha = .9; glow(g, x, 0, 46, 'rgba(255,255,255,.75)', 'rgba(120,80,255,0)'); }
     // hạt sáng trôi trong ống
-    for (let i = 0; i < 46; i++) { const x = 1760 - ((t / (3000 + (i % 7) * 300) + i * .137) % 1) * 1740, hw = hw2(x), y = Math.sin(i * 12.9 + t / 700) * hw * .7;
+    for (let i = 0; i < 46; i++) { const x = 20 + ((t / (3000 + (i % 7) * 300) + i * .137) % 1) * 1740, hw = hw2(x), y = Math.sin(i * 12.9 + t / 700) * hw * .7;
       g.globalAlpha = .6 + .4 * Math.sin(t / 200 + i); g.fillStyle = i % 3 ? '#ffffff' : GAL[2 + (i % 4)]; g.beginPath(); g.arc(x, y, 1.3 + (i % 3) * .7, 0, TAU); g.fill(); }
     // lõi sáng trắng xanh
     g.globalAlpha = 1; const lg = g.createLinearGradient(0, 0, 1760, 0); lg.addColorStop(0, 'rgba(220,250,255,.95)'); lg.addColorStop(.5, 'rgba(200,170,255,.8)'); lg.addColorStop(1, 'rgba(255,170,240,.9)');
@@ -583,7 +583,7 @@
   }
   function galStream(g, t, front) { // sao nhỏ xoắn quanh ống, có vệt
     const n = 22; for (let i = 0; i < n; i++) { const f0 = (t / 6800 + i / n) % 1;
-      for (let j = 4; j >= 0; j--) { const f = f0 - j * .012; if (f < 0) continue; const x = 1690 - f * 1660, a = f * TAU * 4 + i * 2.3, z = Math.cos(a); if ((z >= 0) !== front) continue;
+      for (let j = 4; j >= 0; j--) { const f = f0 - j * .012; if (f < 0) continue; const x = 30 + f * 1660, a = f * TAU * 4 + i * 2.3, z = Math.cos(a); if ((z >= 0) !== front) continue;
         const tp = taper(x), y = Math.sin(a) * 52 * tp, fade = Math.min(1, f * 6, (1 - f) * 5), r = (j ? 3 - j * .4 : 6) * (1 + .3 * z) * tp;
         g.globalAlpha = fade * (j ? .35 : 1) * (front ? 1 : .55);
         if (j) { g.fillStyle = GAL[2 + (i % 4)]; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); } else { glow(g, x, y, r * 2.2, 'rgba(220,90,230,.6)', 'rgba(90,60,255,0)'); star(g, x, y, r * 1.3, 5, .42); g.fillStyle = i % 2 ? '#ffd76a' : '#ffe9ff'; g.fill(); } } }
