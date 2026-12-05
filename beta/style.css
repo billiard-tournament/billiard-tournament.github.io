@@ -851,3 +851,7 @@ body.touch{position:fixed;inset:0;overflow:hidden}
 .prof:has(.pa.vipf){padding-left:38px;gap:34px}
 /* sảnh: bỏ ô hạng dính ở góc ảnh đại diện (hạng đã ghi ngay bên cạnh) */
 #avRank{display:none!important}
+/* bảng chọn điểm đánh: bỏ nền tối và dòng chữ, chỉ còn quả bi lớn */
+.ovspin{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+.ovspin .gcap{display:none!important}
+.spbig{box-shadow:0 0 0 4px rgba(30,40,56,.85),0 14px 34px rgba(0,0,0,.55)!important}
