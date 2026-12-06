@@ -1136,3 +1136,19 @@ body:not(.nofx) #sLobby:not([hidden]) .m-tour::after{animation:cupGlow57 2.8s ea
 
 /* Restore the lobby artwork used in 2.1.58, preserving the mode cards. */
 #sLobby{background:#08172d url(assets/arena-bg.webp) center/cover no-repeat}
+
+/* Tournament meteor glints: follow the existing diagonal artwork, no rectangular overlay. */
+@property --meteor-phase{syntax:'<percentage>';inherits:false;initial-value:0%}
+#sLobby .m-tour .shade::after{
+ display:block!important;content:"";position:absolute;inset:0;pointer-events:none;
+ background:
+ radial-gradient(ellipse 7% 1.5% at calc(62% + var(--meteor-phase)*.20) calc(15% - var(--meteor-phase)*.11),#fff5ff 0%,#ed8bff88 22%,transparent 100%),
+ radial-gradient(ellipse 8% 1.6% at calc(71% + var(--meteor-phase)*.23) calc(19% - var(--meteor-phase)*.13),#e7faff 0%,#60c9ff99 22%,transparent 100%),
+ radial-gradient(ellipse 7% 1.5% at calc(73% + var(--meteor-phase)*.21) calc(64% - var(--meteor-phase)*.10),#fff5ff 0%,#fa62ff99 22%,transparent 100%),
+ radial-gradient(ellipse 7% 1.5% at calc(70% + var(--meteor-phase)*.24) calc(85% - var(--meteor-phase)*.11),#fff5ff 0%,#ec6aff99 22%,transparent 100%);
+ mix-blend-mode:screen;opacity:0;transform:none;z-index:1;
+}
+body:not(.nofx) #sLobby:not([hidden]) .m-tour .shade::after{animation:tourMeteorGlint 4.8s linear infinite}
+@keyframes tourMeteorGlint{0%{--meteor-phase:0%;opacity:0}15%{opacity:.85}78%{opacity:.9}100%{--meteor-phase:100%;opacity:0}}
+body.nofx #sLobby .m-tour .shade::after{display:none!important}
+@media(prefers-reduced-motion:reduce){#sLobby .m-tour .shade::after{display:none!important}}
