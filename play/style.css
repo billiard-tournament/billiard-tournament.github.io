@@ -922,3 +922,20 @@ body.ingame #miniToast{display:none!important}#oppBody .pmodes{margin:10px 0}#op
 @keyframes rack-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @keyframes rack-count{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @media(prefers-reduced-motion:reduce){.rack-card,.rack-progress i{animation:none}}
+
+/* Arena lobby: artwork only; all labels and actions remain live. */
+#sLobby{background:#08172d url(assets/arena-bg.webp) center/cover no-repeat}
+#sLobby .modes{grid-template-columns:minmax(0,1fr) minmax(0,.78fr) minmax(0,1fr);grid-template-rows:repeat(2,minmax(150px,1fr));grid-template-areas:"quick tour ranked" "friend tour practice";gap:12px}
+#sLobby [data-mode=quick]{grid-area:quick}
+#sLobby [data-mode=ranked]{grid-area:ranked}
+#sLobby [data-mode=friend]{grid-area:friend}
+#sLobby [data-mode=practice]{grid-area:practice}
+#sLobby [data-mode=tour]{grid-area:tour}
+#sLobby .mode{border:1px solid #526279;border-radius:12px;min-width:0;box-shadow:0 5px 14px #0005}
+#sLobby .mode>img{object-fit:fill;filter:none}
+#sLobby .mode .shade{background:linear-gradient(0deg,#030919b0,transparent 35%)}
+#sLobby .mode .mtitle{left:18px;bottom:16px;right:10px;font-size:28px;line-height:1.06;letter-spacing:.015em}
+#sLobby .mode .mtitle small{font-size:15px}
+#sLobby .m-tour .mtitle{font-size:37px;color:#f7c956}
+#sLobby .mode .tag{top:15px;left:16px}
+@media (hover:none){#sLobby .mode:hover{transform:none;box-shadow:0 5px 14px #0005}}
