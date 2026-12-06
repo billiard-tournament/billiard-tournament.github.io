@@ -1132,7 +1132,14 @@ body:not(.nofx) #sLobby:not([hidden]) .m-tour::after{animation:cupGlow57 2.8s ea
 }
 
 /* 2.1.59: shared approved title scene; original menu backgrounds above. */
-#sTitle,#sLogin,#sAct,#sUnact{background:#071426 url(assets/v57-title.webp) center/cover no-repeat}
+/* Smooth navy fade, preserving the existing table artwork. */
+#sTitle,#sLogin,#sAct,#sUnact{
+ background-color:#08132a;
+ background-image:linear-gradient(90deg,transparent 42%,rgba(8,19,42,.08) 49%,rgba(8,19,42,.68) 60%,#08132a 73%),url(assets/v57-title.webp);
+ background-position:center;
+ background-size:cover;
+ background-repeat:no-repeat;
+}
 
 /* Restore the lobby artwork used in 2.1.58, preserving the mode cards. */
 #sLobby{background:#08172d url(assets/arena-bg.webp) center/cover no-repeat}
