@@ -17,7 +17,7 @@
 </head>
 <body>
 <!-- KÍCH HOẠT -->
-<section class="scr scr-bg" id="sAct">
+<section class="scr scr-bg" id="sAct" hidden>
   <div class="side">
     <div class="logo glow"><img src="assets/logo.webp" alt="Billiard Tournament"></div>
     <div class="panel" style="width:480px">
@@ -38,10 +38,10 @@
 </section>
 
 <!-- 2.0: ĐĂNG NHẬP / ĐĂNG KÝ -->
-<section class="scr scr-bg" id="sLogin" hidden>
+<section class="scr scr-bg" id="sLogin">
   <div class="brandL"><img src="assets/logo.webp" alt="Billiard Tournament"><p class="slg"><span>Break the rack.</span> <b>Rule the table.</b></p></div>
   <div class="side">
-    <div class="panel accp" id="pLogin">
+    <div class="panel accp" id="pLogin" hidden>
       <span class="h2">ĐĂNG NHẬP</span><div class="note">Chào mừng trở lại bàn bida.</div>
       <label class="lab" for="lgUser">Tên đăng nhập</label><input class="inp" id="lgUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="16">
       <label class="lab" for="lgPass">Mật khẩu</label><div class="pwrow"><input class="inp" id="lgPass" type="password" autocomplete="current-password"><button class="eye" data-for="lgPass" type="button">HIỆN</button></div>
@@ -62,7 +62,7 @@
       <button class="btn red big" id="bReg">TẠO TÀI KHOẢN</button>
       <button class="btn ghost" id="bToLogin">ĐÃ CÓ TÀI KHOẢN? ĐĂNG NHẬP</button>
     </div>
-    <div class="panel accp" id="pBusy" hidden><div class="spin2"></div><div class="note center" id="busyTxt">Đang kết nối…</div></div>
+    <div class="panel accp" id="pBusy"><div class="spin2"></div><div class="note center" id="busyTxt">Đang kết nối…</div></div>
   </div>
 </section>
 
@@ -122,11 +122,11 @@
   </header>
 
   <div class="modes">
-    <button class="mode m-blue" data-mode="quick"><img src="assets/arena-quick.webp" alt=""><div class="shade"></div><span class="tag blue">NHANH</span><span class="mtitle">ĐẤU NHANH 1 VS 1<small>Gặp đối thủ ngẫu nhiên</small></span></button>
+    <button class="mode m-blue" data-mode="quick"><img src="assets/arena-quick.webp" alt=""><div class="shade"></div><span class="mtitle">ĐẤU NHANH 1 VS 1<small>Gặp đối thủ ngẫu nhiên</small></span></button>
     <button class="mode m-tour" data-mode="tour"><img src="assets/arena-tour.webp" alt=""><div class="shade"></div><span class="mtitle">GIẢI ĐẤU<small>Chinh phục ngôi vô địch</small></span></button>
-    <button class="mode m-red" data-mode="ranked"><img src="assets/arena-ranked.webp" alt=""><div class="shade"></div><span class="tag red">XẾP HẠNG</span><span class="mtitle">ĐẤU XẾP HẠNG<small>Leo hạng, nhận điểm</small></span></button>
-    <button class="mode" data-mode="friend"><img src="assets/arena-friend.webp" alt=""><div class="shade"></div><span class="tag grey">PHÒNG RIÊNG</span><span class="mtitle">CHƠI VỚI BẠN<small>Tạo phòng, gửi mã cho bạn</small></span></button>
-    <button class="mode" data-mode="practice"><img src="assets/arena-practice.webp" alt=""><div class="shade"></div><span class="tag grey">MỘT MÌNH</span><span class="mtitle">LUYỆN TẬP<small>Bàn tự do, bài tập</small></span></button>
+    <button class="mode m-red" data-mode="ranked"><img src="assets/arena-ranked.webp" alt=""><div class="shade"></div><span class="mtitle">ĐẤU XẾP HẠNG<small>Leo hạng, nhận điểm</small></span></button>
+    <button class="mode" data-mode="friend"><img src="assets/arena-friend.webp" alt=""><div class="shade"></div><span class="mtitle">CHƠI VỚI BẠN<small>Tạo phòng, gửi mã cho bạn</small></span></button>
+    <button class="mode" data-mode="practice"><img src="assets/arena-practice.webp" alt=""><div class="shade"></div><span class="mtitle">LUYỆN TẬP<small>Bàn tự do, bài tập</small></span></button>
   </div>
 
   <div class="missions">

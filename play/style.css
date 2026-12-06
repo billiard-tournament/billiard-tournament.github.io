@@ -939,3 +939,27 @@ body.ingame #miniToast{display:none!important}#oppBody .pmodes{margin:10px 0}#op
 #sLobby .m-tour .mtitle{font-size:37px;color:#f7c956}
 #sLobby .mode .tag{top:15px;left:16px}
 @media (hover:none){#sLobby .mode:hover{transform:none;box-shadow:0 5px 14px #0005}}
+
+/* Arena visual continuity: do not change match or account logic. */
+#sLogin,#sTitle,#sAct,#sUnact{background:#071426 url(assets/arena-title.webp) center/cover no-repeat}
+#sMatch,#sMatch.ranked,#sFriend,#sJoin,#sRoom,#sLocal,#sPractice,#sShop,#sBag,#sTour,#sProfile{background:linear-gradient(0deg,#040c19a0,#07182b38),#08172d url(assets/arena-bg.webp) center/cover no-repeat}
+#sGame{background:radial-gradient(ellipse at 50% 45%,#203a54,#09182a 78%,#060d19)}
+#sLobby .mode .mtitle{left:24px;bottom:25px;right:18px}
+#sLobby .mode .shade{background:linear-gradient(0deg,#02081480,transparent 33%)}
+#sLobby .prof{background:linear-gradient(135deg,#1b3552,#0b1728);color:#eef5ff;border:1px solid #526a85;box-shadow:0 4px 14px #0005}
+#sLobby .prof .ptline{color:#f7ce75}
+#sLobby .prof .pr{color:#93c8ff}
+#sLobby .prof .pbar{background:#253e59}
+#sLobby .prof .pbar>div{background:linear-gradient(90deg,#438cdd,#8ec8ff)}
+#sRoom .plate,#sLocal .name,#bug .gp{background:linear-gradient(135deg,#203a57,#101e32);color:#f1f6ff;border:1px solid #4b6380}
+#bug .gp.on{border-color:#dfb454;background:linear-gradient(135deg,#324158,#17293e)}
+#sLobby .mode::before{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(105deg,transparent 25%,#fff2 48%,transparent 72%);opacity:0;transform:translateX(-100%);z-index:1}
+#sLobby .mode .mtitle{z-index:2}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ body:not(.nofx) #sLobby .mode:hover::before,body:not(.nofx) #sLobby .mode:focus-visible::before{animation:arenaSheen .65s ease-out both}
+ #sLobby .mode:hover,#sLobby .mode:focus-visible{transform:scale(1.015);box-shadow:0 5px 24px #0009,0 0 0 2px #d8b86d}
+}
+@keyframes arenaSheen{0%{opacity:0;transform:translateX(-100%)}20%{opacity:1}100%{opacity:0;transform:translateX(100%)}}
+body:not(.nofx) #sLobby:not([hidden]) .m-tour{animation:arenaGold 5s ease-in-out infinite}
+@keyframes arenaGold{0%,100%{border-color:#526279}50%{border-color:#e6ba60}}
+@media(prefers-reduced-motion:reduce){#sLobby .mode{animation:none!important;transition:none!important}}
