@@ -320,6 +320,9 @@
     <canvas id="cv" aria-label="Bàn bida. Ngắm bằng chuột hoặc vuốt trên bàn, kéo thanh lực để đánh."></canvas>
     <div id="toast" role="status"><b></b><div><strong></strong><span></span></div></div>
     <div id="lockTip" hidden></div>
+    <div id="rackNotice" role="status" aria-live="polite" hidden>
+      <div class="rack-card"><div class="rack-kicker" id="rackKicker"></div><strong id="rackWinner"></strong><div class="rack-score" id="rackScore"></div><small id="rackNext"></small><div class="rack-progress"><i></i></div></div>
+    </div>
   </div>
   <div id="edBar" role="group" aria-label="Đặt bi tự do" hidden>
     <div class="edrow"><div id="edPal" role="group" aria-label="Chọn bi"></div><div class="edactions"><button class="btn sm ghost" id="edClear">XOÁ HẾT</button><button class="btn sm" id="edGo" title="Đặt ít nhất một bi mục tiêu để bắt đầu">BẮT ĐẦU ĐÁNH</button></div></div>
