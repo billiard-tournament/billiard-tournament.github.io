@@ -100,7 +100,7 @@
 <!-- SẢNH -->
 <section class="scr lobby" id="sLobby" hidden>
   <header class="lbar">
-    <div class="logo-bulb lobby-brand" aria-label="Billiard Tournament"><span>BILLIARD</span><span>TOURNAMENT</span><small>★ 9-BALL · VIỆT NAM ★</small></div>
+    <div class="logo-bulb lobby-brand"><img src="assets/champ-logo.webp" alt="Billiard Tournament – 9-ball Việt Nam"></div>
     <span class="flex"></span>
     <button class="chip key" id="chKey" aria-label="Thông tin key">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/></svg>
@@ -108,9 +108,9 @@
     </button>
     <button class="chip coin" id="chCoin" aria-label="Xu – mở cửa hàng"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f6c64a"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#b98a12" stroke-width="2"/></svg><b id="coinTxt">0</b></button>
 
-    <button class="chip mail" id="chMail" aria-label="Hòm thư"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg><b>THƯ</b><i class="mbadge" id="mailBadge" hidden>0</i></button>
-    <button class="chip bag" id="chBag" aria-label="Balo đồ đã mua"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6V5a3 3 0 0 1 6 0v1"/><rect x="4.5" y="6" width="15" height="15" rx="4"/><path d="M8 13h8v4H8z"/><path d="M4.5 12h3M16.5 12h3"/></svg><b>BALO</b></button>
-    <button class="chip shop" id="chShop"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16l-1.5 11h-13z"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/></svg><b>CỬA HÀNG</b></button>
+    <button class="chip mail" id="chMail" aria-label="Hòm thư"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg><b>Thư</b><i class="mbadge" id="mailBadge" hidden>0</i></button>
+    <button class="chip bag" id="chBag" aria-label="Balo đồ đã mua"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6V5a3 3 0 0 1 6 0v1"/><rect x="4.5" y="6" width="15" height="15" rx="4"/><path d="M8 13h8v4H8z"/><path d="M4.5 12h3M16.5 12h3"/></svg><b>Balo</b></button>
+    <button class="chip shop" id="chShop"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16l-1.5 11h-13z"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/></svg><b>Cửa hàng</b></button>
     <button class="prof" id="chProfile" aria-label="Trang cá nhân">
       <div class="pa"><img id="avMe" src="assets/av-blue.webp" alt=""><span class="rk" id="avRank">—</span></div>
       <div class="pm">
@@ -122,12 +122,13 @@
     <button class="ib sq" id="chSettings" aria-label="Cài đặt"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#eef2f7" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
   </header>
 
+  <div class="lobby-rail" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="modes">
-    <button class="mode mode-quick" data-mode="quick"><span class="mode-art" aria-hidden="true"></span><span class="mtitle">Đấu nhanh 1 vs 1<small>Vào trận ngay, thử sức cùng đối thủ ngẫu nhiên</small></span></button>
-    <button class="mode mode-friend" data-mode="friend"><span class="mode-art" aria-hidden="true"></span><span class="mtitle">Chơi với bạn<small>Tạo phòng hoặc tham gia cùng bạn bè</small></span></button>
+    <button class="mode mode-quick" data-mode="quick"><span class="mode-art" aria-hidden="true"></span><span class="mtitle">Đấu nhanh 1 vs 1<small>Vào trận ngay, thử sức<br>cùng đối thủ ngẫu nhiên</small></span></button>
+    <button class="mode mode-friend" data-mode="friend"><span class="mode-art" aria-hidden="true"></span><span class="mtitle">Chơi với bạn<small>Tạo phòng hoặc tham gia<br>cùng bạn bè</small></span></button>
     <button class="mode mode-tour" data-mode="tour" id="chTour"><span class="mode-art" aria-hidden="true"></span><span class="mtitle">Giải đấu<small>Chinh phục ngôi vô địch</small></span></button>
-    <button class="mode mode-ranked" data-mode="ranked"><span class="mode-art" aria-hidden="true"></span><span class="mtitle">Đấu xếp hạng<small>Cạnh tranh thứ hạng, khẳng định đẳng cấp</small></span></button>
-    <button class="mode mode-practice" data-mode="practice"><span class="mode-art" aria-hidden="true"></span><span class="mtitle">Luyện tập<small>Rèn kỹ năng, làm chủ bi cái và chiến thuật</small></span></button>
+    <button class="mode mode-ranked" data-mode="ranked"><span class="mode-art" aria-hidden="true"></span><span class="mtitle">Đấu xếp hạng<small>Cạnh tranh thứ hạng,<br>khẳng định đẳng cấp</small></span></button>
+    <button class="mode mode-practice" data-mode="practice"><span class="mode-art" aria-hidden="true"></span><span class="mtitle">Luyện tập<small>Rèn kỹ năng, làm chủ<br>bi cái và chiến thuật</small></span></button>
   </div>
 
   <div class="missions">
