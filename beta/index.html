@@ -121,16 +121,25 @@
     <button class="ib sq" id="chSettings" aria-label="Cài đặt"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#eef2f7" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
   </header>
 
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs>
+  <symbol id="lobby-bolt" viewBox="0 0 20 20"><path fill="currentColor" d="M11 1 3 12h5l-2 7 11-13h-6l2-5z"/></symbol>
+  <symbol id="lobby-cup" viewBox="0 0 20 20"><path d="M5 3h10v4c0 4-2 6-5 6S5 11 5 7zm0 1H2v3c0 2 2 3 4 3m9-6h3v3c0 2-2 3-4 3m-4 3v3m-4 2h8"/></symbol>
+  <symbol id="lobby-ranks" viewBox="0 0 20 20"><path fill="currentColor" d="M2 12h4v5H2zm6-5h4v10H8zm6-5h4v15h-4z"/></symbol>
+  <symbol id="lobby-friends" viewBox="0 0 20 20"><circle cx="7" cy="6" r="3"/><path d="M1 17v-2a6 6 0 0 1 12 0v2zm12-14a3 3 0 0 1 0 6m2 2a5 5 0 0 1 4 5"/></symbol>
+  <symbol id="lobby-aim" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><circle cx="10" cy="10" r="2"/><path d="M10 1v4m0 10v4M1 10h4m10 0h4"/></symbol>
+  <symbol id="lobby-calendar" viewBox="0 0 20 20"><rect x="2" y="4" width="16" height="14" rx="2"/><path d="M6 2v4m8-4v4M2 8h16m-12 5 2 2 5-5"/></symbol>
+  <symbol id="lobby-laurel" viewBox="0 0 20 20"><path d="M16 19C7 16 4 9 5 1"/><path fill="currentColor" stroke="none" d="M5 7C2 6 1 3 2 1c3 2 4 4 3 6Zm1 4C2 10 1 8 1 6c3 1 5 3 5 5Zm3 4c-4 0-6-2-7-5 4 1 6 2 7 5Zm5 3c-4 1-7 0-9-3 4 0 6 0 9 3ZM5 7c0-4 2-6 4-7 0 3-1 5-4 7Zm2 5c-1-4 0-6 3-8 0 4-1 6-3 8Zm3 3c-1-3-1-6 2-8 1 3 0 6-2 8Zm4 3c-2-2-2-5 0-8 2 3 2 5 0 8Z"/></symbol>
+</defs></svg>
   <div class="modes">
-    <button class="mode m-blue" data-mode="quick"><img src="assets/arena-quick.webp" alt=""><div class="shade"></div><span class="mtitle">ĐẤU NHANH 1 VS 1<small>Gặp đối thủ ngẫu nhiên</small></span></button>
-    <button class="mode m-tour" data-mode="tour"><img src="assets/arena-tour.webp" alt=""><div class="shade"></div><span class="mtitle">GIẢI ĐẤU<small>Chinh phục ngôi vô địch</small></span></button>
-    <button class="mode m-red" data-mode="ranked"><img src="assets/arena-ranked.webp" alt=""><div class="shade"></div><span class="mtitle">ĐẤU XẾP HẠNG<small>Leo hạng, nhận điểm</small></span></button>
-    <button class="mode" data-mode="friend"><img src="assets/arena-friend.webp" alt=""><div class="shade"></div><span class="mtitle">CHƠI VỚI BẠN<small>Tạo phòng, gửi mã cho bạn</small></span></button>
-    <button class="mode" data-mode="practice"><img src="assets/arena-practice.webp" alt=""><div class="shade"></div><span class="mtitle">LUYỆN TẬP<small>Bàn tự do, bài tập</small></span></button>
+    <button class="mode m-blue" data-mode="quick"><img src="assets/arena-quick.webp" alt=""><div class="shade"></div><span class="mtitle"><span class="mode-heading"><b>ĐẤU NHANH 1 VS 1</b></span><small><svg class="lobby-icon" aria-hidden="true" focusable="false"><use href="#lobby-bolt"/></svg>Gặp đối thủ ngẫu nhiên</small></span></button>
+    <button class="mode m-tour" data-mode="tour"><img src="assets/arena-tour.webp" alt=""><div class="shade"></div><span class="mtitle"><span class="mode-heading"><svg class="lobby-icon wreath" aria-hidden="true" focusable="false"><use href="#lobby-laurel"/></svg><b>GIẢI ĐẤU</b><svg class="lobby-icon wreath right" aria-hidden="true" focusable="false"><use href="#lobby-laurel"/></svg></span><small><svg class="lobby-icon" aria-hidden="true" focusable="false"><use href="#lobby-cup"/></svg>Chinh phục ngôi vô địch</small></span></button>
+    <button class="mode m-red" data-mode="ranked"><img src="assets/arena-ranked.webp" alt=""><div class="shade"></div><span class="mtitle"><span class="mode-heading"><b>ĐẤU XẾP HẠNG</b></span><small><svg class="lobby-icon" aria-hidden="true" focusable="false"><use href="#lobby-ranks"/></svg>Leo hạng, nhận điểm</small></span></button>
+    <button class="mode" data-mode="friend"><img src="assets/arena-friend.webp" alt=""><div class="shade"></div><span class="mtitle"><span class="mode-heading"><b>CHƠI VỚI BẠN</b></span><small><svg class="lobby-icon" aria-hidden="true" focusable="false"><use href="#lobby-friends"/></svg>Tạo phòng, gửi mã cho bạn</small></span></button>
+    <button class="mode" data-mode="practice"><img src="assets/arena-practice.webp" alt=""><div class="shade"></div><span class="mtitle"><span class="mode-heading"><b>LUYỆN TẬP</b></span><small><svg class="lobby-icon" aria-hidden="true" focusable="false"><use href="#lobby-aim"/></svg>Bàn tự do, bài tập</small></span></button>
   </div>
 
   <div class="missions">
-    <div class="mh"><span>NHIỆM VỤ NGÀY</span><small id="misReset">Làm mới sau 24:00</small></div>
+    <div class="mh"><svg class="lobby-icon" aria-hidden="true" focusable="false"><use href="#lobby-calendar"/></svg><span>NHIỆM VỤ NGÀY</span><small id="misReset">Làm mới sau 24:00</small></div>
     <div class="ms" id="mis0"><div class="mg"><span class="mn">Thắng 3 trận</span><div class="mbar"><div></div></div></div><span class="mv">0/3</span></div>
     <div class="ms" id="mis1"><div class="mg"><span class="mn">Thắng bằng bi 9</span><div class="mbar"><div></div></div></div><span class="mv">0/1</span></div>
     <div class="ms" id="mis2"><div class="mg"><span class="mn">Chơi 5 ván bất kỳ</span><div class="mbar"><div></div></div></div><span class="mv">0/5</span></div>
