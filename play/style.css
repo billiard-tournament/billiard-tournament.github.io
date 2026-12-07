@@ -1296,3 +1296,33 @@ body.nofx #sLobby .m-tour .shade::after{display:none!important}
     width: min(76%, 265px)!important; padding: 0 12px; font-size: clamp(16px, 4.5vh, 23px);
   }
 }
+
+/* In-match opponent profile: reserve the full VIP decoration footprint. */
+#oppBody .opp-id{gap:clamp(42px,5vw,60px);padding:38px 48px;min-width:0}
+#oppBody .opp-id .ppic{flex-shrink:0}
+#oppBody .opp-id > :not(.ppic){min-width:0;overflow-wrap:anywhere}
+@media(max-height:520px),(max-width:600px){#oppBody .opp-id{gap:34px;padding:25px 30px}#oppBody .opp-id .ppic{width:60px;height:60px}}
+
+/* Compact match mode label, in normal HUD flow so table fitting reserves space. */
+#gTop>#scoreWrap{min-width:0;flex:0 1 auto;display:flex;flex-direction:column;align-items:center;gap:3px}#scoreWrap>#bug{max-width:100%;min-width:0;flex:none}#matchModeTag{max-width:100%;box-sizing:border-box;padding:2px 12px;border:1px solid #a88a46;border-radius:4px;background:#131e2e;color:#f6c64a;font:700 15px/1.15 "Barlow Condensed",sans-serif;text-align:center;overflow-wrap:anywhere;letter-spacing:.035em;pointer-events:none}#matchModeTag[hidden]{display:none!important}@media(max-height:520px){#matchModeTag{font-size:17px;padding:2px 8px;letter-spacing:0}#gTop>#scoreWrap{gap:2px}}
+
+/* Unified rack victory card: scale by both viewport axes, keep score columns symmetric. */
+#rackNotice .rack-card{box-sizing:border-box;width:min(84vw,145vh,700px);max-height:none;padding:2px;filter:drop-shadow(0 8px 12px #0009)}
+#rackNotice .rack-inside{padding:clamp(20px,6vh,43px) 6% clamp(10px,3vh,20px)}
+#rackNotice .rack-cup{width:clamp(30px,9vh,60px);box-sizing:border-box}
+#rackNotice .rack-brand{font-size:clamp(10px,2vh,14px);letter-spacing:.15em}
+#rackNotice .rack-kicker{font-size:clamp(12px,3vh,20px);line-height:1.15;letter-spacing:.06em;margin:4px 0;overflow-wrap:anywhere}
+#rackNotice #rackWinner{font-size:clamp(21px,6vh,42px);line-height:1.1;margin:4px 0 9px}
+#rackNotice #rackScore{grid-template-columns:minmax(0,1fr) minmax(30px,10%) auto minmax(30px,10%) minmax(0,1fr);font-size:clamp(22px,6vh,38px)}
+#rackNotice #rackScore span{min-width:0;font-size:clamp(11px,3.2vh,19px);line-height:1.15;padding:5px;overflow-wrap:anywhere}
+#rackNotice #rackScore b,#rackNotice #rackScore i{display:grid;place-items:center;padding:3px 5px}
+#rackNotice #rackNext{font-size:clamp(10px,2.8vh,14px);margin:8px 0 4px;letter-spacing:.03em}
+#rackNotice .rack-progress{width:56%;height:3px;margin:4px auto 0}
+@media(max-height:400px){#rackNotice .rack-card{width:min(80vw,155vh,580px)}#rackNotice .rack-inside{padding:19px 6% 9px}#rackNotice #rackWinner{margin:2px 0 5px}#rackNotice #rackNext{margin:5px 0 3px}}
+
+/* Compact centered rack result, preserve existing gold frame and score styling. */
+#rackNotice .rack-card{width:min(68vw,126vh,760px);max-width:calc(100% - 32px)}
+#rackNotice .rack-inside{padding-left:5%;padding-right:5%}
+#rackNotice #rackScore{width:100%;margin-inline:auto;grid-template-columns:minmax(0,1fr) minmax(30px,10%) auto minmax(30px,10%) minmax(0,1fr)}
+@media(max-height:520px){#rackNotice .rack-card{width:min(66vw,145vh,650px)}#rackNotice #rackScore span{font-size:clamp(11px,3vh,17px);padding:4px}}
+@media(max-width:480px){#rackNotice .rack-card{width:86vw}}
