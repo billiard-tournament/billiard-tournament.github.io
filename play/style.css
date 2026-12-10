@@ -1326,3 +1326,16 @@ body.nofx #sLobby .m-tour .shade::after{display:none!important}
 #rackNotice #rackScore{width:100%;margin-inline:auto;grid-template-columns:minmax(0,1fr) minmax(30px,10%) auto minmax(30px,10%) minmax(0,1fr)}
 @media(max-height:520px){#rackNotice .rack-card{width:min(66vw,145vh,650px)}#rackNotice #rackScore span{font-size:clamp(11px,3vh,17px);padding:4px}}
 @media(max-width:480px){#rackNotice .rack-card{width:86vw}}
+/* chọn môn chơi ở sảnh: 9 bi / carom 3 băng */
+.gamesw{display:flex;gap:2px;margin-left:14px;padding:3px;border-radius:999px;background:rgba(6,10,18,.72);border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.gamesw button{border:0;border-radius:999px;padding:7px 14px;font:800 13px/1 'Barlow Condensed','Barlow',sans-serif;letter-spacing:.06em;color:#b9c6d6;background:transparent;cursor:pointer;white-space:nowrap}
+.gamesw button.on{color:#14181f;background:linear-gradient(#ffe08a,#f0b400);box-shadow:0 2px 8px rgba(240,180,0,.4)}
+.gamesw button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.carom-note{grid-column:1/-1;padding:18px;border-radius:14px;background:rgba(10,16,26,.6);border:1px solid rgba(255,255,255,.1);color:#cfd8e3;line-height:1.5}
+.carom-note b{color:#ffe08a}
+#sGame.carom #tracker{display:none}
+#edBar.carom #edPal,#edBar.carom #edClear{display:none}
+@media (max-width:900px),(max-height:520px){.gamesw{margin-left:8px}.gamesw button{padding:8px 12px;font-size:14px}}
+#sGame.carom #tray{visibility:hidden}
+#edBar .edcarom{display:none;color:#dfe7f1;font-size:13px;font-weight:600;white-space:nowrap;align-self:center}
+#edBar.carom .edcarom{display:inline}
