@@ -1327,15 +1327,50 @@ body.nofx #sLobby .m-tour .shade::after{display:none!important}
 @media(max-height:520px){#rackNotice .rack-card{width:min(66vw,145vh,650px)}#rackNotice #rackScore span{font-size:clamp(11px,3vh,17px);padding:4px}}
 @media(max-width:480px){#rackNotice .rack-card{width:86vw}}
 /* chọn môn chơi ở sảnh: 9 bi / carom 3 băng */
-.gamesw{display:flex;gap:2px;margin-left:14px;padding:3px;border-radius:999px;background:rgba(6,10,18,.72);border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 18px rgba(0,0,0,.35)}
-.gamesw button{border:0;border-radius:999px;padding:7px 14px;font:800 13px/1 'Barlow Condensed','Barlow',sans-serif;letter-spacing:.06em;color:#b9c6d6;background:transparent;cursor:pointer;white-space:nowrap}
-.gamesw button.on{color:#14181f;background:linear-gradient(#ffe08a,#f0b400);box-shadow:0 2px 8px rgba(240,180,0,.4)}
-.gamesw button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .carom-note{grid-column:1/-1;padding:18px;border-radius:14px;background:rgba(10,16,26,.6);border:1px solid rgba(255,255,255,.1);color:#cfd8e3;line-height:1.5}
 .carom-note b{color:#ffe08a}
 #sGame.carom #tracker{display:none}
 #edBar.carom #edPal,#edBar.carom #edClear{display:none}
-@media (max-width:900px),(max-height:520px){.gamesw{margin-left:8px}.gamesw button{padding:8px 12px;font-size:14px}}
 #sGame.carom #tray{visibility:hidden}
 #edBar .edcarom{display:none;color:#dfe7f1;font-size:13px;font-weight:600;white-space:nowrap;align-self:center}
 #edBar.carom .edcarom{display:inline}
+
+/* hộp chọn môn khi bấm chế độ (9 bi / carom 3 băng) */
+.gpick{width:min(920px,100%);border-radius:20px;padding:20px 24px 24px;background:linear-gradient(180deg,#18223a,#0c1220);border:1px solid rgba(255,224,138,.28);box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08);animation:fade .25s ease both}
+.gp-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.gp-ttl{display:flex;flex-direction:column;gap:4px}
+.gp-ttl small{color:#ffe08a;font:800 13px/1 'Barlow',sans-serif;letter-spacing:.14em}
+.gp-ttl b{font:800 32px/1.05 'Barlow Condensed','Barlow',sans-serif;letter-spacing:.02em;color:#fff}
+.gp-x{margin-left:auto;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#fff;font-size:18px;cursor:pointer}
+.gp-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.gp-card{position:relative;border-radius:16px;overflow:hidden;cursor:pointer;border:2px solid rgba(255,255,255,.1);background:#0d1526;transition:transform .15s,border-color .15s,box-shadow .15s;text-align:left;padding:0;color:inherit;font:inherit}
+.gp-card:hover,.gp-card:focus-visible{transform:translateY(-3px);border-color:#f0b400;box-shadow:0 14px 34px rgba(240,180,0,.22);outline:none}
+.gp-card.last{border-color:rgba(240,180,0,.7)}
+.gp-art{position:relative;aspect-ratio:2000/1080;background:center/cover no-repeat}
+.gp-pool{background-image:url(assets/table-pro.webp)}
+.gp-carom{background-image:url(assets/carom-blue.webp)}
+.gp-art svg{position:absolute;inset:0;width:100%;height:100%}
+.gp-art .b{position:absolute;left:var(--x);top:var(--y);width:4.2%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:var(--c);box-shadow:inset -3px -4px 6px rgba(0,0,0,.45),inset 2px 2px 4px rgba(255,255,255,.55),0 3px 5px rgba(0,0,0,.45)}
+.gp-art .b.s{background:linear-gradient(#f4f0e6 0 26%,var(--c) 26% 74%,#f4f0e6 74%)}
+.gp-tag{position:absolute;left:12px;top:12px;font:800 12px/1 'Barlow',sans-serif;letter-spacing:.1em;padding:6px 10px;border-radius:999px;background:rgba(6,10,18,.75);border:1px solid rgba(255,255,255,.18);color:#fff}
+.gp-tag.new{background:linear-gradient(#ffe08a,#f0b400);color:#14181f;border:0}
+.gp-last{position:absolute;right:12px;top:12px;font:700 12px/1 'Barlow',sans-serif;padding:6px 10px;border-radius:999px;background:rgba(61,139,255,.92);color:#fff}
+.gp-info{padding:14px 16px 16px}
+.gp-info h3{margin:0;font:800 30px/1 'Barlow Condensed','Barlow',sans-serif;letter-spacing:.02em;color:#fff}
+.gp-row{display:flex;align-items:center;gap:10px;margin-top:12px}
+.gp-chip{font:700 13px/1 'Barlow',sans-serif;padding:7px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#fff;white-space:nowrap}
+.gp-go{margin-left:auto;font:800 15px/1 'Barlow',sans-serif;letter-spacing:.05em;padding:10px 18px;border-radius:999px;background:linear-gradient(#ffe08a,#f0b400);color:#14181f;white-space:nowrap}
+@media (max-height:520px){
+  #ovGame{padding:8px}
+  .gpick{width:min(780px,100%);padding:12px 16px 14px;border-radius:16px}
+  .gp-head{margin-bottom:10px}
+  .gp-ttl b{font-size:24px}
+  .gp-x{width:34px;height:34px;font-size:15px}
+  .gp-cards{gap:12px}
+  .gp-art{aspect-ratio:2000/700}
+  .gp-info{padding:9px 12px 11px}
+  .gp-info h3{font-size:23px}
+  .gp-row{margin-top:8px}
+  .gp-go{padding:9px 16px;font-size:14px}
+}
+@media (max-width:560px) and (min-height:521px){.gp-cards{grid-template-columns:1fr}.gp-art{aspect-ratio:2000/760}}

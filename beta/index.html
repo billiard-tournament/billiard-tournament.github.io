@@ -101,7 +101,6 @@
 <section class="scr lobby" id="sLobby" hidden>
   <header class="lbar">
     <div class="logo-bulb"><img src="assets/logo.webp" alt="Billiard Tournament"></div>
-    <div class="gamesw" id="gameSw" role="radiogroup" aria-label="Môn chơi"><button type="button" data-g="9" role="radio">9 BI</button><button type="button" data-g="carom" role="radio">CAROM 3 BĂNG</button></div>
     <span class="flex"></span>
     <button class="chip key" id="chKey" aria-label="Thông tin key">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/></svg>
@@ -551,6 +550,17 @@
   </div>
 </div>
 <!-- PHỦ: ĐỔI TÊN -->
+<div class="ov" id="ovGame" hidden>
+  <div class="gpick" role="dialog" aria-modal="true" aria-labelledby="gpTitle">
+    <div class="gp-head"><div class="gp-ttl"><small>CHỌN MÔN CHƠI</small><b id="gpTitle">ĐẤU NHANH 1 VS 1</b></div><button class="gp-x" id="gpClose" aria-label="Đóng">✕</button></div>
+    <div class="gp-cards">
+      <button type="button" class="gp-card" data-g="9"><div class="gp-art gp-pool"><i class="b" style="--x:28%;--y:50%;--c:#f2eee3"></i></div><span class="gp-tag">9 BI</span><span class="gp-last" hidden>Lần trước</span>
+        <div class="gp-info"><h3>9 BI</h3><div class="gp-row"><span class="gp-chip" data-r="9"></span><span class="gp-go">CHƠI 9 BI</span></div></div></button>
+      <button type="button" class="gp-card" data-g="carom"><div class="gp-art gp-carom"><svg viewBox="0 0 1000 540" preserveAspectRatio="none" aria-hidden="true"><polyline points="300,330 520,68 932,250 700,472 560,300" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="4" stroke-dasharray="10 9" stroke-linecap="round"/></svg><i class="b" style="--x:30%;--y:61%;--c:#f2eee3"></i><i class="b" style="--x:28.4%;--y:50%;--c:#f2c21a"></i><i class="b" style="--x:71.6%;--y:50%;--c:#c4141b"></i></div><span class="gp-tag new">MỚI · CAROM 3 BĂNG</span><span class="gp-last" hidden>Lần trước</span>
+        <div class="gp-info"><h3>CAROM 3 BĂNG</h3><div class="gp-row"><span class="gp-chip" data-r="carom"></span><span class="gp-go">CHƠI CAROM</span></div></div></button>
+    </div>
+  </div>
+</div>
 <div class="ov" id="ovCuePick" hidden>
   <div class="dlg" style="width:min(820px,100%)">
     <div class="row2" style="align-items:center"><div class="h2" style="margin:0">CHỌN CƠ</div><span class="flex"></span><button class="btn sm" id="bCpClose">ĐÓNG</button></div>
