@@ -136,6 +136,7 @@
     <button class="mode m-red" data-mode="ranked"><img src="assets/arena-ranked.webp" alt=""><div class="shade"></div><span class="mtitle"><span class="mode-heading"><b>ĐẤU XẾP HẠNG</b></span><small><svg class="lobby-icon" aria-hidden="true" focusable="false"><use href="#lobby-ranks"/></svg>Leo hạng, nhận điểm</small></span></button>
     <button class="mode" data-mode="friend"><img src="assets/arena-friend.webp" alt=""><div class="shade"></div><span class="mtitle"><span class="mode-heading"><b>CHƠI VỚI BẠN</b></span><small><svg class="lobby-icon" aria-hidden="true" focusable="false"><use href="#lobby-friends"/></svg>Tạo phòng, gửi mã cho bạn</small></span></button>
     <button class="mode" data-mode="practice"><img src="assets/arena-practice.webp" alt=""><div class="shade"></div><span class="mtitle"><span class="mode-heading"><b>LUYỆN TẬP</b></span><small><svg class="lobby-icon" aria-hidden="true" focusable="false"><use href="#lobby-aim"/></svg>Bàn tự do, bài tập</small></span></button>
+    <button class="mode m-fun" data-mode="fun"><img src="assets/arena-fun.webp" alt=""><div class="shade"></div><span class="mtitle"><span class="mode-heading"><b>GIẢI TRÍ</b></span><small>Cùng một hình · ai ít cú hơn thắng</small></span></button>
   </div>
 
   <div class="missions">
@@ -348,6 +349,7 @@
     <div id="fine" aria-label="Con lăn chỉnh hướng nhỏ: vuốt lên xuống"><div id="fineRl"></div></div>
     <span class="gcap" id="fineCap">CHỈNH NHỎ</span>
     <button class="btn sm" id="bReset">XẾP LẠI</button>
+    <button class="btn sm" id="bPzSkip" hidden>ĐỔI HÌNH</button>
     <button class="btn sm ghost" id="bEdit" hidden>ĐẶT BI</button>
     <input type="checkbox" id="oAim" checked hidden>
   </div>
@@ -550,6 +552,17 @@
   </div>
 </div>
 <!-- PHỦ: ĐỔI TÊN -->
+<div class="ov" id="ovFun" hidden>
+  <div class="gpick fun" role="dialog" aria-modal="true" aria-labelledby="fnTitle">
+    <div class="gp-head"><div class="gp-ttl"><small>GIẢI TRÍ · GIẢI HÌNH BI</small><b id="fnTitle">CHỌN CÁCH CHƠI</b></div><button class="gp-x" id="fnClose" aria-label="Đóng">✕</button></div>
+    <p class="fn-rule">Hai bên lần lượt đánh <b>cùng một hình</b>, dọn hết bi và <b>bi 9 vào cuối cùng</b>. Ai ít cú hơn thắng hình. Bi cái rơi lỗ hoặc bi 9 vào trước: phạt +1 cú. Thắng 10 hình trước là thắng trận.</p>
+    <div class="fn-btns">
+      <button type="button" class="fn-b" data-f="solo"><b>MỘT MÌNH</b><span>10 hình, càng ít cú càng tốt</span></button>
+      <button type="button" class="fn-b" data-f="ai"><b>THI VỚI BOT</b><span>Cùng hình, ai ít cú hơn thắng</span></button>
+      <button type="button" class="fn-b" data-f="local"><b>2 NGƯỜI CHUNG MÁY</b><span>Thay nhau đánh cùng một hình</span></button>
+    </div>
+  </div>
+</div>
 <div class="ov" id="ovGame" hidden>
   <div class="gpick" role="dialog" aria-modal="true" aria-labelledby="gpTitle">
     <div class="gp-head"><div class="gp-ttl"><small>CHỌN MÔN CHƠI</small><b id="gpTitle">ĐẤU NHANH 1 VS 1</b></div><button class="gp-x" id="gpClose" aria-label="Đóng">✕</button></div>
@@ -612,6 +625,7 @@
 <script src="net.js"></script>
 <script src="cues-limited.js"></script>
 <script src="cues-art.js"></script>
+<script src="puzzles.js"></script>
 <script src="game.js"></script>
 <script src="profile.js"></script>
 <script src="drills.js"></script>
