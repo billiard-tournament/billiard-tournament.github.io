@@ -136,7 +136,6 @@
     <button class="mode m-red" data-mode="ranked"><img src="assets/arena-ranked.webp" alt=""><div class="shade"></div><span class="mtitle"><span class="mode-heading"><b>ĐẤU XẾP HẠNG</b></span><small><svg class="lobby-icon" aria-hidden="true" focusable="false"><use href="#lobby-ranks"/></svg>Leo hạng, nhận điểm</small></span></button>
     <button class="mode" data-mode="friend"><img src="assets/arena-friend.webp" alt=""><div class="shade"></div><span class="mtitle"><span class="mode-heading"><b>CHƠI VỚI BẠN</b></span><small><svg class="lobby-icon" aria-hidden="true" focusable="false"><use href="#lobby-friends"/></svg>Tạo phòng, gửi mã cho bạn</small></span></button>
     <button class="mode" data-mode="practice"><img src="assets/arena-practice.webp" alt=""><div class="shade"></div><span class="mtitle"><span class="mode-heading"><b>LUYỆN TẬP</b></span><small><svg class="lobby-icon" aria-hidden="true" focusable="false"><use href="#lobby-aim"/></svg>Bàn tự do, bài tập</small></span></button>
-    <button class="mode m-fun" data-mode="fun"><img src="assets/arena-fun.webp" alt=""><div class="shade"></div><span class="mtitle"><span class="mode-heading"><b>GIẢI TRÍ</b></span><small>Cùng một hình · ai ít cú hơn thắng</small></span></button>
   </div>
 
   <div class="missions">
@@ -552,18 +551,6 @@
   </div>
 </div>
 <!-- PHỦ: ĐỔI TÊN -->
-<div class="ov" id="ovFun" hidden>
-  <div class="gpick fun" role="dialog" aria-modal="true" aria-labelledby="fnTitle">
-    <div class="gp-head"><div class="gp-ttl"><small>GIẢI TRÍ · GIẢI HÌNH BI</small><b id="fnTitle">CHỌN CÁCH CHƠI</b></div><button class="gp-x" id="fnClose" aria-label="Đóng">✕</button></div>
-    <p class="fn-rule">Hai bên lần lượt đánh <b>cùng một hình</b>, dọn hết bi và <b>bi 9 vào cuối cùng</b>. Ai ít cú hơn thắng hình. Bi cái rơi lỗ hoặc bi 9 vào trước: phạt +1 cú. Thắng 10 hình trước là thắng trận.</p>
-    <div class="fn-btns">
-      <button type="button" class="fn-b" data-f="solo"><b>MỘT MÌNH</b><span>10 hình, càng ít cú càng tốt</span></button>
-      <button type="button" class="fn-b" data-f="ai"><b>THI VỚI BOT</b><span>Cùng hình, ai ít cú hơn thắng</span></button>
-      <button type="button" class="fn-b" data-f="local"><b>2 NGƯỜI CHUNG MÁY</b><span>Thay nhau đánh cùng một hình</span></button>
-      <button type="button" class="fn-b tour" data-f="tour"><b>GIẢI ĐẤU</b><span>100 giải mở sẵn, có cúp</span></button>
-    </div>
-  </div>
-</div>
 <div class="ov" id="ovGame" hidden>
   <div class="gpick" role="dialog" aria-modal="true" aria-labelledby="gpTitle">
     <div class="gp-head"><div class="gp-ttl"><small>CHỌN MÔN CHƠI</small><b id="gpTitle">ĐẤU NHANH 1 VS 1</b></div><button class="gp-x" id="gpClose" aria-label="Đóng">✕</button></div>
@@ -572,6 +559,8 @@
         <div class="gp-info"><h3>9 BI</h3><div class="gp-row"><span class="gp-chip" data-r="9"></span><span class="gp-go">CHƠI 9 BI</span></div></div></button>
       <button type="button" class="gp-card" data-g="carom"><div class="gp-art gp-carom"><svg viewBox="0 0 1000 540" preserveAspectRatio="none" aria-hidden="true"><polyline points="300,330 520,68 932,250 700,472 560,300" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="4" stroke-dasharray="10 9" stroke-linecap="round"/></svg><i class="b" style="--x:30%;--y:61%;--c:#f2eee3"></i><i class="b" style="--x:28.4%;--y:50%;--c:#f2c21a"></i><i class="b" style="--x:71.6%;--y:50%;--c:#c4141b"></i></div><span class="gp-tag new">MỚI · CAROM 3 BĂNG</span><span class="gp-last" hidden>Lần trước</span>
         <div class="gp-info"><h3>CAROM 3 BĂNG</h3><div class="gp-row"><span class="gp-chip" data-r="carom"></span><span class="gp-go">CHƠI CAROM</span></div></div></button>
+      <button type="button" class="gp-card" data-g="fun"><div class="gp-art gp-fun"></div><span class="gp-tag new">MỚI · GIẢI HÌNH BI</span><span class="gp-last" hidden>Lần trước</span>
+        <div class="gp-info"><h3>GIẢI TRÍ</h3><div class="gp-row"><span class="gp-chip" data-r="fun"></span><span class="gp-go">CHƠI GIẢI TRÍ</span></div></div></button>
     </div>
   </div>
 </div>

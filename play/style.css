@@ -924,7 +924,7 @@ body.ingame #miniToast{display:none!important}#oppBody .pmodes{margin:10px 0}#op
 @media(prefers-reduced-motion:reduce){.rack-card,.rack-progress i{animation:none}}
 
 /* Arena lobby: artwork only; all labels and actions remain live. */
-#sLobby .modes{grid-template-columns:minmax(0,1fr) minmax(0,.78fr) minmax(0,1fr);grid-template-rows:repeat(2,minmax(150px,1fr));grid-template-areas:"quick tour ranked" "friend fun practice";gap:12px}
+#sLobby .modes{grid-template-columns:minmax(0,1fr) minmax(0,.78fr) minmax(0,1fr);grid-template-rows:repeat(2,minmax(150px,1fr));grid-template-areas:"quick tour ranked" "friend tour practice";gap:12px}
 #sLobby [data-mode=quick]{grid-area:quick}
 #sLobby [data-mode=ranked]{grid-area:ranked}
 #sLobby [data-mode=friend]{grid-area:friend}
@@ -1030,7 +1030,7 @@ body:not(.nofx) #sLobby:not([hidden]) .m-tour::after{animation:lobbyCupLight 3.8
 #sLobby .mode .mtitle{left:clamp(10px,1.3vw,24px);bottom:clamp(9px,1.3vw,25px);right:8px;font-size:clamp(15px,1.75vw,28px)}
 #sLobby .mode .mtitle small{font-size:clamp(10px,1vw,15px)}
 #sLobby .m-tour .mtitle{font-size:clamp(20px,2.35vw,37px)}
-@media(max-width:700px) and (orientation:portrait){#sLobby .modes{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(90px,1fr));grid-template-areas:"quick ranked" "tour fun" "friend practice";gap:8px}#sLobby .m-tour>img{object-fit:cover;object-position:center 44%}}
+@media(max-width:700px) and (orientation:portrait){#sLobby .modes{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(90px,1fr));grid-template-areas:"quick ranked" "tour tour" "friend practice";gap:8px}#sLobby .m-tour>img{object-fit:cover;object-position:center 44%}}
 @media(max-height:520px) and (orientation:landscape){#sLobby .modes{grid-template-rows:repeat(2,minmax(0,1fr));gap:7px}#sLobby .mode .mtitle{font-size:clamp(13px,2.8vh,22px);bottom:7px}#sLobby .mode .mtitle small{font-size:clamp(9px,2vh,13px)}}
 @media(prefers-reduced-motion:reduce){#sLobby .mode::before,#sLobby .mode::after{animation:none!important;opacity:0!important}}
 body.nofx #sLobby .mode::before,body.nofx #sLobby .mode::after{animation:none!important;opacity:0!important}
@@ -1385,7 +1385,6 @@ body.nofx #sLobby .m-tour .shade::after{display:none!important}
 /* GIẢI TRÍ: thẻ ở sảnh + hộp chọn cách chơi */
 #sLobby [data-mode=fun]{grid-area:fun}
 #sLobby .m-fun>img{object-fit:cover;object-position:45% 40%}
-#sLobby .m-tour>img{object-fit:cover;object-position:center 30%}
 .gpick.fun{width:min(900px,100%)}
 .fn-rule{margin:0 0 14px;color:#cfd8e3;font-size:14px;line-height:1.45}
 .fn-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
@@ -1400,3 +1399,8 @@ body.nofx #sLobby .m-tour .shade::after{display:none!important}
 #tracker .pzs.t{margin-left:4px;background:#2c3a52;color:#fff}
 .ttabs.c10{grid-template-columns:repeat(10,1fr)}
 .ttabs.c10 .ttab b{font:800 10.5px/1.15 'Barlow',sans-serif;text-align:center;padding:0 2px}
+.gp-cards.n3{grid-template-columns:repeat(3,1fr)}.gpick.n3{width:min(1080px,100%)}
+.gp-fun{background-image:url(assets/arena-fun.webp)}
+@media (max-height:520px){.gp-cards.n3 .gp-info h3{font-size:20px}.gp-cards.n3 .gp-go{padding:8px 10px;font-size:12.5px}.gp-cards.n3 .gp-chip{font-size:11.5px;padding:6px 8px}.gpick.n3{width:min(840px,100%)}}
+@media (max-width:560px) and (min-height:521px){.gp-cards.n3{grid-template-columns:1fr}}
+.mcard.lockm2{opacity:.4;filter:grayscale(.7)}
